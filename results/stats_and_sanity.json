@@ -1,0 +1,63 @@
+{
+  "bootstrap_ci": {
+    "scgram_cnn": {
+      "macro_f1_mean": 0.6721,
+      "macro_f1_ci95": [
+        0.661,
+        0.6832
+      ],
+      "auroc_mean": 0.8415,
+      "auroc_ci95": [
+        0.8346,
+        0.8487
+      ]
+    },
+    "lightweight_cnn": {
+      "macro_f1_mean": 0.6521,
+      "macro_f1_ci95": [
+        0.6418,
+        0.6627
+      ],
+      "auroc_mean": 0.8332,
+      "auroc_ci95": [
+        0.8259,
+        0.8403
+      ]
+    },
+    "hybrid_transformer": {
+      "macro_f1_mean": 0.6608,
+      "macro_f1_ci95": [
+        0.6503,
+        0.6711
+      ],
+      "auroc_mean": 0.8311,
+      "auroc_ci95": [
+        0.8231,
+        0.8378
+      ]
+    }
+  },
+  "mcnemar_tests": {
+    "hybrid_vs_scgram": {
+      "a_only_correct": 762,
+      "b_only_correct": 746,
+      "p_value": 0.69931
+    },
+    "hybrid_vs_lightweight": {
+      "a_only_correct": 697,
+      "b_only_correct": 611,
+      "p_value": 0.018726
+    },
+    "scgram_vs_lightweight": {
+      "a_only_correct": 780,
+      "b_only_correct": 710,
+      "p_value": 0.073815
+    }
+  },
+  "xai_randomization_sanity": {
+    "n_samples": 20,
+    "mean_pearson_r_trained_vs_random": 0.0341,
+    "std_pearson_r": 0.0514,
+    "passed_sanity_check": true
+  }
+}

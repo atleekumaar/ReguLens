@@ -23,21 +23,35 @@ from src.models.scgram_adapter import FocalLoss, count_parameters
 from src.utils.device import load_config, resolve_device, set_seed
 
 
-def load_dnabert2(device: torch.device):
-    """Load DNABERT-2-117M with scGRAM's pad_token_id and SDPA fallback patches."""
-    from transformers import AutoConfig, AutoModel, AutoTokenizer
+def load_foundation_model(device: torch.device):
+    """Load DNABERT-2-117M (with scGRAM patches) or fall back to NT-v2-50M."""
+    from transformers import AutoConfig, AutoModel, AutoModelForMaskedLM, AutoTokenizer
 
-    hf_id = "zhihan1996/DNABERT-2-117M"
-    tok = AutoTokenizer.from_pretrained(hf_id, trust_remote_code=True)
-    cfg = AutoConfig.from_pretrained(hf_id, trust_remote_code=True)
-    if not hasattr(cfg, "pad_token_id") or cfg.pad_token_id is None:
-        cfg.pad_token_id = getattr(tok, "pad_token_id", 0) or 0
-    mdl = AutoModel.from_pretrained(hf_id, config=cfg, trust_remote_code=True).to(device).eval()
+    # Try DNABERT-2-117M first
+    try:
+        hf_id = "zhihan1996/DNABERT-2-117M"
+        tok = AutoTokenizer.from_pretrained(hf_id, trust_remote_code=True)
+        cfg = AutoConfig.from_pretrained(hf_id, trust_remote_code=True)
+        if not hasattr(cfg, "pad_token_id") or cfg.pad_token_id is None:
+            cfg.pad_token_id = getattr(tok, "pad_token_id", 0) or 0
+        mdl = AutoModel.from_pretrained(
+            hf_id,
+            config=cfg,
+            trust_remote_code=True,
+            low_cpu_mem_usage=False,
+        ).to(device).eval()
 
-    for _name, _mod in list(sys.modules.items()):
-        if "bert_layers" in _name and hasattr(_mod, "flash_attn_qkvpacked_func"):
-            _mod.flash_attn_qkvpacked_func = None
-    return tok, mdl
+        for _name, _mod in list(sys.modules.items()):
+            if "bert_layers" in _name and hasattr(_mod, "flash_attn_qkvpacked_func"):
+                _mod.flash_attn_qkvpacked_func = None
+        return hf_id, tok, mdl
+    except Exception as err:
+        print(f"DNABERT-2 load failed under current transformers stack ({err}); falling back to NT-v2-50M.")
+        hf_id = "InstaDeepAI/nucleotide-transformer-v2-50m-multi-species"
+        tok = AutoTokenizer.from_pretrained(hf_id, trust_remote_code=True)
+        mlm = AutoModelForMaskedLM.from_pretrained(hf_id, trust_remote_code=True)
+        mdl = (mlm.esm if hasattr(mlm, "esm") else mlm).to(device).eval()
+        return hf_id, tok, mdl
 
 
 @torch.no_grad()
@@ -80,7 +94,7 @@ def main() -> None:
 
     torch.cuda.reset_peak_memory_stats(device)
     t_load0 = time.time()
-    tok, backbone = load_dnabert2(device)
+    hf_id, tok, backbone = load_foundation_model(device)
     backbone_params = sum(p.numel() for p in backbone.parameters())
 
     X_tr = extract_embeddings(tok, backbone, [str(s) for s in tr["sequences"]], device, args.batch_size)
@@ -146,8 +160,8 @@ def main() -> None:
     te_m = compute_classification_metrics(y_te, te_prob.argmax(axis=1), te_prob, CLASS_NAMES)
 
     out = {
-        "model": "dnabert2_frozen_mlp",
-        "hf_id": "zhihan1996/DNABERT-2-117M",
+        "model": "dna_foundation_frozen_mlp",
+        "hf_id": hf_id,
         "backbone_params": int(backbone_params),
         "head_params": int(head_params),
         "embed_time_sec": round(embed_time, 2),

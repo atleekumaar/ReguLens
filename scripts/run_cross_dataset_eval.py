@@ -41,16 +41,22 @@ def main() -> None:
     seq_len = int(cfg["data"]["seq_length"])
 
     ds = load_dataset(args.hf_dataset, split="test", streaming=True)
-    seqs, labels = [], []
+    max_per_class = max(1, args.max_samples // 2)
+    seqs_by_cls = {0: [], 1: []}
     for row in ds:
+        lbl = int(row["label"])
+        if lbl not in (0, 1) or len(seqs_by_cls[lbl]) >= max_per_class:
+            continue
         try:
             clean = validate_dna_sequence(row["seq"], min_len=20)
-            seqs.append(center_crop_or_pad(clean, seq_len))
-            labels.append(int(row["label"]))
+            seqs_by_cls[lbl].append(center_crop_or_pad(clean, seq_len))
         except ValueError:
             continue
-        if len(seqs) >= args.max_samples:
+        if len(seqs_by_cls[0]) >= max_per_class and len(seqs_by_cls[1]) >= max_per_class:
             break
+
+    seqs = seqs_by_cls[0] + seqs_by_cls[1]
+    labels = [0] * len(seqs_by_cls[0]) + [1] * len(seqs_by_cls[1])
 
     y_true = np.array(labels, dtype=np.int64)
     X = batch_one_hot_encode(seqs, seq_len)

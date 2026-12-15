@@ -50,6 +50,28 @@ def compute_gc_fraction(seq: str) -> float:
     return sum(1 for b in valid if b in ("G", "C")) / float(len(valid))
 
 
+def dinucleotide_frequencies(seq: str) -> np.ndarray:
+    """Compute smoothed 16-dim dinucleotide probability vector."""
+    s = seq.upper()
+    counts = np.full(16, 1e-3, dtype=np.float64)
+    idx_map = {a + b: i * 4 + j for i, a in enumerate(_BASES) for j, b in enumerate(_BASES)}
+    for k in range(len(s) - 1):
+        di = s[k : k + 2]
+        if di in idx_map:
+            counts[idx_map[di]] += 1.0
+    return counts / counts.sum()
+
+
+def dinucleotide_jsd(seq_a: str, seq_b: str) -> float:
+    """Compute Jensen-Shannon divergence (base 2) between dinucleotide distributions."""
+    p = dinucleotide_frequencies(seq_a)
+    q = dinucleotide_frequencies(seq_b)
+    m = 0.5 * (p + q)
+    kl_pm = np.sum(p * np.log2(p / m))
+    kl_qm = np.sum(q * np.log2(q / m))
+    return float(0.5 * (kl_pm + kl_qm))
+
+
 def parse_nl_design_prompt(prompt: str) -> Dict[str, Any]:
     """Parse target class, counter-target suppression, GC target, and motifs."""
     lower = prompt.lower()
@@ -130,16 +152,20 @@ def _objective_score(
     probs: np.ndarray,
     seq: str,
     spec: Dict[str, Any],
+    seed_seq: str | None = None,
     suppress_weight: float = 0.5,
     gc_weight: float = 0.6,
+    jsd_weight: float = 0.4,
 ) -> float:
-    """Multi-objective score balancing target probability, specificity, and GC."""
+    """Multi-objective score balancing target prob, specificity, GC, and dinucleotide realism."""
     score = float(probs[spec["target_class_id"]])
     if spec["suppress_class_id"] is not None:
         score -= suppress_weight * float(probs[spec["suppress_class_id"]])
     if spec["target_gc"] is not None:
         gc = compute_gc_fraction(seq)
         score -= gc_weight * ((gc - float(spec["target_gc"])) ** 2)
+    if seed_seq is not None and jsd_weight > 0.0:
+        score -= jsd_weight * dinucleotide_jsd(seed_seq, seq)
     return score
 
 
@@ -150,6 +176,7 @@ def _batch_objective_scores(
     seq_length: int,
     temperatures: Sequence[float],
     spec: Dict[str, Any],
+    seed_seq: str | None = None,
 ) -> Tuple[np.ndarray, np.ndarray]:
     """Evaluate a batch of candidate sequences across ensemble oracles."""
     x_batch = torch.stack(
@@ -163,7 +190,7 @@ def _batch_objective_scores(
             probs_sum += torch.softmax(logits, dim=1).cpu().numpy()
     probs_avg = (probs_sum / float(len(models))).astype(np.float32)
     scores = np.array(
-        [_objective_score(p, s, spec) for p, s in zip(probs_avg, seqs)],
+        [_objective_score(p, s, spec, seed_seq=seed_seq) for p, s in zip(probs_avg, seqs)],
         dtype=np.float32,
     )
     return scores, probs_avg
@@ -189,7 +216,8 @@ def design_sequence_with_oracle(
     target_id = spec["target_class_id"]
 
     clean = validate_dna_sequence(seed_sequence, min_len=20)
-    curr_seq = center_crop_or_pad(clean, seq_length)
+    seed_cropped = center_crop_or_pad(clean, seq_length)
+    curr_seq = seed_cropped
     init_probs = score_sequence_ensemble(models, curr_seq, device, seq_length, temps)
     init_gc = compute_gc_fraction(curr_seq)
 
@@ -208,7 +236,7 @@ def design_sequence_with_oracle(
                 continue
             cand = curr_seq[:pos] + consensus + curr_seq[pos + w :]
             p = score_sequence_ensemble(models, cand, device, seq_length, temps)
-            obj = _objective_score(p, cand, spec)
+            obj = _objective_score(p, cand, spec, seed_seq=seed_cropped)
             if obj > best_obj:
                 best_obj = obj
                 best_pos = pos
@@ -232,7 +260,7 @@ def design_sequence_with_oracle(
     rng = np.random.default_rng(seed)
     for step in range(1, n_ism_steps + 1):
         curr_probs = score_sequence_ensemble(models, curr_seq, device, seq_length, temps)
-        curr_obj = _objective_score(curr_probs, curr_seq, spec)
+        curr_obj = _objective_score(curr_probs, curr_seq, spec, seed_seq=seed_cropped)
 
         avail = [i for i in range(seq_length) if not any(s <= i < e for s, e in used_spans)]
         if not avail:
@@ -251,7 +279,9 @@ def design_sequence_with_oracle(
 
         if not cands:
             break
-        scores, probs_avg = _batch_objective_scores(models, cands, device, seq_length, temps, spec)
+        scores, probs_avg = _batch_objective_scores(
+            models, cands, device, seq_length, temps, spec, seed_seq=seed_cropped
+        )
         best_idx = int(np.argmax(scores))
         if float(scores[best_idx]) > curr_obj:
             pos, orig_b, new_b = meta[best_idx]
@@ -296,6 +326,7 @@ def design_sequence_with_oracle(
         "delta_target_prob": round(float(final_probs[target_id] - init_probs[target_id]), 4),
         "initial_gc": round(init_gc, 4),
         "final_gc": round(final_gc, 4),
+        "dinucleotide_jsd_from_seed": round(dinucleotide_jsd(clean[:seq_length], curr_seq), 5),
         "n_edits": len(edits),
         "edits": edits,
         "ig_verification": {

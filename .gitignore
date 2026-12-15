@@ -7,7 +7,7 @@ __pycache__/
 # Large processed datasets & model checkpoints
 data/processed/*.npz
 results/checkpoints/
-results/kaggle_run/
+results/kaggle_run*/
 *.pt
 *.pth
 *.npy

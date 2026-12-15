@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use ReguLens, please cite this repository and the upstream scGRAM foundation."
+title: "ReguLens: Explainable AI for Regulatory DNA Sequence Analysis"
+type: software
+license: GPL-3.0
+references:
+  - type: software
+    title: "scGRAM: single-cell Genomic Regulatory Annotation Model"
+    url: "https://github.com/GudaLab/scGRAM"
+    license: GPL-3.0

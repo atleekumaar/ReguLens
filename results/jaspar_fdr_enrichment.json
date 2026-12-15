@@ -1,0 +1,139 @@
+{
+  "model": "hybrid_transformer",
+  "n_jaspar_motifs": 7,
+  "n_windows_per_class": {
+    "background": 60,
+    "promoter": 60,
+    "enhancer": 60
+  },
+  "promoter_vs_background_top15": [
+    {
+      "tf_name": "SP1 (GC-box)",
+      "fg_hits": 25,
+      "bg_hits": 16,
+      "odds_ratio": 1.9643,
+      "p_value": 0.06155,
+      "fdr_q": 0.430852,
+      "significant_fdr_05": false
+    },
+    {
+      "tf_name": "NRF1",
+      "fg_hits": 17,
+      "bg_hits": 12,
+      "odds_ratio": 1.5814,
+      "p_value": 0.196979,
+      "fdr_q": 0.689427,
+      "significant_fdr_05": false
+    },
+    {
+      "tf_name": "ETS1",
+      "fg_hits": 10,
+      "bg_hits": 13,
+      "odds_ratio": 0.7231,
+      "p_value": 0.823086,
+      "fdr_q": 1.0,
+      "significant_fdr_05": false
+    },
+    {
+      "tf_name": "YY1",
+      "fg_hits": 4,
+      "bg_hits": 3,
+      "odds_ratio": 1.3571,
+      "p_value": 0.5,
+      "fdr_q": 1.0,
+      "significant_fdr_05": false
+    },
+    {
+      "tf_name": "AP-1 (FOS::JUN)",
+      "fg_hits": 3,
+      "bg_hits": 9,
+      "odds_ratio": 0.2982,
+      "p_value": 0.985259,
+      "fdr_q": 1.0,
+      "significant_fdr_05": false
+    },
+    {
+      "tf_name": "CTCF",
+      "fg_hits": 1,
+      "bg_hits": 1,
+      "odds_ratio": 1.0,
+      "p_value": 0.752101,
+      "fdr_q": 1.0,
+      "significant_fdr_05": false
+    },
+    {
+      "tf_name": "TBP (TATA-box)",
+      "fg_hits": 0,
+      "bg_hits": 6,
+      "odds_ratio": 0.0,
+      "p_value": 1.0,
+      "fdr_q": 1.0,
+      "significant_fdr_05": false
+    }
+  ],
+  "enhancer_vs_background_top15": [
+    {
+      "tf_name": "SP1 (GC-box)",
+      "fg_hits": 20,
+      "bg_hits": 16,
+      "odds_ratio": 1.375,
+      "p_value": 0.275222,
+      "fdr_q": 0.88111,
+      "significant_fdr_05": false
+    },
+    {
+      "tf_name": "AP-1 (FOS::JUN)",
+      "fg_hits": 12,
+      "bg_hits": 9,
+      "odds_ratio": 1.4167,
+      "p_value": 0.315836,
+      "fdr_q": 0.88111,
+      "significant_fdr_05": false
+    },
+    {
+      "tf_name": "NRF1",
+      "fg_hits": 10,
+      "bg_hits": 12,
+      "odds_ratio": 0.8,
+      "p_value": 0.760124,
+      "fdr_q": 0.88111,
+      "significant_fdr_05": false
+    },
+    {
+      "tf_name": "ETS1",
+      "fg_hits": 9,
+      "bg_hits": 13,
+      "odds_ratio": 0.638,
+      "p_value": 0.88111,
+      "fdr_q": 0.88111,
+      "significant_fdr_05": false
+    },
+    {
+      "tf_name": "TBP (TATA-box)",
+      "fg_hits": 4,
+      "bg_hits": 6,
+      "odds_ratio": 0.6429,
+      "p_value": 0.838826,
+      "fdr_q": 0.88111,
+      "significant_fdr_05": false
+    },
+    {
+      "tf_name": "YY1",
+      "fg_hits": 4,
+      "bg_hits": 3,
+      "odds_ratio": 1.3571,
+      "p_value": 0.5,
+      "fdr_q": 0.88111,
+      "significant_fdr_05": false
+    },
+    {
+      "tf_name": "CTCF",
+      "fg_hits": 1,
+      "bg_hits": 1,
+      "odds_ratio": 1.0,
+      "p_value": 0.752101,
+      "fdr_q": 0.88111,
+      "significant_fdr_05": false
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "model": "hybrid_transformer",
+  "variant_disruption_test": {
+    "n_sequences": 40,
+    "mean_delta_top_motif_span": -0.0112,
+    "mean_delta_random_flank_span": -0.0008,
+    "mann_whitney_u": 608.0,
+    "p_value_one_sided": 0.032685710141973134
+  },
+  "zero_shot_human_nontata_promoters": {
+    "dataset": "katarinagresova/Genomic_Benchmarks_human_nontata_promoters",
+    "n_samples": 2000,
+    "auroc": 0.8407,
+    "auprc": 0.8701
+  }
+}

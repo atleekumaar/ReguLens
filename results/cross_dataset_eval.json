@@ -1,0 +1,28 @@
+{
+  "dataset": "katarinagresova/Genomic_Benchmarks_human_enhancers_ensembl",
+  "n_samples": 4000,
+  "pos_fraction": 0.5,
+  "models": {
+    "scgram_cnn": {
+      "n_samples": 4000,
+      "auroc_p_enhancer": 0.5869,
+      "auprc_p_enhancer": 0.5927,
+      "auroc_enh_vs_bg": 0.6489,
+      "auprc_enh_vs_bg": 0.6148
+    },
+    "lightweight_cnn": {
+      "n_samples": 4000,
+      "auroc_p_enhancer": 0.5113,
+      "auprc_p_enhancer": 0.5299,
+      "auroc_enh_vs_bg": 0.7281,
+      "auprc_enh_vs_bg": 0.7049
+    },
+    "hybrid_transformer": {
+      "n_samples": 4000,
+      "auroc_p_enhancer": 0.4815,
+      "auprc_p_enhancer": 0.4937,
+      "auroc_enh_vs_bg": 0.7015,
+      "auprc_enh_vs_bg": 0.6862
+    }
+  }
+}

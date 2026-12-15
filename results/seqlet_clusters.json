@@ -1,0 +1,208 @@
+{
+  "model": "hybrid_transformer",
+  "n_jaspar_motifs": 879,
+  "classes": {
+    "promoter": {
+      "n_seqlets_extracted": 166,
+      "n_clusters": 21,
+      "top_clusters": [
+        {
+          "cluster_id": 1,
+          "n_seqlets": 7,
+          "consensus": "TCGGCGCCGC",
+          "jaspar_matches": [
+            {
+              "motif_id": "MA1727.2",
+              "tf_name": "ZNF417",
+              "pearson_r": 0.7064,
+              "strand": "+"
+            },
+            {
+              "motif_id": "MA1985.1",
+              "tf_name": "ZNF669",
+              "pearson_r": 0.677,
+              "strand": "-"
+            }
+          ]
+        },
+        {
+          "cluster_id": 2,
+          "n_seqlets": 5,
+          "consensus": "GGCACCTCCT",
+          "jaspar_matches": [
+            {
+              "motif_id": "MA1522.2",
+              "tf_name": "MAZ",
+              "pearson_r": 0.7742,
+              "strand": "+"
+            },
+            {
+              "motif_id": "MA1965.2",
+              "tf_name": "SP5",
+              "pearson_r": 0.7402,
+              "strand": "+"
+            }
+          ]
+        },
+        {
+          "cluster_id": 3,
+          "n_seqlets": 4,
+          "consensus": "ACCTAGCTGC",
+          "jaspar_matches": [
+            {
+              "motif_id": "MA1731.2",
+              "tf_name": "ZNF768",
+              "pearson_r": 0.7894,
+              "strand": "+"
+            },
+            {
+              "motif_id": "MA0804.2",
+              "tf_name": "TBX19",
+              "pearson_r": 0.7333,
+              "strand": "-"
+            }
+          ]
+        },
+        {
+          "cluster_id": 4,
+          "n_seqlets": 4,
+          "consensus": "CAGATGCACG",
+          "jaspar_matches": [
+            {
+              "motif_id": "MA1638.2",
+              "tf_name": "HAND2",
+              "pearson_r": 0.9277,
+              "strand": "+"
+            },
+            {
+              "motif_id": "MA0521.3",
+              "tf_name": "Tcf12",
+              "pearson_r": 0.8704,
+              "strand": "+"
+            }
+          ]
+        },
+        {
+          "cluster_id": 5,
+          "n_seqlets": 4,
+          "consensus": "TCAAAGCACA",
+          "jaspar_matches": [
+            {
+              "motif_id": "MA0114.5",
+              "tf_name": "HNF4A",
+              "pearson_r": 0.7509,
+              "strand": "+"
+            },
+            {
+              "motif_id": "MA0484.3",
+              "tf_name": "HNF4G",
+              "pearson_r": 0.7467,
+              "strand": "+"
+            }
+          ]
+        }
+      ]
+    },
+    "enhancer": {
+      "n_seqlets_extracted": 155,
+      "n_clusters": 13,
+      "top_clusters": [
+        {
+          "cluster_id": 1,
+          "n_seqlets": 5,
+          "consensus": "CTGGTGGTGC",
+          "jaspar_matches": [
+            {
+              "motif_id": "MA0100.4",
+              "tf_name": "MYB",
+              "pearson_r": 0.8294,
+              "strand": "-"
+            },
+            {
+              "motif_id": "MA0820.2",
+              "tf_name": "FIGLA",
+              "pearson_r": 0.8288,
+              "strand": "-"
+            }
+          ]
+        },
+        {
+          "cluster_id": 2,
+          "n_seqlets": 4,
+          "consensus": "CTCATTCAAG",
+          "jaspar_matches": [
+            {
+              "motif_id": "MA0624.3",
+              "tf_name": "Nfatc1",
+              "pearson_r": 0.8339,
+              "strand": "-"
+            },
+            {
+              "motif_id": "MA0625.3",
+              "tf_name": "NFATC3",
+              "pearson_r": 0.8052,
+              "strand": "-"
+            }
+          ]
+        },
+        {
+          "cluster_id": 3,
+          "n_seqlets": 4,
+          "consensus": "GTGAGTCAGG",
+          "jaspar_matches": [
+            {
+              "motif_id": "MA1928.2",
+              "tf_name": "BNC2",
+              "pearson_r": 0.9078,
+              "strand": "+"
+            },
+            {
+              "motif_id": "MA1634.2",
+              "tf_name": "BATF",
+              "pearson_r": 0.9024,
+              "strand": "-"
+            }
+          ]
+        },
+        {
+          "cluster_id": 4,
+          "n_seqlets": 4,
+          "consensus": "ATTTGACTCA",
+          "jaspar_matches": [
+            {
+              "motif_id": "MA1928.2",
+              "tf_name": "BNC2",
+              "pearson_r": 0.9775,
+              "strand": "-"
+            },
+            {
+              "motif_id": "MA1634.2",
+              "tf_name": "BATF",
+              "pearson_r": 0.9726,
+              "strand": "+"
+            }
+          ]
+        },
+        {
+          "cluster_id": 5,
+          "n_seqlets": 4,
+          "consensus": "TATCAACTGC",
+          "jaspar_matches": [
+            {
+              "motif_id": "MA0521.3",
+              "tf_name": "Tcf12",
+              "pearson_r": 0.9456,
+              "strand": "+"
+            },
+            {
+              "motif_id": "MA1635.2",
+              "tf_name": "BHLHE22",
+              "pearson_r": 0.9427,
+              "strand": "+"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

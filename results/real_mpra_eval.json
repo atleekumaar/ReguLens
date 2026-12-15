@@ -1,0 +1,28 @@
+{
+  "dataset": "HuggingFaceBio/malinois-mpra-regression",
+  "n_samples": 3000,
+  "active_fraction": 0.458,
+  "models": {
+    "scgram_cnn": {
+      "n_samples": 3000,
+      "active_auroc": 0.6231,
+      "active_auprc": 0.6063,
+      "spearman_r_vs_max_log2fc": 0.2262,
+      "spearman_p_value": 4.1146078605189346e-36
+    },
+    "lightweight_cnn": {
+      "n_samples": 3000,
+      "active_auroc": 0.6061,
+      "active_auprc": 0.6024,
+      "spearman_r_vs_max_log2fc": 0.1942,
+      "spearman_p_value": 7.031551999275138e-27
+    },
+    "hybrid_transformer": {
+      "n_samples": 3000,
+      "active_auroc": 0.5968,
+      "active_auprc": 0.5748,
+      "spearman_r_vs_max_log2fc": 0.1747,
+      "spearman_p_value": 5.360659669713059e-22
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "prompt": "Design an enhancer sequence with AP-1 and ETS1 motifs without promoter activity around 50% GC",
+  "modes": {
+    "single_lightweight_cnn": {
+      "n_sequences": 20,
+      "mean_oracle_delta_p": 0.2797,
+      "mean_heldout_scgram_delta_p": 0.0782,
+      "std_heldout_scgram_delta_p": 0.0307,
+      "mean_dinucleotide_jsd": 0.0033,
+      "mean_ig_motif_enrichment": 2.43
+    },
+    "ensemble_hyb_plus_light": {
+      "n_sequences": 20,
+      "mean_oracle_delta_p": 0.2782,
+      "mean_heldout_scgram_delta_p": 0.0751,
+      "std_heldout_scgram_delta_p": 0.0367,
+      "mean_dinucleotide_jsd": 0.00288,
+      "mean_ig_motif_enrichment": 5.17
+    }
+  }
+}
