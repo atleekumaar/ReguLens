@@ -20,7 +20,9 @@ from src.visualization.research_plots import (
 
 
 def main() -> None:
-    res_dir = ROOT / "results" / "kaggle_run" / "ReguLens" / "results"
+    res_dir = ROOT / "results" / "metrics"
+    if not (res_dir / "phase4_model_comparison.json").exists():
+        res_dir = ROOT / "results" / "kaggle_run" / "ReguLens" / "results"
     fig_dir = ROOT / "results" / "figures"
 
     plot_model_efficiency_pareto(
@@ -41,7 +43,7 @@ def main() -> None:
         fig_dir / "04_confusion_matrices_and_per_class_f1.png",
     )
     plot_nl_design_trajectory(
-        ROOT / "results" / "nl_design_example.json",
+        ROOT / "results" / "metrics" / "nl_design_example.json",
         fig_dir / "05_nl_design_before_after.png",
     )
     plot_architecture_delta(

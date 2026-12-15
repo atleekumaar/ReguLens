@@ -14,7 +14,7 @@ def _read_json(path: Path) -> dict:
 
 
 def main() -> None:
-    res_dir = ROOT / "results" / "kaggle_summary"
+    res_dir = ROOT / "results" / "metrics"
     if not (res_dir / "phase4_model_comparison.json").exists():
         res_dir = ROOT / "results" / "kaggle_run" / "ReguLens" / "results"
 
@@ -23,9 +23,9 @@ def main() -> None:
         "phase6": _read_json(res_dir / "phase6_generalization.json"),
         "loco": _read_json(res_dir / "loco_ablation_summary.json"),
         "xai": _read_json(res_dir / "cross_model_xai.json"),
-        "design": _read_json(ROOT / "results" / "nl_design_example.json"),
-        "mpra": _read_json(ROOT / "results" / "real_mpra_eval.json"),
-        "batch_design": _read_json(ROOT / "results" / "batch_design_eval.json"),
+        "design": _read_json(ROOT / "results" / "metrics" / "nl_design_example.json"),
+        "mpra": _read_json(ROOT / "results" / "metrics" / "real_mpra_eval.json"),
+        "batch_design": _read_json(ROOT / "results" / "metrics" / "batch_design_eval.json"),
         "nt_v2_50m": {
             "frozen": {"params": 53670000, "vram_mb": 466.46, "macro_f1": 0.6624, "auroc": 0.8452},
             "finetuned": {"params": 53670000, "vram_mb": 551.84, "macro_f1": 0.6660, "auroc": 0.8493},
