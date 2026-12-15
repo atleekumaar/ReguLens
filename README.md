@@ -1,4 +1,4 @@
-# ReguLens — Natural-Language-Guided Regulatory DNA Analysis & Design (Built on scGRAM)
+# ReguLens — Explainable Regulatory DNA Analysis & Natural-Language-Guided Sequence Design
 
 [![Interactive Dashboard](https://img.shields.io/badge/Interactive_Report-GitHub_Pages-2ea44f)](https://atleekumaar.github.io/ReguLens/)
 [![Kaggle GPU Notebook](https://img.shields.io/badge/Kaggle-GPU_Training_Notebook-20BEFF?logo=kaggle)](https://www.kaggle.com/code/atulshukla2072/regulens-kaggle-gpu-training)
@@ -8,7 +8,7 @@
 
 To make **natural-language-guided regulatory DNA design** scientifically trustworthy, a design system needs more than a generator: it requires a **leakage-resistant, calibrated sequence oracle** that generalizes to unseen chromosomes and wet-lab reporter assays, paired with **sanity-checked nucleotide explainability** that verifies whether designed edits recruit genuine transcription factor (TF) motif grammar rather than adversarial artifacts.
 
-**ReguLens** (built on **[GudaLab/scGRAM](https://github.com/GudaLab/scGRAM)**, GPL-3.0) implements this end-to-end oracle, interpretability, and constrained natural-language editing loop on 300-bp human (`GRCh38`) DNA sequences (**Background**, **Promoter**, **Enhancer**), benchmarking compact sequence models (`51K–212K` params) against a fine-tuned DNA foundation model (`NT-v2-50M`) and zero-shot wet-lab MPRA data (`malinois-mpra-regression`).
+**ReguLens** implements this end-to-end oracle, interpretability, and constrained natural-language editing loop on 300-bp human (`GRCh38`) DNA sequences (**Background**, **Promoter**, **Enhancer**), benchmarking compact sequence models (`51K–212K` params) against `scGRAM` (reused as a baseline under GPL-3.0), a fine-tuned DNA foundation model (`NT-v2-50M`), and zero-shot wet-lab MPRA data (`malinois-mpra-regression`).
 
 > **Interactive visualizations, chromosome generalization, and sequence design diffs:** [https://atleekumaar.github.io/ReguLens/](https://atleekumaar.github.io/ReguLens/) ([docs/index.html](docs/index.html))
 
