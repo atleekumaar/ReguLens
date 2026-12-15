@@ -1,0 +1,120 @@
+{
+  "design_spec": {
+    "prompt": "Design an enhancer sequence with AP-1 and ETS1 motifs without promoter activity around 50% GC",
+    "target_class": "enhancer",
+    "target_class_id": 2,
+    "suppress_class": "promoter",
+    "suppress_class_id": 1,
+    "target_gc": 0.5,
+    "requested_motifs": [
+      "MA0099.3_AP1",
+      "MA0098.3_ETS1"
+    ],
+    "avoid_motifs": []
+  },
+  "n_oracle_models": 2,
+  "initial_probs": {
+    "background": 0.4736,
+    "promoter": 0.0256,
+    "enhancer": 0.5007
+  },
+  "final_probs": {
+    "background": 0.1125,
+    "promoter": 0.0511,
+    "enhancer": 0.8364
+  },
+  "delta_target_prob": 0.3357,
+  "initial_gc": 0.4633,
+  "final_gc": 0.4867,
+  "n_edits": 10,
+  "edits": [
+    {
+      "type": "motif_insertion",
+      "motif_id": "MA0099.3_AP1",
+      "tf_name": "AP-1 (FOS::JUN)",
+      "pos": 85,
+      "inserted": "TGACTCA",
+      "target_prob": 0.6458,
+      "objective": 0.6216
+    },
+    {
+      "type": "motif_insertion",
+      "motif_id": "MA0098.3_ETS1",
+      "tf_name": "ETS1",
+      "pos": 220,
+      "inserted": "CCGGAAT",
+      "target_prob": 0.6781,
+      "objective": 0.6519
+    },
+    {
+      "type": "ism_point_mutation",
+      "step": 1,
+      "pos": 187,
+      "change": "C->G",
+      "target_prob": 0.7038,
+      "objective": 0.6784
+    },
+    {
+      "type": "ism_point_mutation",
+      "step": 2,
+      "pos": 149,
+      "change": "T->C",
+      "target_prob": 0.7291,
+      "objective": 0.7019
+    },
+    {
+      "type": "ism_point_mutation",
+      "step": 3,
+      "pos": 183,
+      "change": "G->T",
+      "target_prob": 0.7491,
+      "objective": 0.7232
+    },
+    {
+      "type": "ism_point_mutation",
+      "step": 4,
+      "pos": 81,
+      "change": "A->G",
+      "target_prob": 0.7734,
+      "objective": 0.7404
+    },
+    {
+      "type": "ism_point_mutation",
+      "step": 5,
+      "pos": 12,
+      "change": "G->C",
+      "target_prob": 0.7856,
+      "objective": 0.764
+    },
+    {
+      "type": "ism_point_mutation",
+      "step": 6,
+      "pos": 266,
+      "change": "A->C",
+      "target_prob": 0.8056,
+      "objective": 0.7787
+    },
+    {
+      "type": "ism_point_mutation",
+      "step": 7,
+      "pos": 167,
+      "change": "T->C",
+      "target_prob": 0.82,
+      "objective": 0.7948
+    },
+    {
+      "type": "ism_point_mutation",
+      "step": 8,
+      "pos": 68,
+      "change": "G->C",
+      "target_prob": 0.8364,
+      "objective": 0.8107
+    }
+  ],
+  "ig_verification": {
+    "inserted_motif_pos_attr_share": 0.2442,
+    "fold_enrichment_over_uniform": 5.23
+  },
+  "designed_sequence": "CAAGGGAGTTGGCAGATGTTTTAGCTTTCCAGCATCCGCAACATAGGAAGGCACATAGAATGGGGATGCGTGCTGTCTGTCGAAATGACTCATCCAGCACAAAAAATGTGACTGCAGTGCAGAGAAGAGGAGCTCGTGGGAGCATCTGGCAGGCCATGTTAAGAATGCGGGTCTAAGAACGATTTGCGATTGAAGGACTTGCAAGCAAGAGAGTAACATGCCGGAATTGGTTATGTTTTACAAGCATCATTCAGGATAGTTGGTGGCGACTGGGTCAGAGGAGAGCCCAAGGGGAAATAC",
+  "scientific_note": "Designed sequences are in-silico oracle optimizations and require experimental validation (e.g., MPRA/STARR-seq) before biological claims."
+}

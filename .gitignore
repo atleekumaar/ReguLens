@@ -1,0 +1,17 @@
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+
+# Large processed datasets & model checkpoints
+data/processed/*.npz
+results/checkpoints/
+results/kaggle_run/
+*.pt
+*.pth
+*.npy
+
+# OS / Editor
+.DS_Store
+Thumbs.db

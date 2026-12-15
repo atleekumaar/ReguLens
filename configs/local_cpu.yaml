@@ -1,0 +1,29 @@
+# ReguLens — Local CPU Configuration
+# STRICT HARDWARE POLICY: Local NVIDIA RTX 4050 GPU must NEVER be used.
+
+environment: local
+device: cpu
+allow_cuda: false
+seed: 42
+
+data:
+  hf_dataset: "InstaDeepAI/nucleotide_transformer_downstream_tasks_revised"
+  tasks:
+    - "promoter_all"
+    - "enhancers"
+  seq_length: 300
+  max_samples_per_class_train: 4000
+  max_samples_per_class_val: 1000
+  max_samples_per_class_test: 1000
+  val_chroms: ["chr18", "chr19"]
+  test_chroms: ["chr20", "chr21", "chr22", "chrX", "chrY"]
+  processed_dir: "data/processed"
+
+training:
+  batch_size: 32
+  epochs: 3
+  learning_rate: 1.0e-3
+  weight_decay: 1.0e-4
+  num_workers: 0
+  use_amp: false
+  checkpoint_dir: "results/checkpoints/local_cpu"

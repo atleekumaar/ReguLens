@@ -1,0 +1,305 @@
+{
+  "provenance": {
+    "hf_dataset": "InstaDeepAI/nucleotide_transformer_downstream_tasks_revised",
+    "tasks": [
+      "enhancers",
+      "promoter_all"
+    ],
+    "organism": "Homo sapiens",
+    "genome_assembly": "GRCh38",
+    "seq_length": 300,
+    "class_names": [
+      "background",
+      "promoter",
+      "enhancer"
+    ],
+    "filtering_stats": {
+      "streamed_rows": 64584,
+      "dropped_duplicate": 395,
+      "dropped_conflict": 2,
+      "dropped_overlap": 680
+    },
+    "splits": {
+      "train": {
+        "n_samples": 12000,
+        "class_counts": {
+          "background": 4000,
+          "promoter": 4000,
+          "enhancer": 4000
+        },
+        "chromosomes": [
+          "chr1",
+          "chr10",
+          "chr11",
+          "chr12",
+          "chr13",
+          "chr14",
+          "chr15",
+          "chr16",
+          "chr17",
+          "chr2",
+          "chr3",
+          "chr4",
+          "chr5",
+          "chr6",
+          "chr7",
+          "chr8",
+          "chr9"
+        ]
+      },
+      "val": {
+        "n_samples": 2784,
+        "class_counts": {
+          "background": 1000,
+          "promoter": 1000,
+          "enhancer": 784
+        },
+        "chromosomes": [
+          "chr18",
+          "chr19"
+        ]
+      },
+      "test": {
+        "n_samples": 3000,
+        "class_counts": {
+          "background": 1000,
+          "promoter": 1000,
+          "enhancer": 1000
+        },
+        "chromosomes": [
+          "chr20",
+          "chr21",
+          "chrX",
+          "chrY"
+        ]
+      }
+    }
+  },
+  "classical": {
+    "model": "classical_5mer_logreg",
+    "n_features": 512,
+    "train_time_sec": 33.95,
+    "val": {
+      "accuracy": 0.6569683908045977,
+      "macro_f1": 0.6418411266362308,
+      "weighted_f1": 0.6555571225610043,
+      "auroc_macro": 0.815311176348342,
+      "auprc_macro": 0.6726432221033086,
+      "auprc_per_class": {
+        "background": 0.7259419552993182,
+        "promoter": 0.8452844642931903,
+        "enhancer": 0.4467032467174173
+      },
+      "confusion_matrix": [
+        [
+          646,
+          63,
+          291
+        ],
+        [
+          50,
+          817,
+          133
+        ],
+        [
+          212,
+          206,
+          366
+        ]
+      ],
+      "per_class": {
+        "background": {
+          "precision": 0.711453744493392,
+          "recall": 0.646,
+          "f1-score": 0.6771488469601677,
+          "support": 1000.0
+        },
+        "promoter": {
+          "precision": 0.7523020257826888,
+          "recall": 0.817,
+          "f1-score": 0.7833173537871524,
+          "support": 1000.0
+        },
+        "enhancer": {
+          "precision": 0.46329113924050636,
+          "recall": 0.46683673469387754,
+          "f1-score": 0.4650571791613723,
+          "support": 784.0
+        }
+      }
+    },
+    "test": {
+      "accuracy": 0.6426666666666667,
+      "macro_f1": 0.6444881394845058,
+      "weighted_f1": 0.6444881394845058,
+      "auroc_macro": 0.81846825,
+      "auprc_macro": 0.688557196732412,
+      "auprc_per_class": {
+        "background": 0.692198690587228,
+        "promoter": 0.8252944894968534,
+        "enhancer": 0.5481784101131544
+      },
+      "confusion_matrix": [
+        [
+          680,
+          47,
+          273
+        ],
+        [
+          80,
+          712,
+          208
+        ],
+        [
+          318,
+          146,
+          536
+        ]
+      ],
+      "per_class": {
+        "background": {
+          "precision": 0.6307977736549165,
+          "recall": 0.68,
+          "f1-score": 0.6544754571703562,
+          "support": 1000.0
+        },
+        "promoter": {
+          "precision": 0.7867403314917127,
+          "recall": 0.712,
+          "f1-score": 0.74750656167979,
+          "support": 1000.0
+        },
+        "enhancer": {
+          "precision": 0.5270403146509341,
+          "recall": 0.536,
+          "f1-score": 0.5314823996033713,
+          "support": 1000.0
+        }
+      }
+    }
+  },
+  "scgram_cnn": {
+    "model": "scgram_cnn_seq_only",
+    "n_params": 897859,
+    "epochs": 3,
+    "train_time_sec": 524.95,
+    "history": [
+      {
+        "epoch": 1,
+        "train_loss": 0.3568,
+        "val_macro_f1": 0.6558,
+        "val_auroc": 0.8243
+      },
+      {
+        "epoch": 2,
+        "train_loss": 0.3339,
+        "val_macro_f1": 0.6229,
+        "val_auroc": 0.8356
+      },
+      {
+        "epoch": 3,
+        "train_loss": 0.3186,
+        "val_macro_f1": 0.6605,
+        "val_auroc": 0.8407
+      }
+    ],
+    "val": {
+      "accuracy": 0.6681034482758621,
+      "macro_f1": 0.6605244876237778,
+      "weighted_f1": 0.6716365730853354,
+      "auroc_macro": 0.8407141274671304,
+      "auprc_macro": 0.7083741578467548,
+      "auprc_per_class": {
+        "background": 0.769996300392762,
+        "promoter": 0.8614664537855949,
+        "enhancer": 0.49365971936190745
+      },
+      "confusion_matrix": [
+        [
+          626,
+          62,
+          312
+        ],
+        [
+          39,
+          793,
+          168
+        ],
+        [
+          164,
+          179,
+          441
+        ]
+      ],
+      "per_class": {
+        "background": {
+          "precision": 0.7551266586248492,
+          "recall": 0.626,
+          "f1-score": 0.6845270639693821,
+          "support": 1000.0
+        },
+        "promoter": {
+          "precision": 0.7669245647969052,
+          "recall": 0.793,
+          "f1-score": 0.7797443461160275,
+          "support": 1000.0
+        },
+        "enhancer": {
+          "precision": 0.4788273615635179,
+          "recall": 0.5625,
+          "f1-score": 0.5173020527859238,
+          "support": 784.0
+        }
+      }
+    },
+    "test": {
+      "accuracy": 0.6613333333333333,
+      "macro_f1": 0.6645852605689876,
+      "weighted_f1": 0.6645852605689877,
+      "auroc_macro": 0.8307543333333333,
+      "auprc_macro": 0.7098418307925325,
+      "auprc_per_class": {
+        "background": 0.7257630335558106,
+        "promoter": 0.8395310849062818,
+        "enhancer": 0.5642313739155054
+      },
+      "confusion_matrix": [
+        [
+          642,
+          52,
+          306
+        ],
+        [
+          64,
+          718,
+          218
+        ],
+        [
+          231,
+          145,
+          624
+        ]
+      ],
+      "per_class": {
+        "background": {
+          "precision": 0.6851654215581644,
+          "recall": 0.642,
+          "f1-score": 0.6628807434176561,
+          "support": 1000.0
+        },
+        "promoter": {
+          "precision": 0.7846994535519126,
+          "recall": 0.718,
+          "f1-score": 0.7498694516971279,
+          "support": 1000.0
+        },
+        "enhancer": {
+          "precision": 0.5435540069686411,
+          "recall": 0.624,
+          "f1-score": 0.5810055865921788,
+          "support": 1000.0
+        }
+      }
+    }
+  }
+}

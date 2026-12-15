@@ -1,0 +1,15 @@
+{
+  "id": "atulshukla2072/regulens-kaggle-gpu-training",
+  "title": "ReguLens Kaggle GPU Training",
+  "code_file": "regulens_kaggle_train.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "dataset_sources": [
+    "atulshukla2072/regulens-code"
+  ],
+  "competition_sources": [],
+  "kernel_sources": []
+}

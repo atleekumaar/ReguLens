@@ -1,0 +1,470 @@
+{
+  "model": "scgram_cnn",
+  "device": "cpu",
+  "n_explained": 6,
+  "scientific_note": "High attribution and JASPAR motif similarity represent model-generated hypotheses, not experimentally validated biological function.",
+  "samples": [
+    {
+      "test_index": 0,
+      "true_class": "background",
+      "predicted_class": "enhancer",
+      "confidence": 0.4286,
+      "top_regions": [
+        {
+          "start": 28,
+          "end": 38,
+          "subsequence": "CCAGCATCCG",
+          "score": 0.06263823062181473,
+          "mean_signed_attr": 0.0006088493391871452,
+          "jaspar_matches": [
+            {
+              "motif_id": "MA0098.3_ETS1",
+              "tf_name": "ETS1",
+              "pearson_r": 0.5802,
+              "strand": "+",
+              "evidence_status": "Model-attributed motif match (hypothesis; requires experimental validation)"
+            },
+            {
+              "motif_id": "MA0506.2_NRF1",
+              "tf_name": "NRF1",
+              "pearson_r": 0.5044,
+              "strand": "+",
+              "evidence_status": "Model-attributed motif match (hypothesis; requires experimental validation)"
+            }
+          ]
+        },
+        {
+          "start": 11,
+          "end": 21,
+          "subsequence": "GGAGATGTTT",
+          "score": 0.05695159733295441,
+          "mean_signed_attr": 0.002443864941596985,
+          "jaspar_matches": [
+            {
+              "motif_id": "MA0506.2_NRF1",
+              "tf_name": "NRF1",
+              "pearson_r": 0.4825,
+              "strand": "-",
+              "evidence_status": "Model-attributed motif match (hypothesis; requires experimental validation)"
+            },
+            {
+              "motif_id": "MA0095.3_YY1",
+              "tf_name": "YY1",
+              "pearson_r": 0.2894,
+              "strand": "-",
+              "evidence_status": "Model-attributed motif match (hypothesis; requires experimental validation)"
+            }
+          ]
+        },
+        {
+          "start": 51,
+          "end": 61,
+          "subsequence": "CACATAGAAT",
+          "score": 0.04600042104721069,
+          "mean_signed_attr": -0.004278644919395447,
+          "jaspar_matches": [
+            {
+              "motif_id": "MA0108.2_TBP_TATA",
+              "tf_name": "TBP (TATA-box)",
+              "pearson_r": 0.5382,
+              "strand": "+",
+              "evidence_status": "Model-attributed motif match (hypothesis; requires experimental validation)"
+            },
+            {
+              "motif_id": "MA0506.2_NRF1",
+              "tf_name": "NRF1",
+              "pearson_r": 0.4935,
+              "strand": "+",
+              "evidence_status": "Model-attributed motif match (hypothesis; requires experimental validation)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "test_index": 1,
+      "true_class": "background",
+      "predicted_class": "enhancer",
+      "confidence": 0.4365,
+      "top_regions": [
+        {
+          "start": 46,
+          "end": 56,
+          "subsequence": "AGAGGGAGCG",
+          "score": 0.032112158834934235,
+          "mean_signed_attr": -0.001306508551351726,
+          "jaspar_matches": [
+            {
+              "motif_id": "MA0079.5_SP1",
+              "tf_name": "SP1 (GC-box)",
+              "pearson_r": 0.5,
+              "strand": "+",
+              "evidence_status": "Model-attributed motif match (hypothesis; requires experimental validation)"
+            },
+            {
+              "motif_id": "MA0139.1_CTCF",
+              "tf_name": "CTCF",
+              "pearson_r": 0.4851,
+              "strand": "+",
+              "evidence_status": "Model-attributed motif match (hypothesis; requires experimental validation)"
+            }
+          ]
+        },
+        {
+          "start": 13,
+          "end": 23,
+          "subsequence": "AGGGAGCTGG",
+          "score": 0.028152547776699066,
+          "mean_signed_attr": 0.00022260801051743329,
+          "jaspar_matches": [
+            {
+              "motif_id": "MA0079.5_SP1",
+              "tf_name": "SP1 (GC-box)",
+              "pearson_r": 0.3333,
+              "strand": "+",
+              "evidence_status": "Model-attributed motif match (hypothesis; requires experimental validation)"
+            },
+            {
+              "motif_id": "MA0506.2_NRF1",
+              "tf_name": "NRF1",
+              "pearson_r": 0.329,
+              "strand": "-",
+              "evidence_status": "Model-attributed motif match (hypothesis; requires experimental validation)"
+            }
+          ]
+        },
+        {
+          "start": 67,
+          "end": 77,
+          "subsequence": "ATGGTGGCAG",
+          "score": 0.027256816625595093,
+          "mean_signed_attr": -0.0023150246124714613,
+          "jaspar_matches": [
+            {
+              "motif_id": "MA0098.3_ETS1",
+              "tf_name": "ETS1",
+              "pearson_r": 0.3739,
+              "strand": "-",
+              "evidence_status": "Model-attributed motif match (hypothesis; requires experimental validation)"
+            },
+            {
+              "motif_id": "MA0099.3_AP1",
+              "tf_name": "AP-1 (FOS::JUN)",
+              "pearson_r": 0.3419,
+              "strand": "+",
+              "evidence_status": "Model-attributed motif match (hypothesis; requires experimental validation)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "test_index": 1000,
+      "true_class": "promoter",
+      "predicted_class": "enhancer",
+      "confidence": 0.3909,
+      "top_regions": [
+        {
+          "start": 262,
+          "end": 272,
+          "subsequence": "CAGCAGAATG",
+          "score": 0.0616401731967926,
+          "mean_signed_attr": -0.0006549858371727169,
+          "jaspar_matches": [
+            {
+              "motif_id": "MA0098.3_ETS1",
+              "tf_name": "ETS1",
+              "pearson_r": 0.6317,
+              "strand": "+",
+              "evidence_status": "Model-attributed motif match (hypothesis; requires experimental validation)"
+            },
+            {
+              "motif_id": "MA0139.1_CTCF",
+              "tf_name": "CTCF",
+              "pearson_r": 0.2066,
+              "strand": "+",
+              "evidence_status": "Model-attributed motif match (hypothesis; requires experimental validation)"
+            }
+          ]
+        },
+        {
+          "start": 278,
+          "end": 288,
+          "subsequence": "TTTTGGCAGC",
+          "score": 0.04362863302230835,
+          "mean_signed_attr": -0.0010420276084914804,
+          "jaspar_matches": [
+            {
+              "motif_id": "MA0099.3_AP1",
+              "tf_name": "AP-1 (FOS::JUN)",
+              "pearson_r": 0.3419,
+              "strand": "+",
+              "evidence_status": "Model-attributed motif match (hypothesis; requires experimental validation)"
+            },
+            {
+              "motif_id": "MA0098.3_ETS1",
+              "tf_name": "ETS1",
+              "pearson_r": 0.2707,
+              "strand": "+",
+              "evidence_status": "Model-attributed motif match (hypothesis; requires experimental validation)"
+            }
+          ]
+        },
+        {
+          "start": 31,
+          "end": 41,
+          "subsequence": "TGCTGTGCAG",
+          "score": 0.039151471108198166,
+          "mean_signed_attr": 0.0011938385432586074,
+          "jaspar_matches": [
+            {
+              "motif_id": "MA0506.2_NRF1",
+              "tf_name": "NRF1",
+              "pearson_r": 0.4935,
+              "strand": "-",
+              "evidence_status": "Model-attributed motif match (hypothesis; requires experimental validation)"
+            },
+            {
+              "motif_id": "MA0079.5_SP1",
+              "tf_name": "SP1 (GC-box)",
+              "pearson_r": 0.3333,
+              "strand": "+",
+              "evidence_status": "Model-attributed motif match (hypothesis; requires experimental validation)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "test_index": 1001,
+      "true_class": "promoter",
+      "predicted_class": "enhancer",
+      "confidence": 0.4752,
+      "top_regions": [
+        {
+          "start": 209,
+          "end": 219,
+          "subsequence": "TGTTTCTAAG",
+          "score": 0.03553864359855652,
+          "mean_signed_attr": 0.0027670187409967184,
+          "jaspar_matches": [
+            {
+              "motif_id": "MA0108.2_TBP_TATA",
+              "tf_name": "TBP (TATA-box)",
+              "pearson_r": 0.5382,
+              "strand": "-",
+              "evidence_status": "Model-attributed motif match (hypothesis; requires experimental validation)"
+            },
+            {
+              "motif_id": "MA0099.3_AP1",
+              "tf_name": "AP-1 (FOS::JUN)",
+              "pearson_r": 0.4685,
+              "strand": "+",
+              "evidence_status": "Model-attributed motif match (hypothesis; requires experimental validation)"
+            }
+          ]
+        },
+        {
+          "start": 30,
+          "end": 40,
+          "subsequence": "GTGTTCAGAG",
+          "score": 0.03236320614814758,
+          "mean_signed_attr": -0.00038666027830913663,
+          "jaspar_matches": [
+            {
+              "motif_id": "MA0098.3_ETS1",
+              "tf_name": "ETS1",
+              "pearson_r": 0.477,
+              "strand": "-",
+              "evidence_status": "Model-attributed motif match (hypothesis; requires experimental validation)"
+            },
+            {
+              "motif_id": "MA0108.2_TBP_TATA",
+              "tf_name": "TBP (TATA-box)",
+              "pearson_r": 0.3425,
+              "strand": "-",
+              "evidence_status": "Model-attributed motif match (hypothesis; requires experimental validation)"
+            }
+          ]
+        },
+        {
+          "start": 227,
+          "end": 237,
+          "subsequence": "GGAAATGGGG",
+          "score": 0.02877175807952881,
+          "mean_signed_attr": -0.0004100673831999302,
+          "jaspar_matches": [
+            {
+              "motif_id": "MA0095.3_YY1",
+              "tf_name": "YY1",
+              "pearson_r": 0.6135,
+              "strand": "-",
+              "evidence_status": "Model-attributed motif match (hypothesis; requires experimental validation)"
+            },
+            {
+              "motif_id": "MA0506.2_NRF1",
+              "tf_name": "NRF1",
+              "pearson_r": 0.4825,
+              "strand": "-",
+              "evidence_status": "Model-attributed motif match (hypothesis; requires experimental validation)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "test_index": 2000,
+      "true_class": "enhancer",
+      "predicted_class": "promoter",
+      "confidence": 0.3691,
+      "top_regions": [
+        {
+          "start": 273,
+          "end": 283,
+          "subsequence": "AGAGATCAGA",
+          "score": 0.2504541873931885,
+          "mean_signed_attr": -0.014241224154829979,
+          "jaspar_matches": [
+            {
+              "motif_id": "MA0506.2_NRF1",
+              "tf_name": "NRF1",
+              "pearson_r": 0.4935,
+              "strand": "-",
+              "evidence_status": "Model-attributed motif match (hypothesis; requires experimental validation)"
+            },
+            {
+              "motif_id": "MA0098.3_ETS1",
+              "tf_name": "ETS1",
+              "pearson_r": 0.2965,
+              "strand": "-",
+              "evidence_status": "Model-attributed motif match (hypothesis; requires experimental validation)"
+            }
+          ]
+        },
+        {
+          "start": 262,
+          "end": 272,
+          "subsequence": "CAGGGAGAGA",
+          "score": 0.2431929111480713,
+          "mean_signed_attr": -0.008550425991415977,
+          "jaspar_matches": [
+            {
+              "motif_id": "MA0079.5_SP1",
+              "tf_name": "SP1 (GC-box)",
+              "pearson_r": 0.5,
+              "strand": "+",
+              "evidence_status": "Model-attributed motif match (hypothesis; requires experimental validation)"
+            },
+            {
+              "motif_id": "MA0098.3_ETS1",
+              "tf_name": "ETS1",
+              "pearson_r": 0.4254,
+              "strand": "+",
+              "evidence_status": "Model-attributed motif match (hypothesis; requires experimental validation)"
+            }
+          ]
+        },
+        {
+          "start": 23,
+          "end": 33,
+          "subsequence": "ATCACCATGT",
+          "score": 0.2030458152294159,
+          "mean_signed_attr": -0.0155520960688591,
+          "jaspar_matches": [
+            {
+              "motif_id": "MA0095.3_YY1",
+              "tf_name": "YY1",
+              "pearson_r": 0.544,
+              "strand": "-",
+              "evidence_status": "Model-attributed motif match (hypothesis; requires experimental validation)"
+            },
+            {
+              "motif_id": "MA0139.1_CTCF",
+              "tf_name": "CTCF",
+              "pearson_r": 0.4492,
+              "strand": "-",
+              "evidence_status": "Model-attributed motif match (hypothesis; requires experimental validation)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "test_index": 2001,
+      "true_class": "enhancer",
+      "predicted_class": "promoter",
+      "confidence": 0.699,
+      "top_regions": [
+        {
+          "start": 28,
+          "end": 38,
+          "subsequence": "GGTCCTTCCT",
+          "score": 0.24682843685150146,
+          "mean_signed_attr": -0.01588309369981289,
+          "jaspar_matches": [
+            {
+              "motif_id": "MA0079.5_SP1",
+              "tf_name": "SP1 (GC-box)",
+              "pearson_r": 0.5,
+              "strand": "-",
+              "evidence_status": "Model-attributed motif match (hypothesis; requires experimental validation)"
+            },
+            {
+              "motif_id": "MA0098.3_ETS1",
+              "tf_name": "ETS1",
+              "pearson_r": 0.2836,
+              "strand": "-",
+              "evidence_status": "Model-attributed motif match (hypothesis; requires experimental validation)"
+            }
+          ]
+        },
+        {
+          "start": 6,
+          "end": 16,
+          "subsequence": "CCGCGCCGCG",
+          "score": 0.22293461859226227,
+          "mean_signed_attr": 0.022293463349342346,
+          "jaspar_matches": [
+            {
+              "motif_id": "MA0506.2_NRF1",
+              "tf_name": "NRF1",
+              "pearson_r": 0.6689,
+              "strand": "+",
+              "evidence_status": "Model-attributed motif match (hypothesis; requires experimental validation)"
+            },
+            {
+              "motif_id": "MA0139.1_CTCF",
+              "tf_name": "CTCF",
+              "pearson_r": 0.6109,
+              "strand": "+",
+              "evidence_status": "Model-attributed motif match (hypothesis; requires experimental validation)"
+            }
+          ]
+        },
+        {
+          "start": 244,
+          "end": 254,
+          "subsequence": "ACGACGCCGT",
+          "score": 0.1935410499572754,
+          "mean_signed_attr": 0.012596219778060913,
+          "jaspar_matches": [
+            {
+              "motif_id": "MA0506.2_NRF1",
+              "tf_name": "NRF1",
+              "pearson_r": 0.5264,
+              "strand": "-",
+              "evidence_status": "Model-attributed motif match (hypothesis; requires experimental validation)"
+            },
+            {
+              "motif_id": "MA0098.3_ETS1",
+              "tf_name": "ETS1",
+              "pearson_r": 0.4383,
+              "strand": "-",
+              "evidence_status": "Model-attributed motif match (hypothesis; requires experimental validation)"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+[submodule "original_scgram"]
+	path = original_scgram
+	url = https://github.com/GudaLab/scGRAM.git
