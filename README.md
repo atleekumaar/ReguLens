@@ -1,6 +1,11 @@
 # ReguLens — AI for Regulatory DNA Sequence Analysis (Built on scGRAM)
 
+[![Interactive Dashboard](https://img.shields.io/badge/Interactive_Report-docs%2Findex.html-2ea44f)](https://atleekumaar.github.io/ReguLens/)
+[![Kaggle GPU Notebook](https://img.shields.io/badge/Kaggle-GPU_Training_Notebook-20BEFF?logo=kaggle)](https://www.kaggle.com/code/atulshukla2072/regulens-kaggle-gpu-training)
+
 ReguLens is an explainable computational genomics research platform built on **[GudaLab/scGRAM](https://github.com/GudaLab/scGRAM)** (GPL-3.0). It classifies 300-bp human (`GRCh38`) DNA sequences into **Background**, **Promoter**, and **Enhancer** elements under strict chromosome-disjoint splits, compares classical, CNN, and Hybrid CNN-Transformer models, and provides nucleotide-level explainability, JASPAR motif matching, and natural-language-guided sequence design.
+
+![Research Delta Overview](results/figures/06_architecture_delta_overview.png)
 
 ---
 
@@ -37,6 +42,8 @@ Streamed directly from `InstaDeepAI/nucleotide_transformer_downstream_tasks_revi
 
 ![Model Efficiency vs Performance](results/figures/01_model_efficiency_pareto.png)
 
+![Confusion Matrices and Per-Class F1](results/figures/04_confusion_matrices_and_per_class_f1.png)
+
 ---
 
 ## Chromosome Generalization, LOCO-CV & Calibration
@@ -60,6 +67,8 @@ Streamed directly from `InstaDeepAI/nucleotide_transformer_downstream_tasks_revi
   - `hybrid_transformer` calibrated score: `P(enhancer)` increased from `0.5456` → **`0.8274`** (**`+0.2818`** over `10` edits).
 
 ![Cross-Model Motif Enrichment](results/figures/03_cross_model_motif_enrichment.png)
+
+![NL-Guided DNA Design Trajectory](results/figures/05_nl_design_before_after.png)
 
 ---
 

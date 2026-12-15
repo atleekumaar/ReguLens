@@ -141,3 +141,139 @@ def plot_cross_model_motif_enrichment(xai_json: Path, out_path: Path) -> None:
     fig.colorbar(im, ax=axes.ravel().tolist(), shrink=0.8, label="Count in Top-2 IG Windows")
     fig.savefig(out_path, bbox_inches="tight")
     plt.close(fig)
+
+
+def plot_confusion_and_per_class(phase4_json: Path, out_path: Path) -> None:
+    """Plot normalized confusion matrices for all 3 models + per-class F1 breakdown."""
+    data = _load_json(phase4_json)["models"]
+    names = ["scgram_cnn", "lightweight_cnn", "hybrid_transformer"]
+    classes = ["bg", "prom", "enh"]
+
+    fig, axes = plt.subplots(1, 4, figsize=(15.5, 3.8), dpi=160)
+    for ax, m_name in zip(axes[:3], names):
+        cm = np.array(data[m_name]["test"]["confusion_matrix"], dtype=np.float32)
+        cm_norm = cm / np.maximum(cm.sum(axis=1, keepdims=True), 1.0)
+        im = ax.imshow(cm_norm, cmap="Blues", vmin=0.0, vmax=1.0)
+        ax.set_xticks(range(3))
+        ax.set_xticklabels(classes)
+        ax.set_yticks(range(3))
+        ax.set_yticklabels(classes)
+        ax.set_xlabel("Predicted")
+        ax.set_ylabel("True")
+        ax.set_title(f"{m_name}\n(Macro-F1={data[m_name]['test']['macro_f1']:.3f})", fontsize=9)
+        for i in range(3):
+            for j in range(3):
+                color = "white" if cm_norm[i, j] > 0.55 else "black"
+                ax.text(j, i, f"{cm_norm[i, j]:.2f}\n({int(cm[i, j])})", ha="center", va="center", color=color, fontsize=7.5)
+
+    # Panel 4: Per-class F1 comparison
+    ax4 = axes[3]
+    full_classes = ["background", "promoter", "enhancer"]
+    x = np.arange(3)
+    w = 0.25
+    for idx, (m_name, color) in enumerate(zip(names, ["#1f77b4", "#2ca02c", "#ff7f0e"])):
+        f1s = [data[m_name]["test"]["per_class"][c]["f1-score"] for c in full_classes]
+        ax4.bar(x + (idx - 1) * w, f1s, width=w, label=m_name, color=color)
+    ax4.set_xticks(x)
+    ax4.set_xticklabels(["Background", "Promoter", "Enhancer"], fontsize=8.5)
+    ax4.set_ylim(0.0, 0.9)
+    ax4.set_ylabel("Test F1-Score")
+    ax4.set_title("Per-Class F1 Breakdown", fontsize=9)
+    ax4.legend(fontsize=7)
+    ax4.grid(True, axis="y", linestyle="--", alpha=0.4)
+
+    fig.tight_layout()
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out_path, bbox_inches="tight")
+    plt.close(fig)
+
+
+def plot_nl_design_trajectory(design_json: Path, out_path: Path) -> None:
+    """Plot Before vs. After class probabilities and edit trajectory for NL DNA design."""
+    d = _load_json(design_json)
+    init_p = d["initial_probs"]
+    final_p = d["final_probs"]
+    edits = d["edits"]
+
+    fig, axes = plt.subplots(1, 2, figsize=(11.0, 4.0), dpi=160)
+
+    # Panel 1: Before vs After
+    classes = ["background", "promoter", "enhancer"]
+    x = np.arange(3)
+    w = 0.34
+    axes[0].bar(x - w / 2, [init_p[c] for c in classes], width=w, label="Initial Seed", color="#7f7f7f")
+    axes[0].bar(x + w / 2, [final_p[c] for c in classes], width=w, label="Designed Sequence", color="#2ca02c")
+    axes[0].set_xticks(x)
+    axes[0].set_xticklabels(["Background", "Promoter", "Enhancer"])
+    axes[0].set_ylim(0.0, 1.0)
+    axes[0].set_ylabel("Calibrated Oracle Probability")
+    axes[0].set_title(f"NL Design: {d['design_spec']['target_class'].title()} Optimization\n(Delta = {d['delta_target_prob']:+.4f})")
+    axes[0].legend(fontsize=8)
+    axes[0].grid(True, axis="y", linestyle="--", alpha=0.4)
+
+    # Panel 2: Step-by-step trajectory
+    target_cls = d["design_spec"]["target_class"]
+    traj = [init_p[target_cls]] + [e["target_prob"] for e in edits]
+    labels = ["Seed"] + [
+        f"{e.get('tf_name', '').split()[0]}" if e["type"] == "motif_insertion" else f"ISM {e['step']}"
+        for e in edits
+    ]
+    axes[1].plot(range(len(traj)), traj, marker="o", linewidth=2, color="#1f77b4")
+    axes[1].set_xticks(range(len(traj)))
+    axes[1].set_xticklabels(labels, rotation=30, ha="right", fontsize=7.5)
+    axes[1].set_ylim(0.4, 0.95)
+    axes[1].set_ylabel(f"P({target_cls})")
+    axes[1].set_title("Directed Edit Trajectory (Motif Insertion + ISM)")
+    axes[1].grid(True, linestyle="--", alpha=0.4)
+
+    fig.tight_layout()
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out_path, bbox_inches="tight")
+    plt.close(fig)
+
+
+def plot_architecture_delta(out_path: Path) -> None:
+    """Render a clean visual comparison of Original scGRAM vs. ReguLens."""
+    fig, ax = plt.subplots(figsize=(11.5, 4.2), dpi=160)
+    ax.axis("off")
+
+    boxes = [
+        (
+            0.03, 0.15, 0.43, 0.72, "#f0f4f8", "#4a6fa5",
+            "Original scGRAM (GudaLab, GPL-3.0)\n"
+            "------------------------------------------\n"
+            "• Inputs: 512bp DNA + 879 TF footprints + 5 tabular\n"
+            "• Data scale: ~2 TB BICCN snATAC-seq overlap CSVs\n"
+            "• Training: Multi-GPU DDP + SLURM + DuckDB mmap\n"
+            "• Model: 898K-param 3-layer CNN / Hybrid\n"
+            "• XAI: Dataset-level TF enrichment only\n"
+            "• Design: None (annotation only)"
+        ),
+        (
+            0.54, 0.15, 0.43, 0.72, "#eefaf0", "#2ca02c",
+            "ReguLens Extension (This Work)\n"
+            "------------------------------------------\n"
+            "• Inputs: Sequence-only 300bp DNA (zero length leak)\n"
+            "• Data scale: Streamed from HF Hub (63,507 seqs)\n"
+            "• Training: Local CPU-safe + Kaggle GPU AMP + Resume\n"
+            "• Models: 51K Lightweight CNN & 212K Hybrid (+0.6685 F1)\n"
+            "• XAI: Nucleotide IG / Saliency / ISM + JASPAR Logos\n"
+            "• Design: NL-guided ISM oracle (+0.2818 enhancer prob)"
+        ),
+    ]
+    for x0, y0, w, h, fc, ec, text in boxes:
+        rect = plt.Rectangle((x0, y0), w, h, facecolor=fc, edgecolor=ec, linewidth=2, transform=ax.transAxes)
+        ax.add_patch(rect)
+        ax.text(x0 + 0.02, y0 + h - 0.06, text, transform=ax.transAxes, va="top", ha="left", fontsize=8.8, family="monospace")
+
+    ax.annotate(
+        "", xy=(0.535, 0.51), xytext=(0.465, 0.51),
+        xycoords="axes fraction",
+        arrowprops=dict(arrowstyle="->", lw=2.5, color="#333333"),
+    )
+    ax.text(0.50, 0.56, "Adapted &\nExtended", transform=ax.transAxes, ha="center", va="bottom", fontsize=8.5, fontweight="bold")
+    ax.set_title("Research Delta: From Multi-Modal scGRAM to Sequence-Only Explainable ReguLens", fontsize=11, fontweight="bold")
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out_path, bbox_inches="tight")
+    plt.close(fig)
