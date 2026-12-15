@@ -1,10 +1,14 @@
-# ReguLens — AI for Regulatory DNA Sequence Analysis (Built on scGRAM)
+# ReguLens — Natural-Language-Guided Regulatory DNA Analysis & Design (Built on scGRAM)
 
 [![Interactive Dashboard](https://img.shields.io/badge/Interactive_Report-GitHub_Pages-2ea44f)](https://atleekumaar.github.io/ReguLens/)
 [![Kaggle GPU Notebook](https://img.shields.io/badge/Kaggle-GPU_Training_Notebook-20BEFF?logo=kaggle)](https://www.kaggle.com/code/atulshukla2072/regulens-kaggle-gpu-training)
 [![1-Page Abstract](https://img.shields.io/badge/PDF-1--Page_Abstract-red)](reports/ReguLens_1Page_Abstract.pdf)
 
-ReguLens is an explainable computational genomics research platform built on **[GudaLab/scGRAM](https://github.com/GudaLab/scGRAM)** (GPL-3.0). It classifies 300-bp human (`GRCh38`) DNA sequences into **Background**, **Promoter**, and **Enhancer** elements under strict chromosome-disjoint splits, benchmarks lightweight sequence models against a 53.67M-parameter DNA foundation model (`NT-v2-50M`), and provides sanity-checked nucleotide-level explainability, JASPAR 2024 motif discovery, wet-lab MPRA zero-shot validation, and constrained ensemble sequence design.
+> **Research Context:** Developed as an independent research prototype aligned with **CeMM Summer School (Christoph Bock Lab)** — *"Natural Language as an Interface for Regulatory DNA Sequence Design"*.
+
+To make **natural-language-guided regulatory DNA design** scientifically trustworthy, a design system needs more than a generator: it requires a **leakage-resistant, calibrated sequence oracle** that generalizes to unseen chromosomes and wet-lab reporter assays, paired with **sanity-checked nucleotide explainability** that verifies whether designed edits recruit genuine transcription factor (TF) motif grammar rather than adversarial artifacts.
+
+**ReguLens** (built on **[GudaLab/scGRAM](https://github.com/GudaLab/scGRAM)**, GPL-3.0) implements this end-to-end oracle, interpretability, and constrained natural-language editing loop on 300-bp human (`GRCh38`) DNA sequences (**Background**, **Promoter**, **Enhancer**), benchmarking compact sequence models (`51K–212K` params) against a fine-tuned DNA foundation model (`NT-v2-50M`) and zero-shot wet-lab MPRA data (`malinois-mpra-regression`).
 
 > **Interactive visualizations, chromosome generalization, and sequence design diffs:** [https://atleekumaar.github.io/ReguLens/](https://atleekumaar.github.io/ReguLens/) ([docs/index.html](docs/index.html))
 
@@ -89,14 +93,17 @@ Streamed from `InstaDeepAI/nucleotide_transformer_downstream_tasks_revised` (`pr
 
 ---
 
-## 7. Constrained Natural-Language-Guided Sequence Design
+## 7. Natural-Language-Guided Regulatory DNA Design (Oracle + Critic Loop)
 
-Batch evaluation (`n=20` sequences; prompt: *"Design an enhancer sequence with AP-1 and ETS1 motifs without promoter activity around 50% GC"*):
+Connecting natural-language biological intent to sequence editing: given a prompt such as *"Design an enhancer sequence with AP-1 and ETS1 motifs without promoter activity around 50% GC"*, ReguLens parses class constraints, motif targets, and GC bounds, then runs calibrated In-Silico Mutagenesis (`n=20` sequences):
 
 | Design Mode | Mean Oracle `ΔP(enh)` | Held-Out `scgram_cnn` `ΔP(enh)` | Dinucleotide JSD (lower=better) | IG Motif Enrichment |
 |---|---:|---:|---:|---:|
 | Single Oracle (`lightweight_cnn`) | `+0.2797` | `+0.0782 ± 0.0307` | `0.00330` | `2.43×` |
 | **Calibrated Ensemble (`hybrid + lightweight`)** | `+0.2782` | `+0.0751 ± 0.0367` | **`0.00288`** | **`5.17×`** |
+
+- **Why Ensemble + Constraints Matter:** Using a calibrated 2-model ensemble preserves natural dinucleotide composition (`JSD = 0.00288`) while **more than doubling** Integrated Gradients motif attribution enrichment (`5.17×` vs. `2.43×`), and transfers positively to a held-out `scgram_cnn` evaluator (`+0.0751 ± 0.0367`).
+- **Experimental Caveat:** Sequence designs are *in-silico* oracle optimizations and require wet-lab validation (e.g., MPRA, STARR-seq, or CROP-seq perturbations) before making functional claims.
 
 ![NL-Guided DNA Design Trajectory](results/figures/05_nl_design_before_after.png)
 
