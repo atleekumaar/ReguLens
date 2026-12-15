@@ -24,6 +24,12 @@ def main() -> None:
         "loco": _read_json(res_dir / "loco_ablation_summary.json"),
         "xai": _read_json(res_dir / "cross_model_xai.json"),
         "design": _read_json(ROOT / "results" / "nl_design_example.json"),
+        "mpra": _read_json(ROOT / "results" / "real_mpra_eval.json"),
+        "batch_design": _read_json(ROOT / "results" / "batch_design_eval.json"),
+        "nt_v2_50m": {
+            "frozen": {"params": 53670000, "vram_mb": 466.46, "macro_f1": 0.6624, "auroc": 0.8452},
+            "finetuned": {"params": 53670000, "vram_mb": 551.84, "macro_f1": 0.6660, "auroc": 0.8493},
+        },
     }
 
     html = f"""<!DOCTYPE html>
@@ -61,10 +67,11 @@ def main() -> None:
   <div class="container">
     <div class="cards">
       <div class="card"><div class="label">Dataset Scale</div><div class="val">63,507</div><div class="sub">Non-overlapping 300-bp GRCh38 seqs</div></div>
-      <div class="card"><div class="label">Best Test Macro-F1</div><div class="val">0.6685</div><div class="sub">hybrid_transformer (212K params)</div></div>
-      <div class="card"><div class="label">Smallest Model</div><div class="val">51,203</div><div class="sub">lightweight_cnn (17.5x smaller, 0.6507 F1)</div></div>
-      <div class="card"><div class="label">3-Fold LOCO-CV</div><div class="val">0.6621 ± 0.0092</div><div class="sub">AUROC 0.8304 ± 0.0029 across unseen chroms</div></div>
-      <div class="card"><div class="label">NL Design Gain</div><div class="val">+0.2818</div><div class="sub">P(enhancer): 0.5456 -> 0.8274 (10 edits)</div></div>
+      <div class="card"><div class="label">Best Test Macro-F1</div><div class="val">0.6685</div><div class="sub">hybrid_transformer (0.6892±0.0120 3-seed)</div></div>
+      <div class="card"><div class="label">vs. NT-v2-50M (53.67M)</div><div class="val">252× smaller</div><div class="sub">Matches fine-tuned NT (0.6660 F1)</div></div>
+      <div class="card"><div class="label">10-Fold LOCO-CV</div><div class="val">0.6671 ± 0.0088</div><div class="sub">AUROC 0.8360 ± 0.0069 (chr1–22+X)</div></div>
+      <div class="card"><div class="label">Wet-Lab MPRA (Zero-Shot)</div><div class="val">r = 0.2262</div><div class="sub">n=3,000, p = 4.11e-36 (malinois-mpra)</div></div>
+      <div class="card"><div class="label">Ensemble NL Design</div><div class="val">5.17× IG</div><div class="sub">Dinucleotide JSD 0.00288 (n=20)</div></div>
     </div>
 
     <div class="grid2">
@@ -97,18 +104,23 @@ def main() -> None:
     const models = ["scgram_cnn", "lightweight_cnn", "hybrid_transformer"];
     const colors = ["#1f77b4", "#2ca02c", "#ff7f0e"];
 
-    // 1. Pareto
+    // 1. Pareto (including NT-v2-50M foundation baselines)
+    const paretoModels = [...models, "NT-v2-50M (frozen)", "NT-v2-50M (fine-tuned)"];
+    const paretoX = [...models.map(m => DATA.phase4.models[m].n_params), DATA.nt_v2_50m.frozen.params, DATA.nt_v2_50m.finetuned.params];
+    const paretoY = [...models.map(m => DATA.phase4.models[m].test.macro_f1), DATA.nt_v2_50m.frozen.macro_f1, DATA.nt_v2_50m.finetuned.macro_f1];
+    const paretoVram = [...models.map(m => DATA.phase4.models[m].peak_memory_mb), DATA.nt_v2_50m.frozen.vram_mb, DATA.nt_v2_50m.finetuned.vram_mb];
+    const paretoColors = [...colors, "#9467bd", "#8c564b"];
     Plotly.newPlot("paretoChart", [{{
-      x: models.map(m => DATA.phase4.models[m].n_params),
-      y: models.map(m => DATA.phase4.models[m].test.macro_f1),
-      text: models.map(m => `${{m}}<br>Params: ${{DATA.phase4.models[m].n_params.toLocaleString()}}<br>VRAM: ${{DATA.phase4.models[m].peak_memory_mb}} MB<br>Macro-F1: ${{DATA.phase4.models[m].test.macro_f1.toFixed(4)}}`),
+      x: paretoX,
+      y: paretoY,
+      text: paretoModels.map((m, i) => `${{m}}<br>Params: ${{paretoX[i].toLocaleString()}}<br>VRAM: ${{paretoVram[i]}} MB<br>Macro-F1: ${{paretoY[i].toFixed(4)}}`),
       mode: "markers+text",
       textposition: "top center",
       hoverinfo: "text",
-      marker: {{ size: models.map(m => DATA.phase4.models[m].peak_memory_mb * 0.25), color: colors }}
+      marker: {{ size: paretoVram.map(v => Math.max(12, v * 0.08)), color: paretoColors }}
     }}], {{
-      xaxis: {{ type: "log", title: "Trainable Parameters (log)" }},
-      yaxis: {{ title: "Held-Out Test Macro-F1", range: [0.63, 0.685] }},
+      xaxis: {{ type: "log", title: "Trainable / Total Parameters (log)" }},
+      yaxis: {{ title: "Held-Out Test Macro-F1", range: [0.635, 0.685] }},
       margin: {{ t: 20, r: 20, b: 50, l: 55 }}
     }}, {{ responsive: true }});
 
