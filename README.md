@@ -105,6 +105,17 @@ Connecting natural-language biological intent to sequence editing: given a promp
 - **Why Ensemble + Constraints Matter:** Using a calibrated 2-model ensemble preserves natural dinucleotide composition (`JSD = 0.00288`) while **more than doubling** Integrated Gradients motif attribution enrichment (`5.17×` vs. `2.43×`), and transfers positively to a held-out `scgram_cnn` evaluator (`+0.0751 ± 0.0367`).
 - **Experimental Caveat:** Sequence designs are *in-silico* oracle optimizations and require wet-lab validation (e.g., MPRA, STARR-seq, or CROP-seq perturbations) before making functional claims.
 
+#### Example Prompt & Designed 300-bp Sequence (`results/nl_design_example.json`)
+- **Prompt:** `"Design an enhancer sequence with AP-1 and ETS1 motifs without promoter activity around 50% GC"`
+- **Calibrated Ensemble Shift (10 edits):** `P(enhancer)` `0.5169` → **`0.7609`** (`+0.2439`), `P(promoter)` `0.0646` → `0.0723` (suppressed), `P(background)` `0.4185` → `0.1669`
+- **Composition & XAI Verification:** GC `46.3%` → `46.7%`, Dinucleotide JSD `0.00249`, post-edit IG motif attribution enrichment **`3.74×`** over uniform
+- **Applied Edits:** Inserted **AP-1** (`TGACTCA` @ `85`) and **ETS1** (`CCGGAAT` @ `220`), plus 8 ISM point mutations (`11:G>T`, `46:G>T`, `151:G>A`, `228:G>A`, `259:T>C`, `263:T>C`, `266:A>T`, `272:G>A`)
+
+```text
+>ReguLens_NL_Designed_Enhancer (300 bp | AP-1 @ 85:92 [TGACTCA] | ETS1 @ 220:227 [CCGGAAT])
+CAAGGGAGTTGTGAGATGTTTTAGCTTTCCAGCATCCGCAACATAGTAAGGCACATAGAATGGGGATGGGTGCTGTCTGTCAAAA[TGACTCA]TCCAGCACAAAAAATGTGACTGCAGTGCAGAGAAGAGGAGCTCGTGGGAGCATCTGGTAAGCCATGTTAAGAATGTGGGTCTAAGAACGATGTGCCATTGAAGGACTTGCAAGCAAGAGAGTAACATG[CCGGAAT]TAGTTATGTTTTACAAGCATCATTCAGGATAGCTGGCGGTGACTGAGTCAGAGGAGAGCCCAAGGGGAAATAC
+```
+
 ![NL-Guided DNA Design Trajectory](results/figures/05_nl_design_before_after.png)
 
 ---
