@@ -234,45 +234,64 @@ def plot_nl_design_trajectory(design_json: Path, out_path: Path) -> None:
 
 def plot_architecture_delta(out_path: Path) -> None:
     """Render a clean visual comparison of Original scGRAM vs. ReguLens."""
-    fig, ax = plt.subplots(figsize=(11.5, 4.2), dpi=160)
+    fig, ax = plt.subplots(figsize=(13.8, 4.6), dpi=180)
     ax.axis("off")
 
     boxes = [
         (
-            0.03, 0.15, 0.43, 0.72, "#f0f4f8", "#4a6fa5",
+            0.02, 0.10, 0.39, 0.78, "#f0f4f8", "#4a6fa5",
             "Original scGRAM (GudaLab, GPL-3.0)\n"
-            "------------------------------------------\n"
-            "• Inputs: 512bp DNA + 879 TF footprints + 5 tabular\n"
-            "• Data scale: ~2 TB BICCN snATAC-seq overlap CSVs\n"
+            "• Inputs: 512-bp DNA + 879 TF footprints + 5 tabular\n"
+            "• Data scale: ~2 TB BICCN snATAC-seq CSVs\n"
             "• Training: Multi-GPU DDP + SLURM + DuckDB mmap\n"
             "• Model: 898K-param 3-layer CNN / Hybrid\n"
             "• XAI: Dataset-level TF enrichment only\n"
             "• Design: None (annotation only)"
         ),
         (
-            0.54, 0.15, 0.43, 0.72, "#eefaf0", "#2ca02c",
-            "ReguLens Extension (This Work)\n"
-            "------------------------------------------\n"
-            "• Inputs: Sequence-only 300bp DNA (zero length leak)\n"
-            "• Data scale: Streamed from HF Hub (63,507 seqs)\n"
-            "• Training: Local CPU-safe + Kaggle GPU AMP + Resume\n"
-            "• Models: 51K Lightweight CNN & 212K Hybrid (+0.6685 F1)\n"
-            "• XAI: Nucleotide IG / Saliency / ISM + JASPAR Logos\n"
-            "• Design: NL-guided ISM oracle (+0.2818 enhancer prob)"
+            0.59, 0.10, 0.39, 0.78, "#eefaf0", "#2ca02c",
+            "ReguLens (This Work)\n"
+            "• Inputs: Sequence-only 300-bp DNA (no length leak)\n"
+            "• Data: Streamed from HF Hub (63,507 seqs)\n"
+            "• Models: 51K CNN & 212K Hybrid vs. NT-v2-50M\n"
+            "• Generalization: 10-fold LOCO-CV + zero-shot MPRA\n"
+            "• XAI: IG / Saliency / ISM + 879-PFM JASPAR FDR\n"
+            "• Design: NL-guided ensemble (5.17x motif enrich.)"
         ),
     ]
     for x0, y0, w, h, fc, ec, text in boxes:
-        rect = plt.Rectangle((x0, y0), w, h, facecolor=fc, edgecolor=ec, linewidth=2, transform=ax.transAxes)
+        rect = plt.Rectangle((x0, y0), w, h, facecolor=fc, edgecolor=ec, linewidth=2.2, transform=ax.transAxes)
         ax.add_patch(rect)
-        ax.text(x0 + 0.02, y0 + h - 0.06, text, transform=ax.transAxes, va="top", ha="left", fontsize=8.8, family="monospace")
+        lines = text.split("\n")
+        ax.text(
+            x0 + 0.018, y0 + h - 0.06, lines[0],
+            transform=ax.transAxes, va="top", ha="left",
+            fontsize=10.5, fontweight="bold", color="#0f172a",
+        )
+        ax.plot(
+            [x0 + 0.015, x0 + w - 0.015], [y0 + h - 0.14, y0 + h - 0.14],
+            color=ec, linewidth=1.0, alpha=0.6, transform=ax.transAxes,
+        )
+        ax.text(
+            x0 + 0.018, y0 + h - 0.18, "\n".join(lines[1:]),
+            transform=ax.transAxes, va="top", ha="left",
+            fontsize=9.0, linespacing=1.65, color="#1e293b",
+        )
 
     ax.annotate(
-        "", xy=(0.535, 0.51), xytext=(0.465, 0.51),
+        "", xy=(0.575, 0.49), xytext=(0.425, 0.49),
         xycoords="axes fraction",
-        arrowprops=dict(arrowstyle="->", lw=2.5, color="#333333"),
+        arrowprops=dict(arrowstyle="->", lw=2.5, color="#334155"),
     )
-    ax.text(0.50, 0.56, "Adapted &\nExtended", transform=ax.transAxes, ha="center", va="bottom", fontsize=8.5, fontweight="bold")
-    ax.set_title("Research Delta: From Multi-Modal scGRAM to Sequence-Only Explainable ReguLens", fontsize=11, fontweight="bold")
+    ax.text(
+        0.50, 0.54, "Adapted &\nExtended",
+        transform=ax.transAxes, ha="center", va="bottom",
+        fontsize=9.0, fontweight="bold", color="#0f172a",
+    )
+    ax.set_title(
+        "Research Delta: From Multi-Modal scGRAM to Sequence-Only Explainable ReguLens",
+        fontsize=12, fontweight="bold", pad=10,
+    )
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out_path, bbox_inches="tight")
