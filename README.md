@@ -4,7 +4,7 @@
 [![Kaggle GPU Notebook](https://img.shields.io/badge/Kaggle-GPU_Training_Notebook-20BEFF?logo=kaggle)](https://www.kaggle.com/code/atulshukla2072/regulens-kaggle-gpu-training)
 [![1-Page Abstract](https://img.shields.io/badge/PDF-1--Page_Abstract-red)](reports/ReguLens_1Page_Abstract.pdf)
 
-> **Research Context:** Developed as an independent research prototype aligned with **CeMM Summer School (Christoph Bock Lab)** — *"Natural Language as an Interface for Regulatory DNA Sequence Design"*.
+> **Research Context:** Developed as an independent research prototype  — *"Natural Language as an Interface for Regulatory DNA Sequence Design"*.
 
 To make **natural-language-guided regulatory DNA design** scientifically trustworthy, a design system needs more than a generator: it requires a **leakage-resistant, calibrated sequence oracle** that generalizes to unseen chromosomes and wet-lab reporter assays, paired with **sanity-checked nucleotide explainability** that verifies whether designed edits recruit genuine transcription factor (TF) motif grammar rather than adversarial artifacts.
 
