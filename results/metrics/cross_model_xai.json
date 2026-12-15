@@ -1,0 +1,89 @@
+{
+  "n_samples": 60,
+  "device": "cuda",
+  "pairwise_attribution_consistency": {
+    "scgram_cnn_vs_lightweight_cnn": {
+      "mean_pearson_r": 0.3796,
+      "std_pearson_r": 0.3134
+    },
+    "scgram_cnn_vs_hybrid_transformer": {
+      "mean_pearson_r": 0.2299,
+      "std_pearson_r": 0.2921
+    },
+    "lightweight_cnn_vs_hybrid_transformer": {
+      "mean_pearson_r": 0.2322,
+      "std_pearson_r": 0.2349
+    }
+  },
+  "class_motif_counts": {
+    "scgram_cnn": {
+      "background": {
+        "ETS1": 11,
+        "AP-1 (FOS::JUN)": 10,
+        "YY1": 7,
+        "SP1 (GC-box)": 4,
+        "TBP (TATA-box)": 4
+      },
+      "promoter": {
+        "AP-1 (FOS::JUN)": 8,
+        "ETS1": 8,
+        "TBP (TATA-box)": 7,
+        "NRF1": 7,
+        "SP1 (GC-box)": 6
+      },
+      "enhancer": {
+        "AP-1 (FOS::JUN)": 10,
+        "SP1 (GC-box)": 9,
+        "NRF1": 6,
+        "ETS1": 6,
+        "YY1": 5
+      }
+    },
+    "lightweight_cnn": {
+      "background": {
+        "AP-1 (FOS::JUN)": 12,
+        "ETS1": 9,
+        "SP1 (GC-box)": 6,
+        "TBP (TATA-box)": 5,
+        "YY1": 4
+      },
+      "promoter": {
+        "SP1 (GC-box)": 13,
+        "ETS1": 7,
+        "NRF1": 7,
+        "YY1": 5,
+        "CTCF": 4
+      },
+      "enhancer": {
+        "SP1 (GC-box)": 10,
+        "ETS1": 10,
+        "AP-1 (FOS::JUN)": 9,
+        "NRF1": 4,
+        "YY1": 3
+      }
+    },
+    "hybrid_transformer": {
+      "background": {
+        "AP-1 (FOS::JUN)": 12,
+        "SP1 (GC-box)": 7,
+        "ETS1": 7,
+        "YY1": 6,
+        "NRF1": 5
+      },
+      "promoter": {
+        "SP1 (GC-box)": 14,
+        "ETS1": 8,
+        "AP-1 (FOS::JUN)": 7,
+        "NRF1": 7,
+        "TBP (TATA-box)": 2
+      },
+      "enhancer": {
+        "ETS1": 13,
+        "AP-1 (FOS::JUN)": 12,
+        "SP1 (GC-box)": 5,
+        "YY1": 5,
+        "NRF1": 4
+      }
+    }
+  }
+}

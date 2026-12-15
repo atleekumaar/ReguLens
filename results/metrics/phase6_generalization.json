@@ -1,0 +1,149 @@
+{
+  "loco_cv_folds_preview": {
+    "fold_0": {
+      "train_n_chroms": 17,
+      "val_chroms": [
+        "chr2",
+        "chr11",
+        "chr21"
+      ],
+      "test_chroms": [
+        "chr1",
+        "chr10",
+        "chr20"
+      ]
+    },
+    "fold_1": {
+      "train_n_chroms": 17,
+      "val_chroms": [
+        "chr3",
+        "chr12",
+        "chr22"
+      ],
+      "test_chroms": [
+        "chr2",
+        "chr11",
+        "chr21"
+      ]
+    },
+    "fold_2": {
+      "train_n_chroms": 18,
+      "val_chroms": [
+        "chr4",
+        "chr13"
+      ],
+      "test_chroms": [
+        "chr3",
+        "chr12",
+        "chr22"
+      ]
+    }
+  },
+  "models": {
+    "hybrid_transformer": {
+      "fitted_temperature": 0.7532,
+      "test_ece_before": 0.0964,
+      "test_ece_after": 0.0526,
+      "per_chromosome": {
+        "chr20": {
+          "n_samples": 2841,
+          "accuracy": 0.6631467793030623,
+          "macro_f1": 0.6665253995814123,
+          "auroc_macro": 0.8316316385664478,
+          "auprc_macro": 0.7240311548642632
+        },
+        "chr21": {
+          "n_samples": 1603,
+          "accuracy": 0.6799750467872738,
+          "macro_f1": 0.6663230291922654,
+          "auroc_macro": 0.8305081197250367,
+          "auprc_macro": 0.69965371531147
+        },
+        "chrX": {
+          "n_samples": 2847,
+          "accuracy": 0.684931506849315,
+          "macro_f1": 0.6516025791387299,
+          "auroc_macro": 0.8507275410578506,
+          "auprc_macro": 0.7091764435635078
+        },
+        "chrY": {
+          "n_samples": 446,
+          "accuracy": 0.695067264573991,
+          "macro_f1": 0.33657410729233933,
+          "auroc_macro": NaN,
+          "auprc_macro": 0.3847739675505304
+        }
+      }
+    },
+    "lightweight_cnn": {
+      "fitted_temperature": 0.4472,
+      "test_ece_before": 0.1663,
+      "test_ece_after": 0.0399,
+      "per_chromosome": {
+        "chr20": {
+          "n_samples": 2841,
+          "accuracy": 0.6522351284758888,
+          "macro_f1": 0.6513382052318744,
+          "auroc_macro": 0.8252527799166477,
+          "auprc_macro": 0.7111468975607104
+        },
+        "chr21": {
+          "n_samples": 1603,
+          "accuracy": 0.6749844042420462,
+          "macro_f1": 0.6311599216205823,
+          "auroc_macro": 0.8271862909171754,
+          "auprc_macro": 0.6923280977192955
+        },
+        "chrX": {
+          "n_samples": 2847,
+          "accuracy": 0.7130312609764664,
+          "macro_f1": 0.6484115380689083,
+          "auroc_macro": 0.8486667280390487,
+          "auprc_macro": 0.7014596829921674
+        },
+        "chrY": {
+          "n_samples": 446,
+          "accuracy": 0.7376681614349776,
+          "macro_f1": 0.34615398308856254,
+          "auroc_macro": NaN,
+          "auprc_macro": 0.36855586202256113
+        }
+      }
+    },
+    "scgram_cnn": {
+      "fitted_temperature": 0.5448,
+      "test_ece_before": 0.1429,
+      "test_ece_after": 0.0452,
+      "per_chromosome": {
+        "chr20": {
+          "n_samples": 2841,
+          "accuracy": 0.6631467793030623,
+          "macro_f1": 0.6633140882062114,
+          "auroc_macro": 0.8322461122867676,
+          "auprc_macro": 0.7261735672068493
+        },
+        "chr21": {
+          "n_samples": 1603,
+          "accuracy": 0.686837180286962,
+          "macro_f1": 0.6518077097288485,
+          "auroc_macro": 0.8329890931737313,
+          "auprc_macro": 0.7006970872863754
+        },
+        "chrX": {
+          "n_samples": 2847,
+          "accuracy": 0.7249736564805058,
+          "macro_f1": 0.6602969876643418,
+          "auroc_macro": 0.8536162407397825,
+          "auprc_macro": 0.7085772028522118
+        },
+        "chrY": {
+          "n_samples": 446,
+          "accuracy": 0.7556053811659192,
+          "macro_f1": 0.3594580557908349,
+          "auroc_macro": NaN,
+          "auprc_macro": 0.3731769894479582
+        }
+      }
+    }
+  }
+}
