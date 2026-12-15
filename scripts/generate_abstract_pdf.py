@@ -80,13 +80,13 @@ def build_one_page_pdf(out_path: Path) -> None:
     story = []
     story.append(
         Paragraph(
-            "ReguLens: Parameter-Efficient and Explainable Regulatory DNA Classification Under Chromosome-Level Distribution Shift",
+            "ReguLens: A Calibrated, Explainable Sequence Oracle and Natural-Language Critic for Regulatory DNA Design",
             title_style,
         )
     )
     story.append(
         Paragraph(
-            "<i>Extended Abstract &bull; Computational Regulatory Genomics &bull; Built on scGRAM (GPL-3.0)</i>",
+            "<i>Extended Abstract &bull; Computational Regulatory Genomics &amp; Sequence Design &bull; github.com/atleekumaar/ReguLens</i>",
             sub_style,
         )
     )
@@ -94,24 +94,23 @@ def build_one_page_pdf(out_path: Path) -> None:
     story.append(Paragraph("Abstract", h2_style))
     story.append(
         Paragraph(
-            "<b>Motivation:</b> Deep DNA foundation models have achieved strong performance on genomic sequence benchmarks, "
-            "yet their parameter counts (50M+), VRAM demands, and sensitivity to data-leakage artifacts—such as random "
-            "sequence splits or class-specific length differences—limit practical deployment and mechanistic interpretation. "
-            "<b>Methods:</b> Building on the scGRAM framework, we present <b>ReguLens</b>, a reproducible, sequence-only "
-            "benchmarking and explainable sequence-design pipeline for classifying human (GRCh38) <b>promoter</b>, "
-            "<b>enhancer</b>, and <b>background</b> elements. We curate 63,507 deduplicated, non-overlapping 300-bp "
-            "sequences (removing the 300-bp vs. 400-bp length artifact) under strict chromosome-disjoint splits "
-            "(Train: chr1–17; Val: chr18–19; Test: chr20, chr21, chrX, chrY) and 10-fold leave-one-chromosome-group-out "
-            "cross-validation (LOCO-CV). <b>Results:</b> On held-out chromosomes (n=7,737), a compact 212K-parameter "
-            "hybrid CNN-Transformer (Macro-F1=0.6685; 3-seed 0.6892&plusmn;0.0120) matches or exceeds both frozen "
-            "(0.6624) and last-two-block fine-tuned (0.6660) 53.67M-parameter Nucleotide Transformer v2-50M using "
-            "<b>252&times; fewer parameters</b> and <b>3.5&times; less peak VRAM</b>. A 51K-parameter depthwise-separable "
-            "CNN generalizes across all 10 LOCO-CV folds (Macro-F1=0.6671&plusmn;0.0088) and transfers zero-shot to "
-            "external benchmarks (GenomicBenchmarks non-TATA promoters AUROC=0.8407; wet-lab malinois-mpra reporter "
-            "activity Spearman r=0.2262, p=4.11e-36). Integrated Gradients passes weight-randomization (r=0.0341) and "
-            "motif-disruption (p=0.0327) sanity checks, recovers FDR-significant JASPAR 2024 promoter motifs (Ahr::Arnt "
-            "q=0.0041, SP5 q=0.0079), and drives a calibrated ensemble sequence-design loop achieving 5.17&times; motif "
-            "attribution enrichment.",
+            "<b>Motivation:</b> Natural-language-guided regulatory DNA design promises to translate biological intent "
+            "(e.g., cell- or element-specific motif grammar) into synthetic promoters and enhancers, yet generative "
+            "design loops fail when sequence oracles exploit length or chromosome leakage, emit uncalibrated scores, "
+            "or lack mechanistic motif verification. "
+            "<b>Methods:</b> We introduce <b>ReguLens</b>, a leakage-resistant sequence-oracle and motif-critic framework "
+            "for human (GRCh38) <b>promoter</b>, <b>enhancer</b>, and <b>background</b> sequences, integrating baseline "
+            "components from scGRAM (GPL-3.0). We curate 63,507 deduplicated, non-overlapping 300-bp sequences (eliminating "
+            "the 300-bp vs. 400-bp length artifact) under strict chromosome-disjoint splits (chr1–17 / chr18–19 / chr20,21,X,Y) "
+            "and 10-fold LOCO-CV, and couple calibrated oracles to a natural-language constraint parser and In-Silico "
+            "Mutagenesis (ISM) editor. <b>Results:</b> On held-out chromosomes (n=7,737), a 212K-parameter hybrid "
+            "CNN-Transformer (Macro-F1=0.6685; 3-seed 0.6892&plusmn;0.0120) matches or exceeds a fine-tuned "
+            "53.67M-parameter NT-v2-50M baseline (0.6660) with <b>252&times; fewer parameters</b> and <b>3.5&times; less VRAM</b>. "
+            "A 51K-parameter CNN generalizes across 10 LOCO-CV folds (0.6671&plusmn;0.0088) and transfers zero-shot to "
+            "GenomicBenchmarks (AUROC=0.8407) and wet-lab malinois-mpra activity (r=0.2262, p=4.11e-36). Integrated "
+            "Gradients passes randomization (r=0.0341) and disruption (p=0.0327) sanity checks, recovers FDR-significant "
+            "JASPAR 2024 motifs (Ahr::Arnt q=0.0041, SP5 q=0.0079), and guides a calibrated ensemble design loop "
+            "achieving 5.17&times; motif enrichment, low dinucleotide drift (JSD=0.00288), and +0.0751 held-out transfer.",
             body_style,
         )
     )
