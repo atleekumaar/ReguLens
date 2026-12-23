@@ -1,0 +1,140 @@
+{
+  "design_spec": {
+    "mode": "cell_type_mpra",
+    "prompt": "Design a HepG2-specific enhancer with HNF4A and ETS1 motifs, low K562 activity, around 50% GC",
+    "target_cell": "HepG2",
+    "target_cell_id": 1,
+    "suppress_cell": "K562",
+    "suppress_cell_id": 0,
+    "target_gc": 0.5,
+    "requested_motifs": [
+      "MA0098.3_ETS1",
+      "MA0114.4_HNF4A"
+    ],
+    "avoid_motifs": [],
+    "parser_backend": "deterministic_rules"
+  },
+  "initial_log2fc": {
+    "K562": -0.2956,
+    "HepG2": -0.3993,
+    "SKNSH": -0.3185
+  },
+  "final_log2fc": {
+    "K562": 2.7069,
+    "HepG2": 3.7637,
+    "SKNSH": 4.3869
+  },
+  "delta_target_log2fc": 4.163,
+  "specificity_margin": 1.0568,
+  "initial_gc": 0.375,
+  "final_gc": 0.405,
+  "dinucleotide_jsd_from_seed": 0.01406,
+  "n_edits": 12,
+  "edits": [
+    {
+      "type": "motif_insertion",
+      "motif_id": "MA0098.3_ETS1",
+      "tf_name": "ETS1",
+      "pos": 180,
+      "inserted": "CCGGAAT",
+      "target_log2fc": 0.8223,
+      "objective": 0.4728
+    },
+    {
+      "type": "motif_insertion",
+      "motif_id": "MA0114.4_HNF4A",
+      "tf_name": "HNF4A (Hepatocyte / HepG2)",
+      "pos": 120,
+      "inserted": "AGGTCAAGTCA",
+      "target_log2fc": 1.6197,
+      "objective": 0.7769
+    },
+    {
+      "type": "ism_point_mutation",
+      "step": 1,
+      "pos": 197,
+      "change": "A->T",
+      "target_log2fc": 2.0742,
+      "objective": 0.9293
+    },
+    {
+      "type": "ism_point_mutation",
+      "step": 2,
+      "pos": 101,
+      "change": "A->C",
+      "target_log2fc": 2.3116,
+      "objective": 1.0273
+    },
+    {
+      "type": "ism_point_mutation",
+      "step": 3,
+      "pos": 179,
+      "change": "C->A",
+      "target_log2fc": 2.8311,
+      "objective": 1.1612
+    },
+    {
+      "type": "ism_point_mutation",
+      "step": 4,
+      "pos": 177,
+      "change": "C->G",
+      "target_log2fc": 2.792,
+      "objective": 1.2364
+    },
+    {
+      "type": "ism_point_mutation",
+      "step": 5,
+      "pos": 169,
+      "change": "T->G",
+      "target_log2fc": 3.03,
+      "objective": 1.3948
+    },
+    {
+      "type": "ism_point_mutation",
+      "step": 6,
+      "pos": 166,
+      "change": "G->T",
+      "target_log2fc": 2.9733,
+      "objective": 1.5382
+    },
+    {
+      "type": "ism_point_mutation",
+      "step": 7,
+      "pos": 195,
+      "change": "T->C",
+      "target_log2fc": 3.369,
+      "objective": 1.617
+    },
+    {
+      "type": "ism_point_mutation",
+      "step": 8,
+      "pos": 107,
+      "change": "T->G",
+      "target_log2fc": 3.5593,
+      "objective": 1.6486
+    },
+    {
+      "type": "ism_point_mutation",
+      "step": 9,
+      "pos": 106,
+      "change": "A->G",
+      "target_log2fc": 3.528,
+      "objective": 1.6682
+    },
+    {
+      "type": "ism_point_mutation",
+      "step": 10,
+      "pos": 151,
+      "change": "T->A",
+      "target_log2fc": 3.7637,
+      "objective": 1.6944
+    }
+  ],
+  "ig_verification": {
+    "target_cell": "HepG2",
+    "inserted_motif_pos_attr_share": 0.4339,
+    "fold_enrichment_over_uniform": 4.82
+  },
+  "designed_sequence": "CATAAACCTGGATGAAGATCATCTTAACACAAAAACAAATCAGCAACTGGCCTATAAAGCTCTAACTCAGTGCCAGGACAATTCCAGCCTGTGAAATTTTACGCATGGACCTACTTTGTAAGGTCAAGTCATCCACAGAACAACATGTTACAGAGAATGATAAAATTCCGGAGTCTAGTACCGGAATTGAACTGGCATTC",
+  "scientific_note": "Designed sequences are in-silico MPRA oracle optimizations and require wet-lab validation (e.g., MPRA/STARR-seq) before biological claims."
+}

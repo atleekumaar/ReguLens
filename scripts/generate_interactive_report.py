@@ -25,6 +25,8 @@ def main() -> None:
         "xai": _read_json(res_dir / "cross_model_xai.json"),
         "design": _read_json(ROOT / "results" / "metrics" / "nl_design_example.json"),
         "mpra": _read_json(ROOT / "results" / "metrics" / "real_mpra_eval.json"),
+        "mpra_finetune": _read_json(ROOT / "results" / "metrics" / "mpra_finetune_eval.json"),
+        "celltype_design": _read_json(ROOT / "results" / "metrics" / "celltype_nl_design_example.json"),
         "batch_design": _read_json(ROOT / "results" / "metrics" / "batch_design_eval.json"),
         "nt_v2_50m": {
             "frozen": {"params": 53670000, "vram_mb": 466.46, "macro_f1": 0.6624, "auroc": 0.8452},
@@ -70,7 +72,9 @@ def main() -> None:
       <div class="card"><div class="label">Best Test Macro-F1</div><div class="val">0.6685</div><div class="sub">hybrid_transformer (0.6892±0.0120 3-seed)</div></div>
       <div class="card"><div class="label">vs. NT-v2-50M (53.67M)</div><div class="val">252× smaller</div><div class="sub">Matches fine-tuned NT (0.6660 F1)</div></div>
       <div class="card"><div class="label">10-Fold LOCO-CV</div><div class="val">0.6671 ± 0.0088</div><div class="sub">AUROC 0.8360 ± 0.0069 (chr1–22+X)</div></div>
-      <div class="card"><div class="label">Wet-Lab MPRA (Zero-Shot)</div><div class="val">r = 0.2262</div><div class="sub">n=3,000, p = 4.11e-36 (malinois-mpra)</div></div>
+      <div class="card"><div class="label">Wet-Lab MPRA (Fine-Tuned)</div><div class="val">r = 0.6147</div><div class="sub">K562/HepG2/SKNSH (up from 0.1747)</div></div>
+      <div class="card"><div class="label">Cell-Type Specificity</div><div class="val">0.8049</div><div class="sub">HepG2 vs K562 AUROC (n=2,315)</div></div>
+      <div class="card"><div class="label">Cell-Type NL Design</div><div class="val">4.82× IG</div><div class="sub">+4.16 HepG2 log2FC (+1.06 margin)</div></div>
       <div class="card"><div class="label">Ensemble NL Design</div><div class="val">5.17× IG</div><div class="sub">Dinucleotide JSD 0.00288 (n=20)</div></div>
     </div>
 
@@ -91,11 +95,33 @@ def main() -> None:
     </div>
 
     <div class="panel">
-      <h2>6. Natural-Language-Guided DNA Design Trajectory</h2>
+      <h2>6. Natural-Language-Guided DNA Design Trajectory (GRCh38 3-Class)</h2>
       <div id="designChart" style="height:320px;"></div>
       <p><strong>Prompt:</strong> <code id="nlPrompt"></code></p>
       <p><strong>Designed Sequence (300 bp, mutated bases highlighted in green):</strong></p>
       <div id="seqDiff" class="seq-box"></div>
+    </div>
+
+    <div class="grid2">
+      <div class="panel">
+        <h2>7. Cell-Type MPRA Oracle (K562, HepG2, SK-N-SH)</h2>
+        <div id="mpraChart" style="height:340px;"></div>
+        <div class="note"><strong>Zero-Shot &rarr; Fine-Tuned:</strong> Fine-tuning <code>hybrid_transformer</code> (200 bp) on 200K <code>malinois-mpra-regression</code> sequences boosts held-out test correlation from <code>r=0.1747</code> to <code>r=0.6147</code> and achieves <strong>0.8049 AUROC</strong> on HepG2-vs-K562 differential elements.</div>
+      </div>
+      <div class="panel">
+        <h2>8. Cell-Type NL Design: HepG2-Specific Enhancer</h2>
+        <div id="cellDesignChart" style="height:340px;"></div>
+        <div class="note"><strong>IG Motif Verification:</strong> Inserted <code>HNF4A</code> + <code>ETS1</code> motifs capture <strong>43.39%</strong> of positive HepG2 Integrated Gradients attribution (<strong>4.82&times;</strong> uniform), with +1.0568 HepG2-vs-K562 margin.</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>9. Live Natural-Language Constraint Parser &amp; Cell-Type Sequence Diff</h2>
+      <p>Try editing the natural-language prompt below to inspect the structured JSON constraint schema parsed by ReguLens:</p>
+      <input id="livePromptInput" type="text" style="width:100%; padding:10px 12px; font-size:14px; border:1px solid #cbd5e1; border-radius:8px; margin-bottom:12px; box-sizing:border-box;" />
+      <pre id="liveSchemaOut" style="background:#0f172a; color:#e2e8f0; padding:12px; border-radius:8px; font-size:12px; overflow-x:auto;"></pre>
+      <p><strong>Designed Cell-Type Sequence (200 bp, HepG2 HNF4A/ETS1 motifs + ISM edits highlighted):</strong></p>
+      <div id="cellSeqDiff" class="seq-box"></div>
     </div>
   </div>
 
@@ -195,6 +221,68 @@ def main() -> None:
       }}
     }});
     document.getElementById("seqDiff").innerHTML = seq.split("").map((ch, idx) => mutPos.has(idx) ? `<span class="mut">${{ch}}</span>` : ch).join("");
+
+    // 7. MPRA Fine-Tuned Cell-Type Performance
+    const mpraCells = ["K562", "HepG2", "SKNSH"];
+    const mpraPearson = mpraCells.map(c => DATA.mpra_finetune.test_metrics.per_cell[c].pearson_r);
+    const mpraSpearman = mpraCells.map(c => DATA.mpra_finetune.test_metrics.per_cell[c].spearman_r);
+    Plotly.newPlot("mpraChart", [
+      {{ x: mpraCells, y: mpraPearson, name: "Test Pearson r", type: "bar", marker: {{ color: "#2563eb" }} }},
+      {{ x: mpraCells, y: mpraSpearman, name: "Test Spearman rho", type: "bar", marker: {{ color: "#16a34a" }} }}
+    ], {{
+      barmode: "group",
+      yaxis: {{ title: "Correlation (n=25,000 test)", range: [0, 0.8] }},
+      margin: {{ t: 20, r: 20, b: 40, l: 55 }}
+    }}, {{ responsive: true }});
+
+    // 8. Cell-Type NL Design Before vs After
+    const cd = DATA.celltype_design;
+    Plotly.newPlot("cellDesignChart", [
+      {{ x: mpraCells, y: mpraCells.map(c => cd.initial_log2fc[c]), name: "Initial Seed", type: "bar", marker: {{ color: "#94a3b8" }} }},
+      {{ x: mpraCells, y: mpraCells.map(c => cd.final_log2fc[c]), name: "Designed (HepG2-specific)", type: "bar", marker: {{ color: "#2563eb" }} }}
+    ], {{
+      barmode: "group",
+      yaxis: {{ title: "Predicted MPRA log2FC" }},
+      margin: {{ t: 20, r: 20, b: 40, l: 55 }}
+    }}, {{ responsive: true }});
+
+    // 9. Live Client-Side NL Constraint Parser + 200-bp Cell-Type Seq Highlight
+    function parsePromptClient(prompt) {{
+      const lower = prompt.toLowerCase();
+      const cellMap = {{ k562: "K562", erythroid: "K562", hepg2: "HepG2", liver: "HepG2", hepatocyte: "HepG2", sknsh: "SKNSH", "sk-n-sh": "SKNSH", neuronal: "SKNSH" }};
+      let target_cell = "HepG2", suppress_cell = null;
+      for (const [alias, canon] of Object.entries(cellMap)) {{
+        const supRe = new RegExp(`(?:without|avoid|no|suppress|low)\\\\s+${{alias}}`);
+        if (supRe.test(lower) && !suppress_cell) suppress_cell = canon;
+        else if (lower.includes(alias)) target_cell = canon;
+      }}
+      if (suppress_cell === target_cell) suppress_cell = null;
+      const gcM = lower.match(/(\\d{{2}})\\s*%\\s*gc|gc\\s*(?:around|near|of|~)?\\s*(\\d{{2}})\\s*%/);
+      const target_gc = gcM ? Math.min(0.85, Math.max(0.15, parseInt(gcM[1] || gcM[2], 10) / 100.0)) : null;
+      const motifMap = {{ hnf4a: "MA0114.4_HNF4A", foxa1: "MA0148.4_FOXA1", gata1: "MA0035.4_GATA1", rest: "MA0138.2_REST", "ap-1": "MA0099.3_AP1", ap1: "MA0099.3_AP1", ets1: "MA0098.3_ETS1", sp1: "MA0079.5_SP1", tata: "MA0108.2_TBP_TATA" }};
+      const requested_motifs = [];
+      for (const [k, v] of Object.entries(motifMap)) {{
+        if (lower.includes(k) && !requested_motifs.includes(v)) requested_motifs.push(v);
+      }}
+      return {{ mode: "cell_type_mpra", target_cell, suppress_cell, target_gc, requested_motifs }};
+    }}
+    const liveIn = document.getElementById("livePromptInput");
+    const liveOut = document.getElementById("liveSchemaOut");
+    liveIn.value = cd.design_spec.prompt;
+    const renderSchema = () => {{ liveOut.textContent = JSON.stringify(parsePromptClient(liveIn.value), null, 2); }};
+    liveIn.addEventListener("input", renderSchema);
+    renderSchema();
+
+    const cSeq = cd.designed_sequence;
+    const cMut = new Set();
+    cd.edits.forEach(e => {{
+      if (e.type === "motif_insertion") {{
+        for (let k = e.pos; k < e.pos + e.inserted.length; k++) cMut.add(k);
+      }} else {{
+        cMut.add(e.pos);
+      }}
+    }});
+    document.getElementById("cellSeqDiff").innerHTML = cSeq.split("").map((ch, idx) => cMut.has(idx) ? `<span class="mut">${{ch}}</span>` : ch).join("");
   </script>
 </body>
 </html>

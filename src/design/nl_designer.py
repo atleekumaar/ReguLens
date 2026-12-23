@@ -38,6 +38,25 @@ _MOTIF_ALIASES = {
     "ets1": "MA0098.3_ETS1",
     "ets": "MA0098.3_ETS1",
     "nrf1": "MA0506.2_NRF1",
+    "hnf4a": "MA0114.4_HNF4A",
+    "hnf4": "MA0114.4_HNF4A",
+    "foxa1": "MA0148.4_FOXA1",
+    "gata1": "MA0035.4_GATA1",
+    "gata": "MA0035.4_GATA1",
+    "rest": "MA0138.2_REST",
+}
+
+MPRA_CELL_TYPES = ["K562", "HepG2", "SKNSH"]
+MPRA_CELL_TO_ID = {c: i for i, c in enumerate(MPRA_CELL_TYPES)}
+_CELL_ALIASES = {
+    "k562": "K562",
+    "erythroid": "K562",
+    "hepg2": "HepG2",
+    "liver": "HepG2",
+    "hepatocyte": "HepG2",
+    "sknsh": "SKNSH",
+    "sk-n-sh": "SKNSH",
+    "neuronal": "SKNSH",
 }
 
 
@@ -337,5 +356,219 @@ def design_sequence_with_oracle(
         "scientific_note": (
             "Designed sequences are in-silico oracle optimizations and require "
             "experimental validation (e.g., MPRA/STARR-seq) before biological claims."
+        ),
+    }
+
+
+def parse_cell_type_design_prompt(prompt: str) -> Dict[str, Any]:
+    """Parse cell-type-specific MPRA design constraints from natural language."""
+    lower = prompt.lower()
+
+    target_cell = "HepG2"
+    suppress_cell: str | None = None
+
+    for alias, canonical in _CELL_ALIASES.items():
+        if re.search(rf"(?:without|avoid|no|suppress|low)\s+{re.escape(alias)}", lower):
+            if suppress_cell is None:
+                suppress_cell = canonical
+        elif alias in lower:
+            target_cell = canonical
+
+    if suppress_cell == target_cell:
+        suppress_cell = None
+
+    base_spec = parse_nl_design_prompt(prompt)
+    return {
+        "mode": "cell_type_mpra",
+        "prompt": prompt,
+        "target_cell": target_cell,
+        "target_cell_id": MPRA_CELL_TO_ID[target_cell],
+        "suppress_cell": suppress_cell,
+        "suppress_cell_id": MPRA_CELL_TO_ID[suppress_cell] if suppress_cell else None,
+        "target_gc": base_spec["target_gc"],
+        "requested_motifs": base_spec["requested_motifs"],
+        "avoid_motifs": base_spec["avoid_motifs"],
+        "parser_backend": "deterministic_rules",
+    }
+
+
+def _mpra_objective_score(
+    preds: np.ndarray,
+    seq: str,
+    spec: Dict[str, Any],
+    seed_seq: str | None = None,
+    suppress_weight: float = 0.75,
+    gc_weight: float = 2.0,
+    jsd_weight: float = 1.5,
+) -> float:
+    """Multi-objective score for cell-type-specific log2FC MPRA optimization."""
+    score = float(preds[spec["target_cell_id"]])
+    if spec["suppress_cell_id"] is not None:
+        score -= suppress_weight * float(preds[spec["suppress_cell_id"]])
+    if spec["target_gc"] is not None:
+        gc = compute_gc_fraction(seq)
+        score -= gc_weight * ((gc - float(spec["target_gc"])) ** 2)
+    if seed_seq is not None and jsd_weight > 0.0:
+        score -= jsd_weight * dinucleotide_jsd(seed_seq, seq)
+    return score
+
+
+@torch.no_grad()
+def _predict_mpra_single(
+    model: nn.Module,
+    seqs: List[str],
+    device: torch.device,
+    seq_length: int,
+) -> np.ndarray:
+    x_batch = torch.stack(
+        [torch.from_numpy(one_hot_encode(s, seq_length)) for s in seqs], dim=0
+    ).to(device)
+    model.eval()
+    return model(x_batch).cpu().numpy()
+
+
+def design_cell_type_sequence_with_oracle(
+    model: nn.Module,
+    seed_sequence: str,
+    nl_prompt: str,
+    device: torch.device,
+    seq_length: int = 200,
+    n_ism_steps: int = 10,
+    candidate_positions: int = 40,
+    ig_steps: int = 16,
+    seed: int = 42,
+) -> Dict[str, Any]:
+    """Design a cell-type-specific regulatory sequence using an MPRA regression oracle."""
+    spec = parse_cell_type_design_prompt(nl_prompt)
+    target_id = spec["target_cell_id"]
+
+    clean = validate_dna_sequence(seed_sequence, min_len=20)
+    seed_cropped = center_crop_or_pad(clean, seq_length)
+    curr_seq = seed_cropped
+    init_preds = _predict_mpra_single(model, [curr_seq], device, seq_length)[0]
+    init_gc = compute_gc_fraction(curr_seq)
+
+    edits: List[Dict[str, Any]] = []
+    used_spans: List[Tuple[int, int]] = []
+
+    for motif_id in spec["requested_motifs"]:
+        consensus = _consensus_from_pfm(BUILTIN_JASPAR_CORE[motif_id]["pfm"])
+        w = len(consensus)
+        best_pos = None
+        best_obj = -1e9
+        best_pred = 0.0
+        for pos in range(10, seq_length - w - 10, 10):
+            if any(not (pos + w <= s or pos >= e) for s, e in used_spans):
+                continue
+            cand = curr_seq[:pos] + consensus + curr_seq[pos + w :]
+            p = _predict_mpra_single(model, [cand], device, seq_length)[0]
+            obj = _mpra_objective_score(p, cand, spec, seed_seq=seed_cropped)
+            if obj > best_obj:
+                best_obj = obj
+                best_pos = pos
+                best_pred = float(p[target_id])
+        if best_pos is not None:
+            curr_seq = curr_seq[:best_pos] + consensus + curr_seq[best_pos + w :]
+            used_spans.append((best_pos, best_pos + w))
+            edits.append(
+                {
+                    "type": "motif_insertion",
+                    "motif_id": motif_id,
+                    "tf_name": BUILTIN_JASPAR_CORE[motif_id]["tf"],
+                    "pos": best_pos,
+                    "inserted": consensus,
+                    "target_log2fc": round(best_pred, 4),
+                    "objective": round(best_obj, 4),
+                }
+            )
+
+    rng = np.random.default_rng(seed)
+    for step in range(1, n_ism_steps + 1):
+        curr_preds = _predict_mpra_single(model, [curr_seq], device, seq_length)[0]
+        curr_obj = _mpra_objective_score(curr_preds, curr_seq, spec, seed_seq=seed_cropped)
+
+        avail = [i for i in range(seq_length) if not any(s <= i < e for s, e in used_spans)]
+        if not avail:
+            break
+        sample_pos = rng.choice(avail, size=min(candidate_positions, len(avail)), replace=False)
+        cands, meta = [], []
+        for pos in sample_pos:
+            pos = int(pos)
+            orig_b = curr_seq[pos]
+            for b in _BASES:
+                if b == orig_b:
+                    continue
+                cands.append(curr_seq[:pos] + b + curr_seq[pos + 1 :])
+                meta.append((pos, orig_b, b))
+        if not cands:
+            break
+
+        preds_batch = _predict_mpra_single(model, cands, device, seq_length)
+        scores = np.array(
+            [_mpra_objective_score(p, s, spec, seed_seq=seed_cropped) for p, s in zip(preds_batch, cands)],
+            dtype=np.float32,
+        )
+        best_idx = int(np.argmax(scores))
+        if float(scores[best_idx]) > curr_obj:
+            pos, orig_b, new_b = meta[best_idx]
+            curr_seq = cands[best_idx]
+            edits.append(
+                {
+                    "type": "ism_point_mutation",
+                    "step": step,
+                    "pos": pos,
+                    "change": f"{orig_b}->{new_b}",
+                    "target_log2fc": round(float(preds_batch[best_idx, target_id]), 4),
+                    "objective": round(float(scores[best_idx]), 4),
+                }
+            )
+        else:
+            break
+
+    final_preds = _predict_mpra_single(model, [curr_seq], device, seq_length)[0]
+    final_gc = compute_gc_fraction(curr_seq)
+
+    x_final = torch.from_numpy(one_hot_encode(curr_seq, seq_length)).unsqueeze(0).to(device)
+    ig = integrated_gradients(model, x_final, target_class=target_id, steps=ig_steps)[0]
+    ig_pos = nucleotide_importance_scores(ig)
+    pos_attr = np.maximum(ig_pos, 0.0)
+    total_pos = float(pos_attr.sum())
+    if used_spans and total_pos > 1e-8:
+        motif_attr = sum(float(pos_attr[s:e].sum()) for s, e in used_spans)
+        motif_len = sum(e - s for s, e in used_spans)
+        motif_attr_share = motif_attr / total_pos
+        expected_random_share = motif_len / float(seq_length)
+        attribution_enrichment = motif_attr_share / max(expected_random_share, 1e-6)
+    else:
+        motif_attr_share = 0.0
+        attribution_enrichment = 0.0
+
+    return {
+        "design_spec": spec,
+        "initial_log2fc": {c: round(float(init_preds[i]), 4) for i, c in enumerate(MPRA_CELL_TYPES)},
+        "final_log2fc": {c: round(float(final_preds[i]), 4) for i, c in enumerate(MPRA_CELL_TYPES)},
+        "delta_target_log2fc": round(float(final_preds[target_id] - init_preds[target_id]), 4),
+        "specificity_margin": (
+            round(
+                float(final_preds[target_id] - final_preds[spec["suppress_cell_id"]]),
+                4,
+            )
+            if spec["suppress_cell_id"] is not None
+            else None
+        ),
+        "initial_gc": round(init_gc, 4),
+        "final_gc": round(final_gc, 4),
+        "dinucleotide_jsd_from_seed": round(dinucleotide_jsd(seed_cropped, curr_seq), 5),
+        "n_edits": len(edits),
+        "edits": edits,
+        "ig_verification": {
+            "target_cell": spec["target_cell"],
+            "inserted_motif_pos_attr_share": round(motif_attr_share, 4),
+            "fold_enrichment_over_uniform": round(attribution_enrichment, 2),
+        },
+        "designed_sequence": curr_seq,
+        "scientific_note": (
+            "Designed sequences are in-silico MPRA oracle optimizations and require "
+            "wet-lab validation (e.g., MPRA/STARR-seq) before biological claims."
         ),
     }
