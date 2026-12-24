@@ -29,6 +29,7 @@ def main() -> None:
         "deepstarr": _read_json(ROOT / "results" / "metrics" / "deepstarr_eval.json"),
         "celltype_design": _read_json(ROOT / "results" / "metrics" / "celltype_nl_design_example.json"),
         "celltype_batch": _read_json(ROOT / "results" / "metrics" / "celltype_batch_design_eval.json"),
+        "gen_baselines": _read_json(ROOT / "results" / "metrics" / "generative_baselines_eval.json"),
         "batch_design": _read_json(ROOT / "results" / "metrics" / "batch_design_eval.json"),
         "nt_v2_50m": {
             "frozen": {"params": 53670000, "vram_mb": 466.46, "macro_f1": 0.6624, "auroc": 0.8452},
@@ -302,6 +303,12 @@ def main() -> None:
       <p><strong>Designed Cell-Type Sequence (200 bp, HepG2 HNF4A/ETS1 motifs + ISM edits highlighted):</strong></p>
       <div id="cellSeqDiff" class="seq-box"></div>
     </div>
+
+    <div class="panel">
+      <h2>10. Generative Design Baselines vs. ReguLens-Ensemble (Held-Out scgram_cnn Critic, n=20)</h2>
+      <div id="genBaselinesChart" style="height:340px;"></div>
+      <div class="note"><strong>Standard SOTA Baselines:</strong> Under identical evaluation budgets on 20 held-out MPRA test sequences, <code>ReguLens-Ensemble</code> outperforms <code>Random-Mut</code>, <code>PEX</code>, and <code>AdaLead</code> on both independent held-out <code>scgram_cnn</code> <strong>&Delta;HepG2 (+0.4067)</strong> and <strong>specificity margin (+0.1260 vs. +0.0171)</strong> while converging closest to the 50% GC target (47.34%).</div>
+    </div>
   </div>
 
   <script>
@@ -468,6 +475,23 @@ def main() -> None:
         xaxis: baseAxis,
         yaxis: {{ ...baseAxis, title: "Predicted MPRA log2FC" }},
         margin: {{ t: 20, r: 20, b: 40, l: 55 }}
+      }}, {{ responsive: true }});
+
+      // 10. Generative Baselines Comparison
+      const gbMethods = ["Random-Mut", "PEX", "AdaLead", "ReguLens-Ensemble"];
+      const gbDelta = gbMethods.map(m => DATA.gen_baselines.methods[m].heldout_critic_delta_hepg2);
+      const gbMargin = gbMethods.map(m => DATA.gen_baselines.methods[m].heldout_critic_specificity_margin);
+      Plotly.newPlot("genBaselinesChart", [
+        {{ x: gbMethods, y: gbDelta, name: "Held-Out Critic ΔHepG2", type: "bar", marker: {{ color: "#3b82f6" }} }},
+        {{ x: gbMethods, y: gbMargin, name: "Held-Out Specificity Margin", type: "bar", marker: {{ color: "#22c55e" }} }}
+      ], {{
+        paper_bgcolor: t.paper_bgcolor,
+        plot_bgcolor: t.plot_bgcolor,
+        font: t.font,
+        barmode: "group",
+        xaxis: baseAxis,
+        yaxis: {{ ...baseAxis, title: "Held-Out scgram_cnn log2FC (n=20)" }},
+        margin: {{ t: 20, r: 20, b: 45, l: 55 }}
       }}, {{ responsive: true }});
     }}
 

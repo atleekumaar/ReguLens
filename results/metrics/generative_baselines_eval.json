@@ -1,0 +1,39 @@
+{
+  "prompt": "Design a HepG2-specific enhancer with HNF4A and ETS1 motifs, low K562 activity, around 50% GC",
+  "n_sequences": 20,
+  "heldout_critic": "mpra_scgram_cnn",
+  "methods": {
+    "Random-Mut": {
+      "heldout_critic_delta_hepg2": 0.1325,
+      "heldout_critic_std": 0.1661,
+      "heldout_critic_specificity_margin": -0.0442,
+      "mean_final_gc": 0.4324,
+      "mean_dinucleotide_jsd": 0.00541,
+      "mean_top5_diversity": 0.1037
+    },
+    "AdaLead": {
+      "heldout_critic_delta_hepg2": 0.3484,
+      "heldout_critic_std": 0.2957,
+      "heldout_critic_specificity_margin": 0.0171,
+      "mean_final_gc": 0.4559,
+      "mean_dinucleotide_jsd": 0.01654,
+      "mean_top5_diversity": 0.0774
+    },
+    "PEX": {
+      "heldout_critic_delta_hepg2": 0.2078,
+      "heldout_critic_std": 0.2006,
+      "heldout_critic_specificity_margin": 0.0176,
+      "mean_final_gc": 0.4446,
+      "mean_dinucleotide_jsd": 0.00959,
+      "mean_top5_diversity": 0.0438
+    },
+    "ReguLens-Ensemble": {
+      "heldout_critic_delta_hepg2": 0.4067,
+      "heldout_critic_std": 0.3055,
+      "heldout_critic_specificity_margin": 0.126,
+      "mean_final_gc": 0.4734,
+      "mean_dinucleotide_jsd": 0.02106,
+      "mean_top5_diversity": 0.0265
+    }
+  }
+}
