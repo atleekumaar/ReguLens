@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ReguLens — Interactive Research Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
   <style>
     :root {
@@ -12,11 +15,12 @@
       --surface-alt: #f8fafc;
       --text: #0f172a;
       --muted: #64748b;
+      --subtext: #475569;
       --border: #e2e8f0;
       --accent: #2563eb;
       --accent-soft: #eff6ff;
       --success: #16a34a;
-      --mut-bg: #bbf7d0;
+      --mut-bg: #dcfce7;
       --mut-text: #14532d;
       --code-bg: #0f172a;
       --code-text: #e2e8f0;
@@ -28,6 +32,7 @@
       --surface-alt: #1e293b;
       --text: #f1f5f9;
       --muted: #94a3b8;
+      --subtext: #cbd5e1;
       --border: #1f2937;
       --accent: #60a5fa;
       --accent-soft: rgba(59, 130, 246, 0.14);
@@ -38,6 +43,7 @@
       --code-text: #e2e8f0;
       --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
     }
+    html { scroll-behavior: smooth; }
     * { box-sizing: border-box; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
@@ -88,91 +94,145 @@
       color: #f8fafc;
     }
     .theme-btn:hover { background: rgba(255, 255, 255, 0.22); }
-    .container { max-width: 1240px; margin: 24px auto; padding: 0 20px 36px; }
+    .jump-bar { position: sticky; top: 0; z-index: 40; background: var(--surface); border-bottom: 1px solid var(--border); box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04); }
+    .jump-inner { max-width: 1200px; margin: 0 auto; padding: 8px 32px; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: thin; }
+    @media (max-width: 640px) { .jump-inner { padding: 8px 16px; } }
+    .jump-link { padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 600; text-decoration: none; color: var(--subtext); background: var(--surface-alt); border: 1px solid var(--border); white-space: nowrap; transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease; }
+    .jump-link:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+    .prov-badge { display: inline-block; font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; padding: 2px 8px; border-radius: 999px; background: var(--surface-alt); color: var(--muted); border: 1px solid var(--border); margin-left: 8px; vertical-align: middle; }
+    .prov-badge.sim { color: var(--accent); border-color: rgba(37, 99, 235, 0.35); background: var(--accent-soft); }
+    .container { max-width: 1200px; margin: 28px auto; padding: 0 32px 48px; }
+    @media (max-width: 640px) { .container { padding: 0 16px 36px; } }
     .cards {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 14px;
-      margin-bottom: 24px;
+      gap: 18px;
+      margin-bottom: 30px;
     }
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 16px 18px;
+      padding: 18px 20px;
       box-shadow: var(--shadow);
       transition: transform 0.15s ease;
     }
+    .card.hero-teal { border-top: 3px solid #0d9488; }
+    .card.hero-indigo { border-top: 3px solid #4f46e5; }
     .card:hover { transform: translateY(-2px); }
     .card .label { font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }
     .card .val { font-size: 24px; font-weight: 700; margin-top: 6px; color: var(--text); }
-    .card .sub { font-size: 12px; color: var(--success); margin-top: 4px; line-height: 1.4; }
+    .card .sub { font-size: 12px; color: var(--subtext); margin-top: 5px; line-height: 1.4; font-weight: 500; }
     .panel {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 20px;
-      margin-bottom: 22px;
+      padding: 24px;
+      margin-bottom: 28px;
       box-shadow: var(--shadow);
+      min-width: 0;
+      scroll-margin-top: 56px;
     }
     .panel h2 {
-      margin: 0 0 14px 0;
+      margin: 0 0 16px 0;
       font-size: 17px;
       font-weight: 650;
       border-bottom: 1px solid var(--border);
       padding-bottom: 10px;
       color: var(--text);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
     }
-    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 20px; }
+    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 24px; margin-bottom: 28px; }
+    .grid2 .panel { margin-bottom: 0; }
     @media (max-width: 560px) { .grid2 { grid-template-columns: 1fr; } }
     .seq-box {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-family: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 12.5px;
       background: var(--surface-alt);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 12px;
-      word-break: break-all;
-      line-height: 1.75;
+      padding: 14px 16px;
+      line-height: 1.85;
+      overflow-x: auto;
     }
-    .mut { background: var(--mut-bg); color: var(--mut-text); font-weight: 700; padding: 1px 3px; border-radius: 3px; }
+    .seq-line { display: flex; gap: 14px; align-items: baseline; white-space: nowrap; }
+    .seq-num { color: var(--muted); font-size: 11px; min-width: 56px; text-align: right; user-select: none; flex-shrink: 0; }
+    .seq-tag { font-size: 10.5px; font-weight: 700; min-width: 30px; color: var(--muted); user-select: none; flex-shrink: 0; }
+    .seq-bases { letter-spacing: 0.03em; }
+    .seq-block { margin-bottom: 8px; }
+    .seq-block:last-child { margin-bottom: 0; }
+    .base-ch { cursor: pointer; border-radius: 2px; }
+    .base-ch:hover { outline: 1px solid var(--accent); }
+    .mut { background-color: var(--mut-bg); color: var(--mut-text); font-weight: 700; padding: 1px 2px; border-radius: 2px; }
+    .mut-motif { background-color: #dbeafe; color: #1e3a8a; font-weight: 700; padding: 1px 2px; border-radius: 2px; }
+    .mut-active { background-color: #fef08a; color: #713f12; font-weight: 700; padding: 1px 2px; border-radius: 2px; outline: 2px solid #eab308; }
+    [data-theme="dark"] .mut-motif { background-color: #1e3a8a; color: #dbeafe; }
+    [data-theme="dark"] .mut-active { background-color: #854d0e; color: #fef08a; outline-color: #facc15; }
+    .wt-base { color: var(--muted); }
+    .sim-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 8px; background: var(--surface-alt); border: 1px solid var(--border); margin-bottom: 12px; }
+    .sim-btn { padding: 5px 11px; font-size: 12px; font-weight: 600; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; }
+    .sim-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .sim-btn.playing { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .sim-slider { flex: 1; min-width: 140px; accent-color: var(--accent); cursor: pointer; }
+    .sim-readout { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 12px; font-weight: 600; color: var(--accent); background: var(--accent-soft); padding: 4px 10px; border-radius: 6px; }
+    .filter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .filter-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600; cursor: pointer; border: 1px solid var(--border); background: var(--surface-alt); color: var(--subtext); opacity: 0.55; transition: opacity 0.15s ease, border-color 0.15s ease; }
+    .filter-pill.active { opacity: 1; border-color: var(--accent); color: var(--text); }
+    .swatch { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+    .inspector-card { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 12px; padding: 8px 12px; border-radius: 8px; background: var(--surface-alt); border: 1px solid var(--border); color: var(--subtext); margin-top: 8px; }
+    .motif-chip { padding: 4px 10px; font-size: 11.5px; font-weight: 600; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-alt); color: var(--subtext); cursor: pointer; }
+    .motif-chip.active, .motif-chip:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
     .note {
       background: var(--accent-soft);
       border-left: 4px solid var(--accent);
       padding: 10px 14px;
       font-size: 13px;
       border-radius: 6px;
-      margin-top: 10px;
+      margin-top: 12px;
       line-height: 1.5;
     }
-    .input-field {
-      padding: 10px 12px;
-      font-size: 13.5px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: var(--surface-alt);
-      color: var(--text);
-    }
-    .btn-primary {
-      padding: 10px 16px;
-      font-size: 13px;
-      font-weight: 600;
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      cursor: pointer;
-    }
+    .input-field { padding: 10px 12px; font-size: 13.5px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-alt); color: var(--text); }
+    .btn-primary { padding: 10px 16px; font-size: 13px; font-weight: 600; background: var(--accent); color: #fff; border: none; border-radius: 8px; cursor: pointer; }
     .btn-primary:disabled { opacity: 0.6; cursor: wait; }
-    pre.schema {
-      background: var(--code-bg);
-      color: var(--code-text);
-      padding: 14px;
-      border-radius: 8px;
-      font-size: 12.5px;
-      overflow-x: auto;
-      border: 1px solid var(--border);
-    }
+    details.advanced-key { margin-bottom: 12px; border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; background: var(--surface-alt); }
+    details.advanced-key summary { cursor: pointer; font-size: 12.5px; font-weight: 600; color: var(--subtext); user-select: none; }
+    .schema-wrap { position: relative; margin-bottom: 10px; }
+    .schema-wrap.has-warning pre.schema { border-color: #f59e0b; box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.35); }
+    .schema-actions { position: absolute; top: 10px; right: 10px; display: flex; gap: 6px; }
+    .copy-btn { padding: 4px 10px; font-size: 11.5px; font-weight: 600; background: rgba(255, 255, 255, 0.12); color: #e2e8f0; border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 6px; cursor: pointer; }
+    .copy-btn:hover { background: rgba(255, 255, 255, 0.22); }
+    pre.schema { background: var(--code-bg); color: var(--code-text); padding: 16px; padding-right: 150px; border-radius: 8px; font-family: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; line-height: 1.55; overflow-x: auto; border: 1px solid var(--border); margin: 0; }
+    .json-key { color: #93c5fd; }
+    .json-str { color: #86efac; }
+    .json-num { color: #fcd34d; }
+    .json-bool { color: #f9a8d4; }
+    .json-null { color: #94a3b8; }
+    .preset-bar, .diff-header, .comp-pills, .motif-track { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .preset-bar { margin-bottom: 10px; }
+    .diff-header { justify-content: space-between; margin: 12px 0 8px; }
+    .comp-pills { margin-bottom: 10px; }
+    .motif-track { font-size: 12px; padding: 8px 12px; border-radius: 8px; background: var(--surface-alt); border: 1px solid var(--border); margin-bottom: 10px; color: var(--subtext); }
+    .preset-label { font-size: 12px; font-weight: 600; color: var(--muted); }
+    .preset-chip { padding: 5px 11px; font-size: 12px; font-weight: 500; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-alt); color: var(--subtext); cursor: pointer; }
+    .preset-chip:hover { border-color: var(--accent); color: var(--accent); }
+    .status-pill { display: inline-flex; align-items: center; padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; border: 1px solid var(--border); white-space: nowrap; }
+    .status-fallback { background: #f1f5f9; color: #334155; border-color: #cbd5e1; }
+    .status-llm { background: #dcfce7; color: #166534; border-color: #86efac; }
+    .status-warn { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+    [data-theme="dark"] .status-fallback { background: #1e293b; color: #cbd5e1; border-color: #334155; }
+    [data-theme="dark"] .status-llm { background: #14532d; color: #dcfce7; border-color: #166534; }
+    [data-theme="dark"] .status-warn { background: #78350f; color: #fef3c7; border-color: #b45309; }
+    .repro-bar { display: flex; flex-wrap: wrap; gap: 12px; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 11.5px; color: var(--subtext); background: var(--surface-alt); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; margin-bottom: 16px; }
+    .diff-toggle { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface-alt); }
+    .diff-btn { padding: 5px 11px; font-size: 12px; font-weight: 600; border: none; background: transparent; color: var(--subtext); cursor: pointer; }
+    .diff-btn.active { background: var(--accent); color: #fff; }
+    .comp-pill { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 11.5px; padding: 4px 9px; border-radius: 6px; background: var(--surface-alt); border: 1px solid var(--border); color: var(--subtext); }
+    .stale-banner { display: none; font-size: 12px; padding: 7px 12px; border-radius: 6px; margin-bottom: 10px; background: #fef3c7; color: #92400e; border-left: 4px solid #f59e0b; }
+    [data-theme="dark"] .stale-banner { background: rgba(245, 158, 11, 0.14); color: #fcd34d; }
   </style>
 </head>
 <body>
@@ -191,71 +251,142 @@
     </div>
   </header>
 
+  <nav class="jump-bar" aria-label="Section quick jump">
+    <div class="jump-inner">
+      <a class="jump-link" href="#sec1">1. Efficiency Pareto</a>
+      <a class="jump-link" href="#sec2">2. F1 Breakdown</a>
+      <a class="jump-link" href="#sec3">3. Unseen Chr</a>
+      <a class="jump-link" href="#sec4">4. Calibration</a>
+      <a class="jump-link" href="#sec5">5. Motifs</a>
+      <a class="jump-link" href="#sec6">6. NL Trajectory</a>
+      <a class="jump-link" href="#sec7">7. MPRA &amp; DeepSTARR</a>
+      <a class="jump-link" href="#sec8">8. HepG2 Design</a>
+      <a class="jump-link" href="#sec9">9. Live Parser</a>
+      <a class="jump-link" href="#sec10">10. Baselines</a>
+    </div>
+  </nav>
+
   <div class="container">
     <div class="cards">
       <div class="card"><div class="label">GRCh38 Dataset Scale</div><div class="val">63,507</div><div class="sub">Non-overlapping 300-bp seqs</div></div>
-      <div class="card"><div class="label">Best Test Macro-F1</div><div class="val">0.6685</div><div class="sub">hybrid_transformer (0.6892&plusmn;0.0120 3-seed)</div></div>
-      <div class="card"><div class="label">vs. NT-v2-50M (53.67M)</div><div class="val">252&times; smaller</div><div class="sub">Matches fine-tuned NT (0.6660 F1)</div></div>
+      <div class="card hero-teal"><div class="label">Best Test Macro-F1</div><div class="val">0.6685</div><div class="sub">hybrid_transformer (0.6892&plusmn;0.0120 3-seed)</div></div>
+      <div class="card hero-indigo"><div class="label">vs. NT-v2-50M (53.67M)</div><div class="val">252&times; smaller</div><div class="sub">Matches fine-tuned NT (0.6660 F1)</div></div>
       <div class="card"><div class="label">10-Fold LOCO-CV</div><div class="val">0.6671 &plusmn; 0.0088</div><div class="sub">AUROC 0.8360 &plusmn; 0.0069 (chr1–22+X)</div></div>
-      <div class="card"><div class="label">MPRA Fine-Tuned (400K)</div><div class="val">r = 0.6590</div><div class="sub">n=30,000 test (up from 0.1747)</div></div>
+      <div class="card hero-teal"><div class="label">MPRA Fine-Tuned (400K)</div><div class="val">r = 0.6590</div><div class="sub">n=30,000 test (up from 0.1747)</div></div>
       <div class="card"><div class="label">HepG2 vs K562 AUROC</div><div class="val">0.8480</div><div class="sub">Differential elements (n=2,853)</div></div>
       <div class="card"><div class="label">DeepSTARR (402K)</div><div class="val">r = 0.7195</div><div class="sub">Dev 0.675 / Hk 0.764 (n=41,186)</div></div>
-      <div class="card"><div class="label">Cell-Type NL Design</div><div class="val">+1.24 margin</div><div class="sub">HepG2-specific, 47.0% GC (+0.41 critic)</div></div>
+      <div class="card hero-indigo"><div class="label">Cell-Type NL Design</div><div class="val">+1.24 margin</div><div class="sub">HepG2-specific, 47.0% GC (+0.41 critic)</div></div>
       <div class="card"><div class="label">Ensemble NL Design</div><div class="val">5.17&times; IG</div><div class="sub">Dinucleotide JSD 0.00288 (n=20)</div></div>
     </div>
 
     <div class="grid2">
-      <div class="panel"><h2>1. Model Efficiency Pareto (Params vs. Macro-F1)</h2><div id="paretoChart" style="height:350px;"></div></div>
-      <div class="panel"><h2>2. Per-Class Test F1 Breakdown</h2><div id="perClassChart" style="height:350px;"></div></div>
+      <div id="sec1" class="panel"><h2><span>1. Model Efficiency Pareto (Params vs. Macro-F1)</span><span class="prov-badge">Exact Repo Metric</span></h2><div id="paretoChart" style="height:350px;"></div></div>
+      <div id="sec2" class="panel"><h2><span>2. Per-Class Test F1 Breakdown</span><span class="prov-badge">Exact Repo Metric</span></h2><div id="perClassChart" style="height:350px;"></div></div>
     </div>
 
     <div class="grid2">
-      <div class="panel"><h2>3. Unseen Chromosome Generalization</h2><div id="chromChart" style="height:350px;"></div></div>
-      <div class="panel"><h2>4. Calibration ECE (Before vs. After Temp Scaling)</h2><div id="eceChart" style="height:350px;"></div></div>
+      <div id="sec3" class="panel">
+        <h2><span>3. Unseen Chromosome Generalization</span><span class="prov-badge">Exact Repo Metric</span></h2>
+        <div id="modelFilterBar3" class="filter-bar"></div>
+        <div id="chromChart" style="height:330px;"></div>
+      </div>
+      <div id="sec4" class="panel">
+        <h2><span>4. Calibration ECE (Before vs. After Temp Scaling)</span><span class="prov-badge">Exact Repo Metric</span></h2>
+        <div id="modelFilterBar4" class="filter-bar"></div>
+        <div id="eceChart" style="height:330px;"></div>
+      </div>
     </div>
 
-    <div class="panel">
-      <h2>5. Cross-Model JASPAR Motif Hypotheses (Top-2 IG Windows, n=60)</h2>
+    <div id="sec5" class="panel">
+      <h2><span>5. Cross-Model JASPAR Motif Hypotheses (Top-2 IG Windows, n=60)</span><span class="prov-badge">Exact Repo Metric</span></h2>
       <div id="motifChart" style="height:360px;"></div>
       <div class="note"><strong>Scientific Caveat:</strong> High nucleotide attribution and JASPAR motif similarity represent model-generated hypotheses, not experimentally validated <em>in-vivo</em> transcription factor binding.</div>
     </div>
 
-    <div class="panel">
-      <h2>6. Natural-Language-Guided DNA Design Trajectory (GRCh38 3-Class)</h2>
-      <div id="designChart" style="height:320px;"></div>
+    <div id="sec6" class="panel">
+      <h2><span>6. Natural-Language-Guided DNA Design Trajectory (GRCh38 3-Class)</span><span class="prov-badge sim">Precomputed Trajectory</span></h2>
+      <div class="sim-bar">
+        <button id="trajPlayBtn" class="sim-btn" type="button">&#9654; Auto-Play</button>
+        <button id="trajPrevBtn" class="sim-btn" type="button">Prev</button>
+        <button id="trajNextBtn" class="sim-btn" type="button">Next (+1)</button>
+        <button id="trajResetBtn" class="sim-btn" type="button">Reset</button>
+        <input id="trajSlider" class="sim-slider" type="range" min="0" max="10" value="10" />
+        <span id="trajReadout" class="sim-readout">Step 10/10 &bull; P(enhancer) = 0.7609</span>
+      </div>
+      <div id="designChart" style="height:300px;"></div>
       <p><strong>Prompt:</strong> <code id="nlPrompt"></code></p>
-      <p><strong>Designed Sequence (300 bp, mutated bases highlighted in green):</strong></p>
+      <div class="filter-bar" id="motifChips6"></div>
       <div id="seqDiff" class="seq-box"></div>
+      <div id="seqInspector6" class="inspector-card">Click any motif chip above or any nucleotide base to inspect exact 1-based coordinates &amp; WT vs. Mutated status.</div>
     </div>
 
     <div class="grid2">
-      <div class="panel">
-        <h2>7. Multi-Domain Activity: MPRA &amp; DeepSTARR</h2>
+      <div id="sec7" class="panel">
+        <h2><span>7. Multi-Domain Activity: MPRA &amp; DeepSTARR</span><span class="prov-badge">Exact Repo Metric</span></h2>
         <div id="mpraChart" style="height:340px;"></div>
         <div class="note"><strong>Cross-Assay Generalization:</strong> <code>hybrid_transformer</code> achieves <strong>r=0.6590</strong> on human MPRA (n=30,000; HepG2-vs-K562 AUROC=0.8480) and <strong>r=0.7195</strong> on DeepSTARR enhancers (Dev r=0.6750, Hk r=0.7640; n=41,186 test).</div>
       </div>
-      <div class="panel">
-        <h2>8. Cell-Type NL Design: HepG2-Specific Enhancer</h2>
-        <div id="cellDesignChart" style="height:340px;"></div>
+      <div id="sec8" class="panel">
+        <h2><span>8. Cell-Type NL Design: HepG2-Specific Enhancer</span><span class="prov-badge">Exact Repo Metric</span></h2>
+        <div class="diff-header" style="margin:0 0 8px;">
+          <div class="diff-toggle">
+            <button id="btnCellGrouped" class="diff-btn active" type="button">Seed vs. Designed</button>
+            <button id="btnCellDelta" class="diff-btn" type="button">Delta (&Delta;log2FC) &amp; +1.2420 Margin</button>
+          </div>
+        </div>
+        <div id="cellDesignChart" style="height:310px;"></div>
         <div class="note"><strong>Held-Out Critic Transfer (n=20):</strong> Off-target <code>K562</code> &amp; <code>SKNSH</code> stay suppressed (&le;0.30 log2FC) while <code>HepG2</code> reaches +1.53 log2FC (margin +1.2420, GC 47.0%), transferring positively to an independent <code>scgram_cnn</code> MPRA critic (<strong>+0.4067 &Delta;log2FC</strong>).</div>
       </div>
     </div>
 
-    <div class="panel">
-      <h2>9. Live Natural-Language Constraint Parser (Groq LLM + Browser Fallback) &amp; Sequence Diff</h2>
-      <p>Enter any biological prompt below. Optionally paste a <strong>Groq API Key</strong> (stored only in your browser's <code>localStorage</code>, never sent to our repo) to parse complex biological synonyms with <code>openai/gpt-oss-20b</code>, or use the built-in browser parser:</p>
-      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
-        <input id="groqKeyInput" class="input-field" type="password" placeholder="Optional: Groq API Key (gsk_...) for live LLM parsing" style="flex:1; min-width:240px;" />
-        <button id="llmParseBtn" class="btn-primary" type="button">Parse with Groq LLM</button>
+    <div id="sec9" class="panel">
+      <h2><span>9. Live Natural-Language Constraint Parser &amp; Reference Sequence Diff</span><span class="prov-badge sim">Precomputed Trajectory</span></h2>
+      <p>Enter any biological prompt below to parse constraints into a strict JSON schema using the deterministic browser parser, or expand <em>Advanced</em> to use your own Groq API key with <code>openai/gpt-oss-20b</code>:</p>
+      <div class="preset-bar">
+        <span class="preset-label">Presets:</span>
+        <button class="preset-chip" type="button" data-prompt="Design a HepG2-specific enhancer with HNF4A and ETS1 motifs, low K562 activity, around 50% GC">HepG2-specific (HNF4A + ETS1)</button>
+        <button class="preset-chip" type="button" data-prompt="Design a neuronal SKNSH enhancer with REST and SP1 motifs, suppress K562, around 55% GC">Neuronal SKNSH (REST + SP1, suppress K562)</button>
+        <button class="preset-chip" type="button" data-prompt="Design an erythroid K562-only enhancer with GATA1 and AP-1 motifs around 45% GC">Erythroid K562-only (GATA1 + AP-1)</button>
       </div>
-      <input id="livePromptInput" class="input-field" type="text" style="width:100%; margin-bottom:12px;" />
-      <pre id="liveSchemaOut" class="schema"></pre>
-      <p><strong>Designed Cell-Type Sequence (200 bp, HepG2 HNF4A/ETS1 motifs + ISM edits highlighted):</strong></p>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:10px;">
+        <input id="livePromptInput" class="input-field" type="text" style="flex:1; min-width:260px;" />
+        <button id="llmParseBtn" class="btn-primary" type="button">Parse with Groq LLM</button>
+        <span id="parserStatusPill" class="status-pill status-fallback">Fallback Mode (Browser Rules)</span>
+      </div>
+      <details class="advanced-key">
+        <summary>Advanced: Use your own Groq API Key (stored only in browser localStorage)</summary>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+          <input id="groqKeyInput" class="input-field" type="password" placeholder="Groq API Key (gsk_...)" style="flex:1; min-width:240px;" />
+        </div>
+      </details>
+      <div id="schemaWrap" class="schema-wrap">
+        <div class="schema-actions">
+          <button id="resetSchemaBtn" class="copy-btn" type="button">Reset</button>
+          <button id="copySchemaBtn" class="copy-btn" type="button">Copy JSON</button>
+        </div>
+        <pre id="liveSchemaOut" class="schema"></pre>
+      </div>
+      <div id="reproBar" class="repro-bar"></div>
+
+      <div class="diff-header">
+        <strong>Reference Designed Sequence (200 bp, HepG2-Specific MPRA Optimization)</strong>
+        <div class="diff-toggle">
+          <button id="btnDiffView" class="diff-btn active" type="button">Diff View (WT vs. Designed)</button>
+          <button id="btnHighlightView" class="diff-btn" type="button">Highlights Only</button>
+        </div>
+      </div>
+      <div id="staleBanner" class="stale-banner">
+        Prompt modified — showing the pre-computed HepG2 reference design (200 bp) below; live in-browser sequence re-optimization is not run in static HTML.
+      </div>
+      <div id="compPills" class="comp-pills"></div>
+      <div id="motifTrack" class="motif-track"></div>
+      <div class="filter-bar" id="motifChips9"></div>
       <div id="cellSeqDiff" class="seq-box"></div>
+      <div id="seqInspector9" class="inspector-card">Click any motif chip above or any nucleotide base to inspect exact 1-based coordinates &amp; WT vs. Mutated status.</div>
     </div>
 
-    <div class="panel">
-      <h2>10. Generative Design Baselines vs. ReguLens-Ensemble (Held-Out scgram_cnn Critic, n=20)</h2>
+    <div id="sec10" class="panel">
+      <h2><span>10. Generative Design Baselines vs. ReguLens-Ensemble (Held-Out scgram_cnn Critic, n=20)</span><span class="prov-badge">Exact Repo Metric</span></h2>
       <div id="genBaselinesChart" style="height:340px;"></div>
       <div class="note"><strong>Standard SOTA Baselines:</strong> Under identical evaluation budgets on 20 held-out MPRA test sequences, <code>ReguLens-Ensemble</code> outperforms <code>Random-Mut</code>, <code>PEX</code>, and <code>AdaLead</code> on both independent held-out <code>scgram_cnn</code> <strong>&Delta;HepG2 (+0.4067)</strong> and <strong>specificity margin (+0.1260 vs. +0.0171)</strong> while converging closest to the 50% GC target (47.34%).</div>
     </div>
@@ -267,6 +398,10 @@
     const colors = ["#3b82f6", "#22c55e", "#f97316"];
     const classes = ["background", "promoter", "enhancer"];
     const mpraCells = ["K562", "HepG2", "SKNSH"];
+    const activeModels = new Set(models);
+    let trajStep = DATA.design.edits.length;
+    let trajTimer = null;
+    let cellDesignMode = "grouped";
 
     function getChartTheme() {
       const isDark = document.documentElement.getAttribute("data-theme") === "dark";
@@ -278,114 +413,160 @@
       };
     }
 
+    function renderModelFilterBars() {
+      const html = `<span class="preset-label">Models:</span>` + models.map((m, i) =>
+        `<button class="filter-pill ${activeModels.has(m) ? "active" : ""}" data-model="${m}" type="button"><span class="swatch" style="background:${colors[i]};"></span>${m}</button>`
+      ).join("");
+      ["modelFilterBar3", "modelFilterBar4"].forEach(id => {
+        const el = document.getElementById(id);
+        el.innerHTML = html;
+        el.querySelectorAll(".filter-pill").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const m = btn.getAttribute("data-model");
+            if (activeModels.has(m) && activeModels.size > 1) activeModels.delete(m);
+            else activeModels.add(m);
+            renderModelFilterBars();
+            renderChromAndEceCharts();
+          });
+        });
+      });
+    }
+
+    function renderChromAndEceCharts() {
+      const t = getChartTheme();
+      const baseAxis = { gridcolor: t.gridcolor, zerolinecolor: t.gridcolor };
+      const dashedYAxis = { ...baseAxis, griddash: "dash", gridwidth: 1 };
+      const visModels = models.filter(m => activeModels.has(m));
+
+      const chroms = ["chr20", "chr21", "chrX", "chrY"];
+      Plotly.newPlot("chromChart", visModels.map(m => {
+        const i = models.indexOf(m);
+        return {
+          x: chroms, y: chroms.map(c => DATA.phase6.models[m].per_chromosome[c].macro_f1),
+          name: m, type: "bar", marker: { color: colors[i] },
+          hovertemplate: `<b>${m}</b><br>%{x}: %{y:.4f}<extra></extra>`
+        };
+      }), {
+        paper_bgcolor: t.paper_bgcolor, plot_bgcolor: t.plot_bgcolor, font: t.font,
+        barmode: "group", xaxis: baseAxis, yaxis: { ...dashedYAxis, title: "Macro-F1", range: [0, 0.8] },
+        margin: { t: 16, r: 20, b: 40, l: 55 }
+      }, { responsive: true });
+
+      Plotly.newPlot("eceChart", [
+        { x: visModels, y: visModels.map(m => DATA.phase6.models[m].test_ece_before), name: "Before Temp Scaling", type: "bar", marker: { color: "#ef4444" }, hovertemplate: "<b>%{x}</b><br>ECE Before: %{y:.4f}<extra></extra>" },
+        { x: visModels, y: visModels.map(m => DATA.phase6.models[m].test_ece_after), name: "After Temp Scaling", type: "bar", marker: { color: "#3b82f6" }, hovertemplate: "<b>%{x}</b><br>ECE After: %{y:.4f}<extra></extra>" }
+      ], {
+        paper_bgcolor: t.paper_bgcolor, plot_bgcolor: t.plot_bgcolor, font: t.font,
+        barmode: "group", xaxis: baseAxis, yaxis: { ...dashedYAxis, title: "Expected Calibration Error" },
+        margin: { t: 16, r: 20, b: 40, l: 55 }
+      }, { responsive: true });
+    }
+
+    function renderDesignTrajectoryChart() {
+      const t = getChartTheme();
+      const baseAxis = { gridcolor: t.gridcolor, zerolinecolor: t.gridcolor };
+      const dashedYAxis = { ...baseAxis, griddash: "dash", gridwidth: 1 };
+      const trajX = ["Seed", ...DATA.design.edits.map(e => e.type === "motif_insertion" ? e.tf_name.split(" ")[0] : `ISM ${e.step}`)];
+      const trajY = [DATA.design.initial_probs.enhancer, ...DATA.design.edits.map(e => e.target_prob)];
+      Plotly.newPlot("designChart", [{
+        x: trajX, y: trajY, mode: "lines+markers", line: { width: 3, color: "#3b82f6" },
+        marker: {
+          size: trajX.map((_, i) => i === trajStep ? 14 : 8),
+          color: trajX.map((_, i) => i === trajStep ? "#f59e0b" : (i <= trajStep ? "#3b82f6" : "#94a3b8")),
+          line: { width: 1.5, color: "#ffffff" }
+        },
+        hovertemplate: "<b>%{x}</b><br>P(enhancer): %{y:.4f}<extra></extra>"
+      }], {
+        paper_bgcolor: t.paper_bgcolor, plot_bgcolor: t.plot_bgcolor, font: t.font,
+        xaxis: baseAxis, yaxis: { ...dashedYAxis, title: "P(enhancer)", range: [0.45, 0.85] },
+        margin: { t: 18, r: 20, b: 56, l: 55 }
+      }, { responsive: true });
+    }
+
+    function renderCellDesignChart() {
+      const t = getChartTheme();
+      const baseAxis = { gridcolor: t.gridcolor, zerolinecolor: t.gridcolor };
+      const dashedYAxis = { ...baseAxis, griddash: "dash", gridwidth: 1 };
+      const cd = DATA.celltype_design;
+      if (cellDesignMode === "grouped") {
+        Plotly.newPlot("cellDesignChart", [
+          { x: mpraCells, y: mpraCells.map(c => cd.initial_log2fc[c]), name: "Initial Seed", type: "bar", marker: { color: "#94a3b8" }, hovertemplate: "<b>%{x}</b><br>Seed: %{y:.4f} log2FC<extra></extra>" },
+          { x: mpraCells, y: mpraCells.map(c => cd.final_log2fc[c]), name: "Designed (HepG2-specific)", type: "bar", marker: { color: "#3b82f6" }, hovertemplate: "<b>%{x}</b><br>Designed: %{y:.4f} log2FC<extra></extra>" }
+        ], {
+          paper_bgcolor: t.paper_bgcolor, plot_bgcolor: t.plot_bgcolor, font: t.font,
+          barmode: "group", xaxis: baseAxis, yaxis: { ...dashedYAxis, title: "Predicted MPRA log2FC" },
+          margin: { t: 18, r: 20, b: 40, l: 55 }
+        }, { responsive: true });
+      } else {
+        const deltas = mpraCells.map(c => Number((cd.final_log2fc[c] - cd.initial_log2fc[c]).toFixed(4)));
+        Plotly.newPlot("cellDesignChart", [{
+          x: mpraCells, y: deltas, name: "Δlog2FC (Designed - Seed)", type: "bar",
+          marker: { color: mpraCells.map(c => c === "HepG2" ? "#0d9488" : "#64748b") },
+          text: deltas.map((d, i) => mpraCells[i] === "HepG2" ? `+${d.toFixed(4)} (margin +${cd.specificity_margin.toFixed(4)})` : `+${d.toFixed(4)}`),
+          textposition: "outside",
+          hovertemplate: "<b>%{x}</b><br>&Delta;log2FC: +%{y:.4f}<extra></extra>"
+        }], {
+          paper_bgcolor: t.paper_bgcolor, plot_bgcolor: t.plot_bgcolor, font: t.font,
+          xaxis: baseAxis, yaxis: { ...dashedYAxis, title: "&Delta;log2FC (Designed - Seed)", range: [0, 1.75] },
+          margin: { t: 24, r: 20, b: 40, l: 55 }
+        }, { responsive: true });
+      }
+    }
+
     function renderAllCharts() {
       const t = getChartTheme();
       const baseAxis = { gridcolor: t.gridcolor, zerolinecolor: t.gridcolor };
+      const dashedYAxis = { ...baseAxis, griddash: "dash", gridwidth: 1 };
 
-      // 1. Pareto (clean non-overlapping labels + rich hover)
-      const paretoNames = ["scgram_cnn", "lightweight_cnn", "hybrid_transformer", "NT-v2-50M (frozen)", "NT-v2-50M (fine-tuned)"];
+      // 1. Pareto (short non-overlapping names + rich hover tooltip)
+      const paretoNames = ["scgram_cnn", "lightweight_cnn", "hybrid_transformer", "NT-v2 (frozen)", "NT-v2 (fine-tuned)"];
+      const paretoFullNames = ["scgram_cnn", "lightweight_cnn", "hybrid_transformer", "NT-v2-50M (frozen)", "NT-v2-50M (fine-tuned)"];
       const paretoX = [...models.map(m => DATA.phase4.models[m].n_params), DATA.nt_v2_50m.frozen.params, DATA.nt_v2_50m.finetuned.params];
       const paretoY = [...models.map(m => DATA.phase4.models[m].test.macro_f1), DATA.nt_v2_50m.frozen.macro_f1, DATA.nt_v2_50m.finetuned.macro_f1];
       const paretoVram = [...models.map(m => DATA.phase4.models[m].peak_memory_mb), DATA.nt_v2_50m.frozen.vram_mb, DATA.nt_v2_50m.finetuned.vram_mb];
       const paretoColors = [...colors, "#a855f7", "#ec4899"];
-      const textPos = ["top center", "bottom center", "top center", "bottom left", "top left"];
+      const textPos = ["bottom center", "bottom right", "top center", "bottom left", "top left"];
 
       Plotly.newPlot("paretoChart", [{
-        x: paretoX,
-        y: paretoY,
-        text: paretoNames,
-        hovertext: paretoNames.map((m, i) => `<b>${m}</b><br>Params: ${paretoX[i].toLocaleString()}<br>VRAM: ${paretoVram[i]} MB<br>Macro-F1: ${paretoY[i].toFixed(4)}`),
-        mode: "markers+text",
-        textposition: textPos,
-        textfont: { size: 11, color: t.font.color },
-        hoverinfo: "text",
+        x: paretoX, y: paretoY, text: paretoNames,
+        hovertext: paretoFullNames.map((m, i) => `<b>${m}</b><br>Params: ${paretoX[i].toLocaleString()}<br>VRAM: ${paretoVram[i]} MB<br>Macro-F1: ${paretoY[i].toFixed(4)}`),
+        mode: "markers+text", textposition: textPos, textfont: { size: 11.5, color: t.font.color },
+        cliponaxis: false, hoverinfo: "text",
         marker: { size: paretoVram.map(v => Math.max(13, Math.min(34, v * 0.065))), color: paretoColors, line: { width: 1.5, color: "#ffffff" } }
       }], {
-        paper_bgcolor: t.paper_bgcolor,
-        plot_bgcolor: t.plot_bgcolor,
-        font: t.font,
-        xaxis: { ...baseAxis, type: "log", title: "Parameters (log scale)", range: [4.3, 8.2] },
-        yaxis: { ...baseAxis, title: "Held-Out Test Macro-F1", range: [0.642, 0.678] },
-        margin: { t: 20, r: 24, b: 50, l: 58 }
+        paper_bgcolor: t.paper_bgcolor, plot_bgcolor: t.plot_bgcolor, font: t.font, hovermode: "closest",
+        xaxis: { ...baseAxis, type: "log", title: "Parameters (log scale)", range: [4.2, 8.2] },
+        yaxis: { ...dashedYAxis, title: "Held-Out Test Macro-F1", range: [0.642, 0.676] },
+        margin: { t: 28, r: 36, b: 56, l: 64 }
       }, { responsive: true });
 
       // 2. Per-class F1
       Plotly.newPlot("perClassChart", models.map((m, i) => ({
-        x: classes,
+        x: classes.map(c => `<b>${c}</b>`),
         y: classes.map(c => DATA.phase4.models[m].test.per_class[c]["f1-score"]),
-        name: m,
-        type: "bar",
-        marker: { color: colors[i] }
+        name: m, type: "bar", marker: { color: colors[i] },
+        hovertemplate: `<b>${m}</b><br>%{x}: %{y:.4f}<extra></extra>`
       })), {
-        paper_bgcolor: t.paper_bgcolor,
-        plot_bgcolor: t.plot_bgcolor,
-        font: t.font,
-        barmode: "group",
-        xaxis: baseAxis,
-        yaxis: { ...baseAxis, title: "Test F1-Score", range: [0, 0.88] },
-        margin: { t: 20, r: 20, b: 40, l: 55 }
+        paper_bgcolor: t.paper_bgcolor, plot_bgcolor: t.plot_bgcolor, font: t.font, barmode: "group",
+        xaxis: { ...baseAxis, tickfont: { size: 12.5, color: t.font.color } },
+        yaxis: { ...dashedYAxis, title: "Test F1-Score", range: [0, 0.88], dtick: 0.2 },
+        margin: { t: 20, r: 20, b: 44, l: 58 }
       }, { responsive: true });
 
-      // 3. Per-chromosome
-      const chroms = ["chr20", "chr21", "chrX", "chrY"];
-      Plotly.newPlot("chromChart", models.map((m, i) => ({
-        x: chroms,
-        y: chroms.map(c => DATA.phase6.models[m].per_chromosome[c].macro_f1),
-        name: m,
-        type: "bar",
-        marker: { color: colors[i] }
-      })), {
-        paper_bgcolor: t.paper_bgcolor,
-        plot_bgcolor: t.plot_bgcolor,
-        font: t.font,
-        barmode: "group",
-        xaxis: baseAxis,
-        yaxis: { ...baseAxis, title: "Macro-F1", range: [0, 0.8] },
-        margin: { t: 20, r: 20, b: 40, l: 55 }
-      }, { responsive: true });
-
-      // 4. ECE
-      Plotly.newPlot("eceChart", [
-        { x: models, y: models.map(m => DATA.phase6.models[m].test_ece_before), name: "Before Temp Scaling", type: "bar", marker: { color: "#ef4444" } },
-        { x: models, y: models.map(m => DATA.phase6.models[m].test_ece_after), name: "After Temp Scaling", type: "bar", marker: { color: "#3b82f6" } }
-      ], {
-        paper_bgcolor: t.paper_bgcolor,
-        plot_bgcolor: t.plot_bgcolor,
-        font: t.font,
-        barmode: "group",
-        xaxis: baseAxis,
-        yaxis: { ...baseAxis, title: "Expected Calibration Error" },
-        margin: { t: 20, r: 20, b: 40, l: 55 }
-      }, { responsive: true });
+      renderChromAndEceCharts();
 
       // 5. Motif enrichment heatmap
       const motifNames = ["SP1 (GC-box)", "ETS1", "AP-1 (FOS::JUN)", "YY1", "TBP (TATA-box)", "NRF1"];
       Plotly.newPlot("motifChart", [{
         z: classes.map(c => motifNames.map(mt => DATA.xai.class_motif_counts.hybrid_transformer[c][mt] || 0)),
-        x: motifNames,
-        y: classes,
-        type: "heatmap",
-        colorscale: "YlGnBu"
+        x: motifNames, y: classes, type: "heatmap", colorscale: "YlGnBu",
+        hovertemplate: "<b>%{y}</b> &bull; %{x}<br>Top-2 IG Hits: %{z}<extra></extra>"
       }], {
-        paper_bgcolor: t.paper_bgcolor,
-        plot_bgcolor: t.plot_bgcolor,
-        font: t.font,
+        paper_bgcolor: t.paper_bgcolor, plot_bgcolor: t.plot_bgcolor, font: t.font,
         margin: { t: 20, r: 20, b: 70, l: 90 }
       }, { responsive: true });
 
-      // 6. NL Design trajectory
-      const trajX = ["Seed", ...DATA.design.edits.map(e => e.type === "motif_insertion" ? e.tf_name.split(" ")[0] : `ISM ${e.step}`)];
-      const trajY = [DATA.design.initial_probs.enhancer, ...DATA.design.edits.map(e => e.target_prob)];
-      Plotly.newPlot("designChart", [{
-        x: trajX, y: trajY, mode: "lines+markers", line: { width: 3, color: "#3b82f6" }, marker: { size: 8 }
-      }], {
-        paper_bgcolor: t.paper_bgcolor,
-        plot_bgcolor: t.plot_bgcolor,
-        font: t.font,
-        xaxis: baseAxis,
-        yaxis: { ...baseAxis, title: "P(enhancer)", range: [0.45, 0.9] },
-        margin: { t: 20, r: 20, b: 60, l: 55 }
-      }, { responsive: true });
+      renderDesignTrajectoryChart();
 
       // 7. MPRA + DeepSTARR Multi-Domain Performance
       const domainTasks = ["K562", "HepG2", "SKNSH", "DeepSTARR Dev", "DeepSTARR Hk"];
@@ -400,47 +581,26 @@
         DATA.deepstarr.test_metrics.per_task.Hk.spearman_r
       ];
       Plotly.newPlot("mpraChart", [
-        { x: domainTasks, y: domainPearson, name: "Test Pearson r", type: "bar", marker: { color: "#3b82f6" } },
-        { x: domainTasks, y: domainSpearman, name: "Test Spearman rho", type: "bar", marker: { color: "#22c55e" } }
+        { x: domainTasks, y: domainPearson, name: "Test Pearson r", type: "bar", marker: { color: "#3b82f6" }, hovertemplate: "<b>%{x}</b><br>Pearson r: %{y:.4f}<extra></extra>" },
+        { x: domainTasks, y: domainSpearman, name: "Test Spearman rho", type: "bar", marker: { color: "#22c55e" }, hovertemplate: "<b>%{x}</b><br>Spearman &rho;: %{y:.4f}<extra></extra>" }
       ], {
-        paper_bgcolor: t.paper_bgcolor,
-        plot_bgcolor: t.plot_bgcolor,
-        font: t.font,
-        barmode: "group",
-        xaxis: baseAxis,
-        yaxis: { ...baseAxis, title: "Held-Out Test Correlation", range: [0, 0.85] },
+        paper_bgcolor: t.paper_bgcolor, plot_bgcolor: t.plot_bgcolor, font: t.font,
+        barmode: "group", xaxis: baseAxis, yaxis: { ...dashedYAxis, title: "Held-Out Test Correlation", range: [0, 0.85] },
         margin: { t: 20, r: 20, b: 45, l: 55 }
       }, { responsive: true });
 
-      // 8. Cell-Type NL Design Before vs After
-      const cd = DATA.celltype_design;
-      Plotly.newPlot("cellDesignChart", [
-        { x: mpraCells, y: mpraCells.map(c => cd.initial_log2fc[c]), name: "Initial Seed", type: "bar", marker: { color: "#94a3b8" } },
-        { x: mpraCells, y: mpraCells.map(c => cd.final_log2fc[c]), name: "Designed (HepG2-specific)", type: "bar", marker: { color: "#3b82f6" } }
-      ], {
-        paper_bgcolor: t.paper_bgcolor,
-        plot_bgcolor: t.plot_bgcolor,
-        font: t.font,
-        barmode: "group",
-        xaxis: baseAxis,
-        yaxis: { ...baseAxis, title: "Predicted MPRA log2FC" },
-        margin: { t: 20, r: 20, b: 40, l: 55 }
-      }, { responsive: true });
+      renderCellDesignChart();
 
       // 10. Generative Baselines Comparison
       const gbMethods = ["Random-Mut", "PEX", "AdaLead", "ReguLens-Ensemble"];
       const gbDelta = gbMethods.map(m => DATA.gen_baselines.methods[m].heldout_critic_delta_hepg2);
       const gbMargin = gbMethods.map(m => DATA.gen_baselines.methods[m].heldout_critic_specificity_margin);
       Plotly.newPlot("genBaselinesChart", [
-        { x: gbMethods, y: gbDelta, name: "Held-Out Critic ΔHepG2", type: "bar", marker: { color: "#3b82f6" } },
-        { x: gbMethods, y: gbMargin, name: "Held-Out Specificity Margin", type: "bar", marker: { color: "#22c55e" } }
+        { x: gbMethods, y: gbDelta, name: "Held-Out Critic ΔHepG2", type: "bar", marker: { color: "#3b82f6" }, hovertemplate: "<b>%{x}</b><br>&Delta;HepG2: %{y:.4f}<extra></extra>" },
+        { x: gbMethods, y: gbMargin, name: "Held-Out Specificity Margin", type: "bar", marker: { color: "#22c55e" }, hovertemplate: "<b>%{x}</b><br>Specificity Margin: %{y:.4f}<extra></extra>" }
       ], {
-        paper_bgcolor: t.paper_bgcolor,
-        plot_bgcolor: t.plot_bgcolor,
-        font: t.font,
-        barmode: "group",
-        xaxis: baseAxis,
-        yaxis: { ...baseAxis, title: "Held-Out scgram_cnn log2FC (n=20)" },
+        paper_bgcolor: t.paper_bgcolor, plot_bgcolor: t.plot_bgcolor, font: t.font,
+        barmode: "group", xaxis: baseAxis, yaxis: { ...dashedYAxis, title: "Held-Out scgram_cnn log2FC (n=20)" },
         margin: { t: 20, r: 20, b: 45, l: 55 }
       }, { responsive: true });
     }
@@ -459,24 +619,123 @@
       if (saved === "dark" || saved === "light") initTheme = saved;
       else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) initTheme = "dark";
     } catch (e) {}
+    renderModelFilterBars();
     setTheme(initTheme);
     themeBtn.addEventListener("click", () => {
       const curr = document.documentElement.getAttribute("data-theme");
       setTheme(curr === "dark" ? "light" : "dark");
     });
 
-    // Sequence highlights
+    // Section 8 comparison toggle
+    const btnCellGrouped = document.getElementById("btnCellGrouped");
+    const btnCellDelta = document.getElementById("btnCellDelta");
+    btnCellGrouped.addEventListener("click", () => { cellDesignMode = "grouped"; btnCellGrouped.classList.add("active"); btnCellDelta.classList.remove("active"); renderCellDesignChart(); });
+    btnCellDelta.addEventListener("click", () => { cellDesignMode = "delta"; btnCellDelta.classList.add("active"); btnCellGrouped.classList.remove("active"); renderCellDesignChart(); });
+
+    // Section 6: Interactive Trajectory Scrubber + 60-bp Sequence & Motif Inspector
     document.getElementById("nlPrompt").textContent = DATA.design.design_spec.prompt;
-    const seq = DATA.design.designed_sequence;
-    const mutPos = new Set();
-    DATA.design.edits.forEach(e => {
-      if (e.type === "motif_insertion") {
-        for (let k = e.pos; k < e.pos + e.inserted.length; k++) mutPos.add(k);
-      } else {
-        mutPos.add(e.pos);
+    const seq6 = DATA.design.designed_sequence;
+    const edits6 = DATA.design.edits;
+    let activeFocus6 = null;
+
+    function buildSeqStateAtStep(step) {
+      const chars = seq6.split("");
+      const kind = new Array(chars.length).fill("wt");
+      const meta = new Array(chars.length).fill(null);
+      for (let i = step; i < edits6.length; i++) {
+        const e = edits6[i];
+        if (e.type === "ism_point_mutation") chars[e.pos] = e.change.split("->")[0];
       }
+      for (let i = 0; i < step; i++) {
+        const e = edits6[i];
+        const isCurrent = (i === step - 1);
+        if (e.type === "motif_insertion") {
+          for (let k = e.pos; k < e.pos + e.inserted.length; k++) {
+            kind[k] = isCurrent ? "active" : "motif";
+            meta[k] = `${e.tf_name} (${e.motif_id}) @ ${e.pos + 1}–${e.pos + e.inserted.length} [${e.inserted}]`;
+          }
+        } else {
+          kind[e.pos] = isCurrent ? "active" : "ism";
+          meta[e.pos] = `ISM Step ${e.step}: ${e.change} at pos ${e.pos + 1}`;
+        }
+      }
+      return { chars, kind, meta };
+    }
+
+    function renderSeq6() {
+      const { chars, kind, meta } = buildSeqStateAtStep(trajStep);
+      const lineLen = 60;
+      let html = "";
+      for (let start = 0; start < chars.length; start += lineLen) {
+        const end = Math.min(start + lineLen, chars.length);
+        let bases = "";
+        for (let idx = start; idx < end; idx++) {
+          const isFocused = activeFocus6 && activeFocus6(idx, kind[idx]);
+          const cls = isFocused ? "mut-active" : (kind[idx] === "active" ? "mut-active" : (kind[idx] === "motif" ? "mut-motif" : (kind[idx] === "ism" ? "mut" : "")));
+          bases += `<span class="base-ch ${cls}" data-idx="${idx}">${chars[idx]}</span>`;
+        }
+        html += `<div class="seq-line"><span class="seq-num">${start + 1}–${end}</span><span class="seq-bases">${bases}</span></div>`;
+      }
+      const box = document.getElementById("seqDiff");
+      box.innerHTML = html;
+      box.querySelectorAll(".base-ch").forEach(el => {
+        el.addEventListener("click", () => {
+          const idx = parseInt(el.getAttribute("data-idx"), 10);
+          document.getElementById("seqInspector6").textContent = `Pos ${idx + 1} (1-based) • Base: ${chars[idx]} • ${meta[idx] || "Unedited reference base"}`;
+        });
+      });
+
+      const stepLabel = trajStep === 0 ? "Seed" : (edits6[trajStep - 1].type === "motif_insertion" ? edits6[trajStep - 1].tf_name.split(" ")[0] : `ISM ${edits6[trajStep - 1].step}`);
+      const pEnh = trajStep === 0 ? DATA.design.initial_probs.enhancer : edits6[trajStep - 1].target_prob;
+      document.getElementById("trajReadout").textContent = `Step ${trajStep}/${edits6.length} (${stepLabel}) • P(enhancer) = ${pEnh.toFixed(4)}`;
+      document.getElementById("trajSlider").value = String(trajStep);
+      renderDesignTrajectoryChart();
+    }
+
+    document.getElementById("motifChips6").innerHTML = [
+      `<span class="preset-label">Inspect:</span>`,
+      `<button class="motif-chip" data-chip="ap1" type="button">AP-1 @ 86–92</button>`,
+      `<button class="motif-chip" data-chip="ets1" type="button">ETS1 @ 221–227</button>`,
+      `<button class="motif-chip" data-chip="ism" type="button">ISM Edits (8)</button>`,
+      `<button class="motif-chip active" data-chip="clear" type="button">All Active</button>`
+    ].join("");
+    document.querySelectorAll("#motifChips6 .motif-chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#motifChips6 .motif-chip").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const c = btn.getAttribute("data-chip");
+        const insp = document.getElementById("seqInspector6");
+        if (c === "ap1") { activeFocus6 = (idx) => idx >= 85 && idx < 92; insp.textContent = "AP-1 (FOS::JUN, MA0099.3) • Pos 86–92 (1-based) • Inserted TGACTCA (Motif Insertion)"; }
+        else if (c === "ets1") { activeFocus6 = (idx) => idx >= 220 && idx < 227; insp.textContent = "ETS1 (MA0098.3) • Pos 221–227 (1-based) • Inserted CCGGAAT (Motif Insertion)"; }
+        else if (c === "ism") { activeFocus6 = (_, k) => k === "ism"; insp.textContent = "8 ISM Point Mutations: " + edits6.filter(e => e.type === "ism_point_mutation").map(e => `${e.pos + 1}:${e.change}`).join(", "); }
+        else { activeFocus6 = null; insp.textContent = "Click any motif chip above or any nucleotide base to inspect exact 1-based coordinates & WT vs. Mutated status."; }
+        renderSeq6();
+      });
     });
-    document.getElementById("seqDiff").innerHTML = seq.split("").map((ch, idx) => mutPos.has(idx) ? `<span class="mut">${ch}</span>` : ch).join("");
+
+    const playBtn = document.getElementById("trajPlayBtn");
+    function stopAutoPlay() {
+      if (trajTimer) { clearInterval(trajTimer); trajTimer = null; }
+      playBtn.classList.remove("playing");
+      playBtn.innerHTML = "&#9654; Auto-Play";
+    }
+    playBtn.addEventListener("click", () => {
+      if (trajTimer) { stopAutoPlay(); return; }
+      if (trajStep >= edits6.length) trajStep = 0;
+      playBtn.classList.add("playing");
+      playBtn.textContent = "Pause";
+      renderSeq6();
+      trajTimer = setInterval(() => {
+        if (trajStep >= edits6.length) { stopAutoPlay(); return; }
+        trajStep++;
+        renderSeq6();
+      }, 650);
+    });
+    document.getElementById("trajPrevBtn").addEventListener("click", () => { stopAutoPlay(); if (trajStep > 0) { trajStep--; renderSeq6(); } });
+    document.getElementById("trajNextBtn").addEventListener("click", () => { stopAutoPlay(); if (trajStep < edits6.length) { trajStep++; renderSeq6(); } });
+    document.getElementById("trajResetBtn").addEventListener("click", () => { stopAutoPlay(); trajStep = 0; renderSeq6(); });
+    document.getElementById("trajSlider").addEventListener("input", (e) => { stopAutoPlay(); trajStep = parseInt(e.target.value, 10); renderSeq6(); });
+    renderSeq6();
 
     // 9. Live Client-Side NL Constraint Parser + Optional Browser Groq LLM
     const motifMap = {
@@ -510,41 +769,108 @@
       const filteredSuppress = suppress_cells.filter(c => c !== target_cell);
       const gcM = lower.match(/(\d{2})\s*%\s*gc|gc\s*(?:around|near|of|~)?\s*(\d{2})\s*%/);
       const target_gc = gcM ? Math.min(0.85, Math.max(0.15, parseInt(gcM[1] || gcM[2], 10) / 100.0)) : null;
+      const target_gc_range = target_gc !== null ? [Number(Math.max(0.15, target_gc - 0.05).toFixed(2)), Number(Math.min(0.85, target_gc + 0.05).toFixed(2))] : null;
       const requested_motifs = [];
       for (const [k, v] of Object.entries(motifMap)) {
         if (lower.includes(k) && !requested_motifs.includes(v)) requested_motifs.push(v);
       }
+      const knownUpper = new Set([...Object.keys(motifMap).map(k => k.toUpperCase()), "K562", "HEPG2", "SKNSH", "GC", "DNA", "MPRA", "RNA"]);
+      const unmapped_terms = [];
+      const upperTokens = prompt.match(/\b[A-Z][A-Z0-9-]{2,8}\b/g) || [];
+      for (const tok of upperTokens) {
+        if (!knownUpper.has(tok) && !unmapped_terms.includes(tok)) unmapped_terms.push(tok);
+      }
+      const confidence = unmapped_terms.length > 0 ? "low" : (requested_motifs.length > 0 ? "medium" : "low");
       return {
         mode: "cell_type_mpra",
         target_cell,
         suppress_cells: filteredSuppress,
-        target_gc,
+        target_gc_range,
         requested_motifs,
+        avoid_motifs: [],
+        unmapped_terms,
+        confidence,
         parser_backend: "browser_rules"
       };
+    }
+
+    function promptHash(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+      return (h >>> 0).toString(16).padStart(8, "0");
     }
 
     const cd = DATA.celltype_design;
     const liveIn = document.getElementById("livePromptInput");
     const liveOut = document.getElementById("liveSchemaOut");
+    const schemaWrap = document.getElementById("schemaWrap");
+    const statusPill = document.getElementById("parserStatusPill");
+    const reproBar = document.getElementById("reproBar");
+    const staleBanner = document.getElementById("staleBanner");
     const keyIn = document.getElementById("groqKeyInput");
     const llmBtn = document.getElementById("llmParseBtn");
+    const copyBtn = document.getElementById("copySchemaBtn");
+    const resetBtn = document.getElementById("resetSchemaBtn");
+    let latestSchemaJson = "";
     liveIn.value = cd.design_spec.prompt;
     try {
       const savedKey = localStorage.getItem("regulens_groq_key");
       if (savedKey) keyIn.value = savedKey;
     } catch (e) {}
 
-    const renderSchema = () => { liveOut.textContent = JSON.stringify(parsePromptClient(liveIn.value), null, 2); };
+    function highlightJson(obj) {
+      const json = JSON.stringify(obj, null, 2);
+      latestSchemaJson = json;
+      const escaped = json.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      return escaped.replace(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g, (match) => {
+        let cls = "json-num";
+        if (/^"/.test(match)) cls = /:$/.test(match) ? "json-key" : "json-str";
+        else if (/true|false/.test(match)) cls = "json-bool";
+        else if (/null/.test(match)) cls = "json-null";
+        return `<span class="${cls}">${match}</span>`;
+      });
+    }
+
+    function updateParserMeta(obj) {
+      const hasWarn = (obj.unmapped_terms && obj.unmapped_terms.length > 0) || Boolean(obj.llm_error);
+      schemaWrap.classList.toggle("has-warning", hasWarn);
+      statusPill.className = "status-pill " + (hasWarn ? "status-warn" : (obj.parser_backend.startsWith("llm_groq") ? "status-llm" : "status-fallback"));
+      if (hasWarn) statusPill.textContent = obj.llm_error ? "Schema Warning (Fallback)" : `Schema Warning (${obj.unmapped_terms.length} unmapped)`;
+      else if (obj.parser_backend.startsWith("llm_groq")) statusPill.textContent = "Verified Schema (Groq LLM)";
+      else statusPill.textContent = "Fallback Mode (Browser Rules)";
+      reproBar.innerHTML = [
+        `<span><strong>seed_id:</strong> malinois_bg_seed</span>`,
+        `<span><strong>oracle:</strong> mpra_hybrid_transformer (200bp)</span>`,
+        `<span><strong>parser:</strong> ${obj.parser_backend}</span>`,
+        `<span><strong>confidence:</strong> ${obj.confidence}</span>`,
+        `<span><strong>prompt_hash:</strong> 0x${promptHash(liveIn.value)}</span>`
+      ].join("");
+      staleBanner.style.display = liveIn.value.trim() !== cd.design_spec.prompt ? "block" : "none";
+    }
+
+    const renderSchema = () => {
+      const parsed = parsePromptClient(liveIn.value);
+      liveOut.innerHTML = highlightJson(parsed);
+      updateParserMeta(parsed);
+    };
     liveIn.addEventListener("input", renderSchema);
     renderSchema();
 
+    document.querySelectorAll(".preset-chip").forEach(btn => {
+      btn.addEventListener("click", () => { liveIn.value = btn.getAttribute("data-prompt"); renderSchema(); });
+    });
+    resetBtn.addEventListener("click", () => { liveIn.value = cd.design_spec.prompt; renderSchema(); });
+    copyBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(latestSchemaJson);
+        copyBtn.textContent = "Copied!";
+        setTimeout(() => { copyBtn.textContent = "Copy JSON"; }, 1500);
+      } catch (e) {}
+    });
+
     llmBtn.addEventListener("click", async () => {
       const apiKey = keyIn.value.trim();
-      if (!apiKey) {
-        renderSchema();
-        return;
-      }
+      if (!apiKey) { renderSchema(); return; }
       try { localStorage.setItem("regulens_groq_key", apiKey); } catch (e) {}
       llmBtn.disabled = true;
       llmBtn.textContent = "Parsing with Groq...";
@@ -563,20 +889,33 @@
         if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
         const data = await resp.json();
         const parsed = JSON.parse(data.choices[0].message.content);
-        const mappedMotifs = (parsed.requested_motifs || []).map(m => motifMap[String(m).toLowerCase().trim()] || m);
-        liveOut.textContent = JSON.stringify({
+        const mappedMotifs = [];
+        const unmapped_terms = [];
+        for (const rawM of (parsed.requested_motifs || [])) {
+          const key = String(rawM).toLowerCase().trim();
+          if (motifMap[key]) mappedMotifs.push(motifMap[key]);
+          else unmapped_terms.push(String(rawM));
+        }
+        const tgc = typeof parsed.target_gc === "number" ? parsed.target_gc : null;
+        const resultObj = {
           mode: "cell_type_mpra",
           target_cell: parsed.target_cell,
           suppress_cells: parsed.suppress_cells || [],
-          target_gc: parsed.target_gc ?? null,
+          target_gc_range: tgc !== null ? [Number(Math.max(0.15, tgc - 0.05).toFixed(2)), Number(Math.min(0.85, tgc + 0.05).toFixed(2))] : null,
           requested_motifs: mappedMotifs,
           avoid_motifs: parsed.avoid_motifs || [],
+          unmapped_terms,
+          confidence: unmapped_terms.length > 0 ? "medium" : "high",
           parser_backend: "llm_groq:openai/gpt-oss-20b"
-        }, null, 2);
+        };
+        liveOut.innerHTML = highlightJson(resultObj);
+        updateParserMeta(resultObj);
       } catch (err) {
         const fb = parsePromptClient(liveIn.value);
         fb.llm_error = String(err);
-        liveOut.textContent = JSON.stringify(fb, null, 2);
+        fb.confidence = "low";
+        liveOut.innerHTML = highlightJson(fb);
+        updateParserMeta(fb);
       } finally {
         llmBtn.disabled = false;
         llmBtn.textContent = "Parse with Groq LLM";
@@ -584,15 +923,105 @@
     });
 
     const cSeq = cd.designed_sequence;
-    const cMut = new Set();
+    const cIsmMap = new Map();
+    const cMotifPos = new Set();
+    const cMeta = new Array(cSeq.length).fill("Unedited reference base");
+    const motifSpans = [];
     cd.edits.forEach(e => {
       if (e.type === "motif_insertion") {
-        for (let k = e.pos; k < e.pos + e.inserted.length; k++) cMut.add(k);
+        motifSpans.push(`${e.motif_id} (${e.pos + 1}–${e.pos + e.inserted.length})`);
+        for (let k = e.pos; k < e.pos + e.inserted.length; k++) {
+          cMotifPos.add(k);
+          cMeta[k] = `${e.tf_name} (${e.motif_id}) @ ${e.pos + 1}–${e.pos + e.inserted.length} [${e.inserted}]`;
+        }
       } else {
-        cMut.add(e.pos);
+        const wtBase = e.change.split("->")[0];
+        cIsmMap.set(e.pos, wtBase);
+        cMeta[e.pos] = `ISM Step ${e.step}: ${e.change} (WT ${wtBase} -> Designed ${cSeq[e.pos]})`;
       }
     });
-    document.getElementById("cellSeqDiff").innerHTML = cSeq.split("").map((ch, idx) => cMut.has(idx) ? `<span class="mut">${ch}</span>` : ch).join("");
+
+    const counts = { A: 0, C: 0, G: 0, T: 0 };
+    for (const ch of cSeq) { if (counts[ch] !== undefined) counts[ch]++; }
+    const actualGcPct = (((counts.G + counts.C) / cSeq.length) * 100).toFixed(1);
+    document.getElementById("compPills").innerHTML = [
+      `<span class="comp-pill">Length: ${cSeq.length} bp</span>`,
+      `<span class="comp-pill">Actual GC: ${actualGcPct}% (target: 50.0%)</span>`,
+      `<span class="comp-pill">A:${counts.A} C:${counts.C} G:${counts.G} T:${counts.T}</span>`,
+      `<span class="comp-pill">Edits: ${cIsmMap.size} ISM + ${motifSpans.length} motif spans</span>`
+    ].join("");
+
+    document.getElementById("motifTrack").innerHTML = [
+      `<span><span class="mut-motif">Motif Insertions</span>: ${motifSpans.join(", ")}</span>`,
+      `<span><span class="mut">ISM Point Edits</span>: ${cIsmMap.size} positions</span>`,
+      `<span><strong>JASPAR PWM Scan:</strong> Not run in browser (pre-computed design spans; IG enrichment 1.54&times; single / 2.35&times; batch)</span>`
+    ].join(" &bull; ");
+
+    let diffMode = "diff";
+    let activeFocus9 = null;
+    function renderCellSequence() {
+      const box = document.getElementById("cellSeqDiff");
+      const lineLen = 60;
+      let html = "";
+      for (let start = 0; start < cSeq.length; start += lineLen) {
+        const end = Math.min(start + lineLen, cSeq.length);
+        let desHtml = "";
+        let wtHtml = "";
+        for (let idx = start; idx < end; idx++) {
+          const ch = cSeq[idx];
+          const isFocused = activeFocus9 && activeFocus9(idx);
+          if (cMotifPos.has(idx)) {
+            desHtml += `<span class="base-ch ${isFocused ? "mut-active" : "mut-motif"}" data-idx="${idx}">${ch}</span>`;
+            wtHtml += `<span class="wt-base">?</span>`;
+          } else if (cIsmMap.has(idx)) {
+            desHtml += `<span class="base-ch ${isFocused ? "mut-active" : "mut"}" data-idx="${idx}">${ch}</span>`;
+            wtHtml += `<span class="wt-base">${cIsmMap.get(idx)}</span>`;
+          } else {
+            desHtml += `<span class="base-ch ${isFocused ? "mut-active" : ""}" data-idx="${idx}">${ch}</span>`;
+            wtHtml += `<span class="wt-base">&middot;</span>`;
+          }
+        }
+        if (diffMode === "diff") {
+          html += `<div class="seq-block"><div class="seq-line"><span class="seq-num">${start + 1}–${end}</span><span class="seq-tag">WT</span><span class="seq-bases">${wtHtml}</span></div><div class="seq-line"><span class="seq-num"></span><span class="seq-tag">Des</span><span class="seq-bases">${desHtml}</span></div></div>`;
+        } else {
+          html += `<div class="seq-line"><span class="seq-num">${start + 1}–${end}</span><span class="seq-bases">${desHtml}</span></div>`;
+        }
+      }
+      box.innerHTML = html;
+      box.querySelectorAll(".base-ch").forEach(el => {
+        el.addEventListener("click", () => {
+          const idx = parseInt(el.getAttribute("data-idx"), 10);
+          document.getElementById("seqInspector9").textContent = `Pos ${idx + 1} (1-based) • Base: ${cSeq[idx]} • ${cMeta[idx]}`;
+        });
+      });
+    }
+
+    document.getElementById("motifChips9").innerHTML = [
+      `<span class="preset-label">Inspect:</span>`,
+      `<button class="motif-chip" data-chip="ets1" type="button">ETS1 @ 21–27</button>`,
+      `<button class="motif-chip" data-chip="hnf4a" type="button">HNF4A @ 111–121</button>`,
+      `<button class="motif-chip" data-chip="ism" type="button">ISM Edits (25)</button>`,
+      `<button class="motif-chip active" data-chip="clear" type="button">Reset Highlight</button>`
+    ].join("");
+    document.querySelectorAll("#motifChips9 .motif-chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#motifChips9 .motif-chip").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const c = btn.getAttribute("data-chip");
+        const insp = document.getElementById("seqInspector9");
+        if (c === "ets1") { activeFocus9 = (idx) => idx >= 20 && idx < 27; insp.textContent = "ETS1 (MA0098.3) • Pos 21–27 (1-based) • Inserted CCGGAAT (Motif Insertion)"; }
+        else if (c === "hnf4a") { activeFocus9 = (idx) => idx >= 110 && idx < 121; insp.textContent = "HNF4A (MA0114.4) • Pos 111–121 (1-based) • Inserted AGGTCAAGTCA (Motif Insertion)"; }
+        else if (c === "ism") { activeFocus9 = (idx) => cIsmMap.has(idx); insp.textContent = `25 ISM Point Mutations (${Array.from(cIsmMap.entries()).slice(0, 8).map(([p, wt]) => `${p + 1}:${wt}->${cSeq[p]}`).join(", ")} ...)`; }
+        else { activeFocus9 = null; insp.textContent = "Click any motif chip above or any nucleotide base to inspect exact 1-based coordinates & WT vs. Mutated status."; }
+        renderCellSequence();
+      });
+    });
+
+    const btnDiff = document.getElementById("btnDiffView");
+    const btnHigh = document.getElementById("btnHighlightView");
+    btnDiff.addEventListener("click", () => { diffMode = "diff"; btnDiff.classList.add("active"); btnHigh.classList.remove("active"); renderCellSequence(); });
+    btnHigh.addEventListener("click", () => { diffMode = "highlight"; btnHigh.classList.add("active"); btnDiff.classList.remove("active"); renderCellSequence(); });
+    renderCellSequence();
   </script>
 </body>
 </html>
