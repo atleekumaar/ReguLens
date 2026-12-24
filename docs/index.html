@@ -80,8 +80,12 @@
     </div>
 
     <div class="panel">
-      <h2>9. Live Natural-Language Constraint Parser &amp; Cell-Type Sequence Diff</h2>
-      <p>Try editing the natural-language prompt below to inspect the structured JSON constraint schema parsed by ReguLens:</p>
+      <h2>9. Live Natural-Language Constraint Parser (Groq LLM + Browser Fallback) &amp; Sequence Diff</h2>
+      <p>Enter any biological prompt below. Optionally paste a <strong>Groq API Key</strong> (stored only in your browser's <code>localStorage</code>, never sent to our repo) to parse complex biological synonyms with <code>openai/gpt-oss-20b</code>, or use the built-in browser parser:</p>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+        <input id="groqKeyInput" type="password" placeholder="Optional: Groq API Key (gsk_...) for live LLM parsing" style="flex:1; min-width:240px; padding:9px 12px; font-size:13px; border:1px solid #cbd5e1; border-radius:8px;" />
+        <button id="llmParseBtn" type="button" style="padding:9px 16px; font-size:13px; font-weight:600; background:#2563eb; color:#fff; border:none; border-radius:8px; cursor:pointer;">Parse with Groq LLM</button>
+      </div>
       <input id="livePromptInput" type="text" style="width:100%; padding:10px 12px; font-size:14px; border:1px solid #cbd5e1; border-radius:8px; margin-bottom:12px; box-sizing:border-box;" />
       <pre id="liveSchemaOut" style="background:#0f172a; color:#e2e8f0; padding:12px; border-radius:8px; font-size:12px; overflow-x:auto;"></pre>
       <p><strong>Designed Cell-Type Sequence (200 bp, HepG2 HNF4A/ETS1 motifs + ISM edits highlighted):</strong></p>
@@ -210,32 +214,109 @@
       margin: { t: 20, r: 20, b: 40, l: 55 }
     }, { responsive: true });
 
-    // 9. Live Client-Side NL Constraint Parser + 200-bp Cell-Type Seq Highlight
+    // 9. Live Client-Side NL Constraint Parser + Optional Browser Groq LLM + 200-bp Cell-Type Seq Highlight
+    const motifMap = {
+      hnf4a: "MA0114.4_HNF4A", foxa1: "MA0148.4_FOXA1", gata1: "MA0035.4_GATA1",
+      rest: "MA0138.2_REST", "ap-1": "MA0099.3_AP1", ap1: "MA0099.3_AP1",
+      ets1: "MA0098.3_ETS1", sp1: "MA0079.5_SP1", tata: "MA0108.2_TBP_TATA",
+      tbp: "MA0108.2_TBP_TATA", ctcf: "MA0139.1_CTCF", yy1: "MA0095.3_YY1", nrf1: "MA0506.2_NRF1"
+    };
     function parsePromptClient(prompt) {
       const lower = prompt.toLowerCase();
-      const cellMap = { k562: "K562", erythroid: "K562", hepg2: "HepG2", liver: "HepG2", hepatocyte: "HepG2", sknsh: "SKNSH", "sk-n-sh": "SKNSH", neuronal: "SKNSH" };
-      let target_cell = "HepG2", suppress_cell = null;
+      const cellMap = {
+        k562: "K562", erythroid: "K562", erythroblast: "K562", blood: "K562",
+        hepg2: "HepG2", liver: "HepG2", hepatocyte: "HepG2",
+        sknsh: "SKNSH", "sk-n-sh": "SKNSH", neuronal: "SKNSH", neural: "SKNSH"
+      };
+      let target_cell = "HepG2";
+      const suppress_cells = [];
       for (const [alias, canon] of Object.entries(cellMap)) {
-        const supRe = new RegExp(`(?:without|avoid|no|suppress|low)\\s+${alias}`);
-        if (supRe.test(lower) && !suppress_cell) suppress_cell = canon;
-        else if (lower.includes(alias)) target_cell = canon;
+        const supRe = new RegExp(`(?:without|avoid|no|suppress|low|silent\\s+in)[^.;]*\\b${alias}`);
+        if (supRe.test(lower)) {
+          if (!suppress_cells.includes(canon)) suppress_cells.push(canon);
+        } else if (lower.includes(alias)) {
+          target_cell = canon;
+        }
       }
-      if (suppress_cell === target_cell) suppress_cell = null;
+      if (lower.includes("specific") || lower.includes("only")) {
+        for (const c of ["K562", "HepG2", "SKNSH"]) {
+          if (c !== target_cell && !suppress_cells.includes(c)) suppress_cells.push(c);
+        }
+      }
+      const filteredSuppress = suppress_cells.filter(c => c !== target_cell);
       const gcM = lower.match(/(\d{2})\s*%\s*gc|gc\s*(?:around|near|of|~)?\s*(\d{2})\s*%/);
       const target_gc = gcM ? Math.min(0.85, Math.max(0.15, parseInt(gcM[1] || gcM[2], 10) / 100.0)) : null;
-      const motifMap = { hnf4a: "MA0114.4_HNF4A", foxa1: "MA0148.4_FOXA1", gata1: "MA0035.4_GATA1", rest: "MA0138.2_REST", "ap-1": "MA0099.3_AP1", ap1: "MA0099.3_AP1", ets1: "MA0098.3_ETS1", sp1: "MA0079.5_SP1", tata: "MA0108.2_TBP_TATA" };
       const requested_motifs = [];
       for (const [k, v] of Object.entries(motifMap)) {
         if (lower.includes(k) && !requested_motifs.includes(v)) requested_motifs.push(v);
       }
-      return { mode: "cell_type_mpra", target_cell, suppress_cell, target_gc, requested_motifs };
+      return {
+        mode: "cell_type_mpra",
+        target_cell,
+        suppress_cells: filteredSuppress,
+        target_gc,
+        requested_motifs,
+        parser_backend: "browser_rules"
+      };
     }
+
     const liveIn = document.getElementById("livePromptInput");
     const liveOut = document.getElementById("liveSchemaOut");
+    const keyIn = document.getElementById("groqKeyInput");
+    const llmBtn = document.getElementById("llmParseBtn");
     liveIn.value = cd.design_spec.prompt;
+    try {
+      const savedKey = localStorage.getItem("regulens_groq_key");
+      if (savedKey) keyIn.value = savedKey;
+    } catch (e) {}
+
     const renderSchema = () => { liveOut.textContent = JSON.stringify(parsePromptClient(liveIn.value), null, 2); };
     liveIn.addEventListener("input", renderSchema);
     renderSchema();
+
+    llmBtn.addEventListener("click", async () => {
+      const apiKey = keyIn.value.trim();
+      if (!apiKey) {
+        renderSchema();
+        return;
+      }
+      try { localStorage.setItem("regulens_groq_key", apiKey); } catch (e) {}
+      llmBtn.disabled = true;
+      llmBtn.textContent = "Parsing with Groq...";
+      try {
+        const sysMsg = 'Extract regulatory DNA design constraints as strict JSON with keys: target_cell ("K562"|"HepG2"|"SKNSH"), suppress_cells (list of those), target_gc (float 0.15-0.85 or null), requested_motifs (list of motif names like HNF4A, ETS1, FOXA1, GATA1, REST, AP-1, SP1, TBP, CTCF, YY1, NRF1), avoid_motifs (list of motif names). Output JSON only.';
+        const resp = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Authorization": `Bearer ${apiKey}` },
+          body: JSON.stringify({
+            model: "openai/gpt-oss-20b",
+            response_format: { type: "json_object" },
+            temperature: 0.0,
+            messages: [{ role: "system", content: sysMsg }, { role: "user", content: liveIn.value }]
+          })
+        });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const data = await resp.json();
+        const parsed = JSON.parse(data.choices[0].message.content);
+        const mappedMotifs = (parsed.requested_motifs || []).map(m => motifMap[String(m).toLowerCase().trim()] || m);
+        liveOut.textContent = JSON.stringify({
+          mode: "cell_type_mpra",
+          target_cell: parsed.target_cell,
+          suppress_cells: parsed.suppress_cells || [],
+          target_gc: parsed.target_gc ?? null,
+          requested_motifs: mappedMotifs,
+          avoid_motifs: parsed.avoid_motifs || [],
+          parser_backend: "llm_groq:openai/gpt-oss-20b"
+        }, null, 2);
+      } catch (err) {
+        const fb = parsePromptClient(liveIn.value);
+        fb.llm_error = String(err);
+        liveOut.textContent = JSON.stringify(fb, null, 2);
+      } finally {
+        llmBtn.disabled = false;
+        llmBtn.textContent = "Parse with Groq LLM";
+      }
+    });
 
     const cSeq = cd.designed_sequence;
     const cMut = new Set();
