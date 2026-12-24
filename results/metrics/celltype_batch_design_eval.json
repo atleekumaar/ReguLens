@@ -1,14 +1,31 @@
 {
   "prompt": "Design a HepG2-specific enhancer with HNF4A and ETS1 motifs, low K562 activity, around 50% GC",
   "n_sequences": 20,
-  "designer_oracle": "mpra_hybrid_transformer",
   "heldout_critic": "mpra_scgram_cnn",
-  "oracle_mean_delta_hepg2": 1.4712,
-  "oracle_mean_specificity_margin": 1.1003,
-  "heldout_critic_mean_delta_hepg2": 0.8009,
-  "heldout_critic_std_delta_hepg2": 0.3902,
-  "heldout_critic_mean_specificity_margin": 0.2224,
-  "mean_final_gc": 0.4829,
-  "mean_dinucleotide_jsd": 0.02256,
-  "mean_ig_motif_enrichment": 2.35
+  "modes": {
+    "single_greedy_ism": {
+      "oracle_mean_delta_hepg2": 1.472,
+      "oracle_mean_specificity_margin": 1.1015,
+      "heldout_critic_mean_delta_hepg2": 0.8479,
+      "heldout_critic_std_delta_hepg2": 0.4261,
+      "heldout_critic_mean_specificity_margin": 0.2306,
+      "mean_final_gc": 0.4816,
+      "mean_dinucleotide_jsd": 0.02235,
+      "mean_ig_motif_enrichment": 2.36,
+      "mean_top5_edit_diversity": 0.0
+    },
+    "ensemble_evolutionary_soft_pfm": {
+      "oracle_mean_delta_hepg2": 0.7133,
+      "oracle_mean_specificity_margin": 0.3762,
+      "heldout_critic_mean_delta_hepg2": 0.4067,
+      "heldout_critic_std_delta_hepg2": 0.3055,
+      "heldout_critic_mean_specificity_margin": 0.126,
+      "mean_final_gc": 0.4734,
+      "mean_dinucleotide_jsd": 0.02106,
+      "mean_ig_motif_enrichment": 2.68,
+      "mean_top5_edit_diversity": 0.0265
+    }
+  },
+  "heldout_critic_mean_delta_hepg2": 0.4067,
+  "heldout_critic_mean_specificity_margin": 0.126
 }

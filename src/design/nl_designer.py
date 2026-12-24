@@ -544,6 +544,77 @@ def translate_nl_prompt_with_llm(prompt: str, timeout: float = 8.0) -> Dict[str,
         return fallback
 
 
+@torch.no_grad()
+def _predict_mpra_ensemble(
+    models: Sequence[nn.Module],
+    seqs: List[str],
+    device: torch.device,
+    seq_length: int,
+) -> np.ndarray:
+    """RC-averaged predictions averaged across an ensemble of MPRA oracles."""
+    x_batch = torch.stack(
+        [torch.from_numpy(one_hot_encode(s, seq_length)) for s in seqs], dim=0
+    ).to(device)
+    x_rc = torch.flip(x_batch, dims=[1, 2])
+    preds_sum = np.zeros((len(seqs), len(MPRA_CELL_TYPES)), dtype=np.float64)
+    for m in models:
+        m.eval()
+        preds_sum += 0.5 * (m(x_batch) + m(x_rc)).cpu().numpy()
+    return (preds_sum / float(len(models))).astype(np.float32)
+
+
+def _max_pwm_log_odds(seq: str, pfm: np.ndarray) -> Tuple[float, int]:
+    """Return (normalized_max_pwm_score in [0,1], best_start_pos) across fwd & RC."""
+    w = len(pfm)
+    L = len(seq)
+    if L < w:
+        return 0.0, 0
+    x = one_hot_encode(seq, L)  # (L, 4)
+    pfm_safe = np.clip(pfm, 1e-3, 1.0)
+    log_odds = np.log2(pfm_safe / 0.25)
+    max_possible = float(np.sum(np.max(log_odds, axis=1)))
+    min_possible = float(np.sum(np.min(log_odds, axis=1)))
+    denom = max(max_possible - min_possible, 1e-6)
+
+    log_odds_rc = log_odds[::-1, ::-1]
+    best_score = -1e9
+    best_pos = 0
+    for pos in range(0, L - w + 1):
+        win = x[pos : pos + w]
+        s_fwd = float(np.sum(win * log_odds))
+        s_rc = float(np.sum(win * log_odds_rc))
+        s = max(s_fwd, s_rc)
+        if s > best_score:
+            best_score = s
+            best_pos = pos
+    norm_score = (best_score - min_possible) / denom
+    return float(np.clip(norm_score, 0.0, 1.0)), best_pos
+
+
+def _sample_from_pfm(pfm: np.ndarray, rng: np.random.Generator) -> str:
+    """Sample a degenerate/natural binding site from a JASPAR PFM."""
+    bases = list(_BASES)
+    out = []
+    for row in pfm:
+        p = np.asarray(row, dtype=np.float64)
+        p = p / p.sum()
+        out.append(bases[int(rng.choice(4, p=p))])
+    return "".join(out)
+
+
+def _pairwise_edit_diversity(seqs: List[str]) -> float:
+    """Mean normalized Hamming distance across a set of equal-length sequences."""
+    if len(seqs) < 2:
+        return 0.0
+    dists = []
+    L = len(seqs[0])
+    for i in range(len(seqs)):
+        for j in range(i + 1, len(seqs)):
+            diff = sum(a != b for a, b in zip(seqs[i], seqs[j]))
+            dists.append(diff / float(max(1, L)))
+    return float(np.mean(dists))
+
+
 def _mpra_objective_score(
     preds: np.ndarray,
     seq: str,
@@ -553,6 +624,7 @@ def _mpra_objective_score(
     offtarget_hinge_threshold: float = 0.3,
     gc_weight: float = 15.0,
     jsd_weight: float = 2.0,
+    motif_weight: float = 0.6,
 ) -> float:
     """Multi-objective score for cell-type-specific log2FC MPRA optimization."""
     score = float(preds[spec["target_cell_id"]])
@@ -568,7 +640,160 @@ def _mpra_objective_score(
         score -= gc_weight * ((gc - float(spec["target_gc"])) ** 2)
     if seed_seq is not None and jsd_weight > 0.0:
         score -= jsd_weight * dinucleotide_jsd(seed_seq, seq)
+    if motif_weight > 0.0 and spec.get("requested_motifs"):
+        pwm_scores = [
+            _max_pwm_log_odds(seq, BUILTIN_JASPAR_CORE[m_id]["pfm"])[0]
+            for m_id in spec["requested_motifs"]
+            if m_id in BUILTIN_JASPAR_CORE
+        ]
+        if pwm_scores:
+            score += motif_weight * float(np.mean(pwm_scores))
     return score
+
+
+def design_cell_type_population_with_ensemble(
+    model: nn.Module | Sequence[nn.Module],
+    seed_sequence: str,
+    nl_prompt: str,
+    device: torch.device,
+    seq_length: int = 200,
+    pop_size: int = 16,
+    n_generations: int = 18,
+    top_k: int = 5,
+    ig_steps: int = 16,
+    seed: int = 42,
+) -> Dict[str, Any]:
+    """Evolutionary / soft-PFM population generator with multi-oracle ensemble critic."""
+    models = list(model) if isinstance(model, (list, tuple)) else [model]
+    spec = translate_nl_prompt_with_llm(nl_prompt)
+    target_id = spec["target_cell_id"]
+    rng = np.random.default_rng(seed)
+
+    clean = validate_dna_sequence(seed_sequence, min_len=20)
+    seed_cropped = center_crop_or_pad(clean, seq_length)
+    init_preds = _predict_mpra_ensemble(models, [seed_cropped], device, seq_length)[0]
+    init_gc = compute_gc_fraction(seed_cropped)
+
+    # Initialize diverse population via soft PFM-sampled motif seeding + local mutations
+    population: List[str] = [seed_cropped]
+    for _ in range(pop_size - 1):
+        cand = list(seed_cropped)
+        used: List[Tuple[int, int]] = []
+        for m_id in spec["requested_motifs"]:
+            pfm = BUILTIN_JASPAR_CORE[m_id]["pfm"]
+            sampled = _sample_from_pfm(pfm, rng)
+            w = len(sampled)
+            for _attempt in range(10):
+                pos = int(rng.integers(8, max(9, seq_length - w - 8)))
+                if not any(not (pos + w <= s or pos >= e) for s, e in used):
+                    cand[pos : pos + w] = list(sampled)
+                    used.append((pos, pos + w))
+                    break
+        # Add 3 random background mutations for exploration
+        for pos in rng.choice(seq_length, size=3, replace=False):
+            cand[int(pos)] = _BASES[int(rng.integers(4))]
+        population.append("".join(cand))
+
+    for _gen in range(n_generations):
+        preds_pop = _predict_mpra_ensemble(models, population, device, seq_length)
+        scores_pop = np.array(
+            [_mpra_objective_score(p, s, spec, seed_seq=seed_cropped) for p, s in zip(preds_pop, population)],
+            dtype=np.float32,
+        )
+        order = np.argsort(-scores_pop)
+        elites = [population[int(i)] for i in order[: max(4, pop_size // 4)]]
+
+        next_pop = list(elites)
+        while len(next_pop) < pop_size:
+            p1 = elites[int(rng.integers(len(elites)))]
+            p2 = elites[int(rng.integers(len(elites)))]
+            if rng.random() < 0.4:
+                cut = int(rng.integers(20, seq_length - 20))
+                child = list(p1[:cut] + p2[cut:])
+            else:
+                child = list(p1)
+            n_mut = int(rng.integers(1, 4))
+            for pos in rng.choice(seq_length, size=n_mut, replace=False):
+                pos = int(pos)
+                others = [b for b in _BASES if b != child[pos]]
+                child[pos] = others[int(rng.integers(3))]
+            next_pop.append("".join(child))
+        population = next_pop
+
+    final_preds_all = _predict_mpra_ensemble(models, population, device, seq_length)
+    final_scores_all = np.array(
+        [_mpra_objective_score(p, s, spec, seed_seq=seed_cropped) for p, s in zip(final_preds_all, population)],
+        dtype=np.float32,
+    )
+    top_indices = np.argsort(-final_scores_all)[:top_k]
+    unique_top: List[str] = []
+    unique_preds: List[np.ndarray] = []
+    for idx in top_indices:
+        s = population[int(idx)]
+        if s not in unique_top:
+            unique_top.append(s)
+            unique_preds.append(final_preds_all[int(idx)])
+
+    best_seq = unique_top[0]
+    best_preds = unique_preds[0]
+
+    # Locate soft-matched motif spans for IG attribution verification
+    motif_spans: List[Tuple[int, int]] = []
+    pwm_matches: List[Dict[str, Any]] = []
+    for m_id in spec["requested_motifs"]:
+        if m_id in BUILTIN_JASPAR_CORE:
+            pfm = BUILTIN_JASPAR_CORE[m_id]["pfm"]
+            m_score, m_pos = _max_pwm_log_odds(best_seq, pfm)
+            w = len(pfm)
+            motif_spans.append((m_pos, m_pos + w))
+            pwm_matches.append(
+                {
+                    "motif_id": m_id,
+                    "tf_name": BUILTIN_JASPAR_CORE[m_id]["tf"],
+                    "pos": m_pos,
+                    "subsequence": best_seq[m_pos : m_pos + w],
+                    "pwm_norm_score": round(m_score, 4),
+                }
+            )
+
+    x_final = torch.from_numpy(one_hot_encode(best_seq, seq_length)).unsqueeze(0).to(device)
+    ig = integrated_gradients(models[0], x_final, target_class=target_id, steps=ig_steps)[0]
+    ig_pos = nucleotide_importance_scores(ig)
+    pos_attr = np.maximum(ig_pos, 0.0)
+    total_pos = float(pos_attr.sum())
+    if motif_spans and total_pos > 1e-8:
+        motif_attr = sum(float(pos_attr[s:e].sum()) for s, e in motif_spans)
+        motif_len = sum(e - s for s, e in motif_spans)
+        motif_attr_share = motif_attr / total_pos
+        attribution_enrichment = (motif_attr_share / max(motif_len / float(seq_length), 1e-6))
+    else:
+        motif_attr_share = 0.0
+        attribution_enrichment = 0.0
+
+    sup_ids = spec.get("suppress_cell_ids") or []
+    max_other = max((float(best_preds[sid]) for sid in sup_ids), default=None)
+
+    return {
+        "design_mode": "evolutionary_soft_pfm_ensemble",
+        "n_oracle_models": len(models),
+        "design_spec": spec,
+        "initial_log2fc": {c: round(float(init_preds[i]), 4) for i, c in enumerate(MPRA_CELL_TYPES)},
+        "final_log2fc": {c: round(float(best_preds[i]), 4) for i, c in enumerate(MPRA_CELL_TYPES)},
+        "delta_target_log2fc": round(float(best_preds[target_id] - init_preds[target_id]), 4),
+        "specificity_margin": round(float(best_preds[target_id] - max_other), 4) if max_other is not None else None,
+        "initial_gc": round(init_gc, 4),
+        "final_gc": round(compute_gc_fraction(best_seq), 4),
+        "dinucleotide_jsd_from_seed": round(dinucleotide_jsd(seed_cropped, best_seq), 5),
+        "top_k_diversity": round(_pairwise_edit_diversity(unique_top), 4),
+        "pwm_motif_matches": pwm_matches,
+        "ig_verification": {
+            "target_cell": spec["target_cell"],
+            "inserted_motif_pos_attr_share": round(motif_attr_share, 4),
+            "fold_enrichment_over_uniform": round(attribution_enrichment, 2),
+        },
+        "designed_sequence": best_seq,
+        "top_k_sequences": unique_top,
+    }
 
 
 @torch.no_grad()
