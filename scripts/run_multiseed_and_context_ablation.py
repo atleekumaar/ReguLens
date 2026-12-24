@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from src.data.grch38_fasta import download_ucsc_hg38_fasta, extract_expanded_splits
 from src.data.hf_stream import CLASS_NAMES, build_streaming_dataset
 from src.evaluation.metrics import compute_classification_metrics
 from src.models.registry import build_sequence_model
@@ -105,6 +106,15 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", default="configs/kaggle_gpu.yaml")
     ap.add_argument("--epochs", type=int, default=15)
+    ap.add_argument("--fasta-path", default="", help="Path to hg38.fa / GRCh38 FASTA for 500/1000 bp scaling")
+    ap.add_argument("--download-hg38", action="store_true", help="Download UCSC hg38.fa.gz into data/raw/ if missing")
+    ap.add_argument(
+        "--context-lengths",
+        type=int,
+        nargs="+",
+        default=None,
+        help="Context lengths to evaluate (default: 100 200 300, or 100 200 300 500 1000 when FASTA is supplied)",
+    )
     args = ap.parse_args()
 
     cfg = load_config(args.config)
@@ -112,6 +122,10 @@ def main() -> None:
     processed_dir = Path(cfg["data"]["processed_dir"])
     if not (processed_dir / "train.npz").exists():
         build_streaming_dataset(cfg, force=False)
+
+    fasta_path: Path | None = Path(args.fasta_path) if args.fasta_path else None
+    if fasta_path is None and args.download_hg38:
+        fasta_path = download_ucsc_hg38_fasta(ROOT / "data" / "raw")
 
     tr = np.load(processed_dir / "train.npz", allow_pickle=True)
     va = np.load(processed_dir / "val.npz", allow_pickle=True)
@@ -142,25 +156,40 @@ def main() -> None:
         }
         print(f"[Multi-Seed {m_name}] Macro-F1={multiseed[m_name]['mean_macro_f1']:.4f} +/- {multiseed[m_name]['std_macro_f1']:.4f}")
 
-    # 2. Context-length ablation (100 bp, 200 bp, 300 bp — unpadded real DNA;
-    #    512/1000 bp requires raw GRCh38 FASTA since promoter_all is capped at 300 bp)
+    # 2. Context-length ablation (100..300 bp from NPZ; 500/1000 bp from raw GRCh38 FASTA)
+    lengths = args.context_lengths or ([100, 200, 300, 500, 1000] if fasta_path else [100, 200, 300])
     context_ablation = {}
-    for L in (100, 200, 300):
-        res = _train_eval_one(
-            "lightweight_cnn", seqs_tr, y_tr, seqs_va, y_va, seqs_te, y_te,
-            seq_len=L, device=device, epochs=args.epochs, seed=42,
-        )
-        context_ablation[f"{L}bp"] = res
-        print(f"[Context {L}bp] Macro-F1={res['test_macro_f1']:.4f} AUROC={res['test_auroc']:.4f}")
+    for L in lengths:
+        if L > 300:
+            if fasta_path is None:
+                print(f"[Context {L}bp] Skipping (pass --fasta-path or --download-hg38 for >300 bp)")
+                continue
+            exp_splits = extract_expanded_splits(processed_dir, fasta_path, target_len=L)
+            s_tr, l_tr = exp_splits["train"]
+            s_va, l_va = exp_splits["val"]
+            s_te, l_te = exp_splits["test"]
+        else:
+            s_tr, l_tr, s_va, l_va, s_te, l_te = seqs_tr, y_tr, seqs_va, y_va, seqs_te, y_te
+
+        context_ablation[f"{L}bp"] = {}
+        for m_name in ("lightweight_cnn", "hybrid_transformer"):
+            res = _train_eval_one(
+                m_name, s_tr, l_tr, s_va, l_va, s_te, l_te,
+                seq_len=L, device=device, epochs=args.epochs, seed=42,
+            )
+            res["n_train"] = len(s_tr)
+            res["n_test"] = len(s_te)
+            context_ablation[f"{L}bp"][m_name] = res
+            print(f"[Context {L}bp | {m_name}] Macro-F1={res['test_macro_f1']:.4f} AUROC={res['test_auroc']:.4f}")
 
     out = {
         "multiseed_3x": multiseed,
         "context_length_ablation": {
-            "note": "Tested unpadded real-DNA windows (100, 200, 300 bp); promoter_all in NT-revised is 300 bp max (512/1000 bp requires raw GRCh38 FASTA extraction).",
+            "fasta_used": str(fasta_path) if fasta_path else None,
             "results": context_ablation,
         },
     }
-    out_path = ROOT / "results" / "multiseed_and_context_ablation.json"
+    out_path = ROOT / "results" / "metrics" / "multiseed_and_context_ablation.json"
     out_path.parent.mkdir(parents=True, exist_ok=True)
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(out, f, indent=2)
