@@ -304,3 +304,41 @@ def match_subsequence_to_jaspar(
         )
     matches.sort(key=lambda m: -m["pearson_r"])
     return matches[:top_n]
+
+
+_CACHED_FULL_MOTIF_DB: Dict[str, Dict[str, Any]] | None = None
+
+
+def get_motif_library() -> Dict[str, Dict[str, Any]]:
+    """Return merged motif library (BUILTIN_JASPAR_CORE + 879 JASPAR 2024 vertebrates)."""
+    global _CACHED_FULL_MOTIF_DB
+    if _CACHED_FULL_MOTIF_DB is not None:
+        return _CACHED_FULL_MOTIF_DB
+
+    merged: Dict[str, Dict[str, Any]] = dict(BUILTIN_JASPAR_CORE)
+    meme_path = Path(__file__).resolve().parents[2] / "data" / "motifs" / "jaspar2024_vertebrates.meme"
+    if meme_path.exists():
+        loaded = load_meme_motifs(meme_path)
+        merged.update(loaded)
+    _CACHED_FULL_MOTIF_DB = merged
+    return _CACHED_FULL_MOTIF_DB
+
+
+def resolve_motif_name(query: str, motif_db: Dict[str, Dict[str, Any]] | None = None) -> str | None:
+    """Resolve a TF name or JASPAR ID (e.g. 'CEBPA', 'STAT3', 'MA0114.4') to a key in motif_db."""
+    db = motif_db if motif_db is not None else get_motif_library()
+    q = query.strip()
+    if q in db:
+        return q
+    q_low = q.lower()
+    # Exact TF name or prefix match (e.g. 'CEBPA' matches 'CEBPA' or 'CEBPA (..)')
+    for k, entry in db.items():
+        tf_low = str(entry["tf"]).lower()
+        if tf_low == q_low or tf_low.split()[0] == q_low:
+            return k
+    # Substring match (e.g. 'hnf4a' in 'HNF4A')
+    for k, entry in db.items():
+        tf_low = str(entry["tf"]).lower()
+        if q_low in tf_low or q_low in k.lower():
+            return k
+    return None

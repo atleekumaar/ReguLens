@@ -26,6 +26,7 @@ def main() -> None:
         "design": _read_json(ROOT / "results" / "metrics" / "nl_design_example.json"),
         "mpra": _read_json(ROOT / "results" / "metrics" / "real_mpra_eval.json"),
         "mpra_finetune": _read_json(ROOT / "results" / "metrics" / "mpra_finetune_eval.json"),
+        "deepstarr": _read_json(ROOT / "results" / "metrics" / "deepstarr_eval.json"),
         "celltype_design": _read_json(ROOT / "results" / "metrics" / "celltype_nl_design_example.json"),
         "celltype_batch": _read_json(ROOT / "results" / "metrics" / "celltype_batch_design_eval.json"),
         "batch_design": _read_json(ROOT / "results" / "metrics" / "batch_design_eval.json"),
@@ -42,6 +43,9 @@ def main() -> None:
     cd_margin = payload["celltype_design"]["specificity_margin"]
     cd_gc = round(payload["celltype_design"]["final_gc"] * 100, 1)
     cb_critic = payload["celltype_batch"]["heldout_critic_mean_delta_hepg2"]
+    ds_r = payload["deepstarr"]["test_metrics"]["mean_pearson_r"]
+    ds_dev = payload["deepstarr"]["test_metrics"]["per_task"]["Dev"]["pearson_r"]
+    ds_hk = payload["deepstarr"]["test_metrics"]["per_task"]["Hk"]["pearson_r"]
 
     html = f"""<!DOCTYPE html>
 <html lang="en" data-theme="light">
@@ -244,6 +248,7 @@ def main() -> None:
       <div class="card"><div class="label">10-Fold LOCO-CV</div><div class="val">0.6671 &plusmn; 0.0088</div><div class="sub">AUROC 0.8360 &plusmn; 0.0069 (chr1–22+X)</div></div>
       <div class="card"><div class="label">MPRA Fine-Tuned (400K)</div><div class="val">r = {mpra_r:.4f}</div><div class="sub">n=30,000 test (up from 0.1747)</div></div>
       <div class="card"><div class="label">HepG2 vs K562 AUROC</div><div class="val">{mpra_auroc:.4f}</div><div class="sub">Differential elements (n={mpra_diff_n:,})</div></div>
+      <div class="card"><div class="label">DeepSTARR (402K)</div><div class="val">r = {ds_r:.4f}</div><div class="sub">Dev {ds_dev:.3f} / Hk {ds_hk:.3f} (n=41,186)</div></div>
       <div class="card"><div class="label">Cell-Type NL Design</div><div class="val">+{cd_margin:.2f} margin</div><div class="sub">HepG2-specific, {cd_gc}% GC (+{cb_critic:.2f} critic)</div></div>
       <div class="card"><div class="label">Ensemble NL Design</div><div class="val">5.17&times; IG</div><div class="sub">Dinucleotide JSD 0.00288 (n=20)</div></div>
     </div>
@@ -274,9 +279,9 @@ def main() -> None:
 
     <div class="grid2">
       <div class="panel">
-        <h2>7. Cell-Type MPRA Oracle (K562, HepG2, SK-N-SH)</h2>
+        <h2>7. Multi-Domain Activity: MPRA &amp; DeepSTARR</h2>
         <div id="mpraChart" style="height:340px;"></div>
-        <div class="note"><strong>RC-Augmented 400K Training:</strong> Fine-tuning <code>hybrid_transformer</code> (200 bp) on 400K <code>malinois-mpra-regression</code> sequences boosts held-out test correlation from <code>r=0.1747</code> to <code>r={mpra_r:.4f}</code> and achieves <strong>{mpra_auroc:.4f} AUROC</strong> on HepG2-vs-K562 differential elements (n={mpra_diff_n:,}).</div>
+        <div class="note"><strong>Cross-Assay Generalization:</strong> <code>hybrid_transformer</code> achieves <strong>r={mpra_r:.4f}</strong> on human MPRA (n=30,000; HepG2-vs-K562 AUROC={mpra_auroc:.4f}) and <strong>r={ds_r:.4f}</strong> on DeepSTARR enhancers (Dev r={ds_dev:.4f}, Hk r={ds_hk:.4f}; n=41,186 test).</div>
       </div>
       <div class="panel">
         <h2>8. Cell-Type NL Design: HepG2-Specific Enhancer</h2>
@@ -425,20 +430,29 @@ def main() -> None:
         margin: {{ t: 20, r: 20, b: 60, l: 55 }}
       }}, {{ responsive: true }});
 
-      // 7. MPRA Fine-Tuned Cell-Type Performance
-      const mpraPearson = mpraCells.map(c => DATA.mpra_finetune.test_metrics.per_cell[c].pearson_r);
-      const mpraSpearman = mpraCells.map(c => DATA.mpra_finetune.test_metrics.per_cell[c].spearman_r);
+      // 7. MPRA + DeepSTARR Multi-Domain Performance
+      const domainTasks = ["K562", "HepG2", "SKNSH", "DeepSTARR Dev", "DeepSTARR Hk"];
+      const domainPearson = [
+        ...mpraCells.map(c => DATA.mpra_finetune.test_metrics.per_cell[c].pearson_r),
+        DATA.deepstarr.test_metrics.per_task.Dev.pearson_r,
+        DATA.deepstarr.test_metrics.per_task.Hk.pearson_r
+      ];
+      const domainSpearman = [
+        ...mpraCells.map(c => DATA.mpra_finetune.test_metrics.per_cell[c].spearman_r),
+        DATA.deepstarr.test_metrics.per_task.Dev.spearman_r,
+        DATA.deepstarr.test_metrics.per_task.Hk.spearman_r
+      ];
       Plotly.newPlot("mpraChart", [
-        {{ x: mpraCells, y: mpraPearson, name: "Test Pearson r", type: "bar", marker: {{ color: "#3b82f6" }} }},
-        {{ x: mpraCells, y: mpraSpearman, name: "Test Spearman rho", type: "bar", marker: {{ color: "#22c55e" }} }}
+        {{ x: domainTasks, y: domainPearson, name: "Test Pearson r", type: "bar", marker: {{ color: "#3b82f6" }} }},
+        {{ x: domainTasks, y: domainSpearman, name: "Test Spearman rho", type: "bar", marker: {{ color: "#22c55e" }} }}
       ], {{
         paper_bgcolor: t.paper_bgcolor,
         plot_bgcolor: t.plot_bgcolor,
         font: t.font,
         barmode: "group",
         xaxis: baseAxis,
-        yaxis: {{ ...baseAxis, title: "Correlation (n=30,000 test)", range: [0, 0.8] }},
-        margin: {{ t: 20, r: 20, b: 40, l: 55 }}
+        yaxis: {{ ...baseAxis, title: "Held-Out Test Correlation", range: [0, 0.85] }},
+        margin: {{ t: 20, r: 20, b: 45, l: 55 }}
       }}, {{ responsive: true }});
 
       // 8. Cell-Type NL Design Before vs After

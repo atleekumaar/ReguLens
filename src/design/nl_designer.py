@@ -21,7 +21,7 @@ from src.explainability.attributions import (
     integrated_gradients,
     nucleotide_importance_scores,
 )
-from src.motifs.jaspar import BUILTIN_JASPAR_CORE
+from src.motifs.jaspar import BUILTIN_JASPAR_CORE, get_motif_library, resolve_motif_name
 from src.preprocessing.sequence import (
     center_crop_or_pad,
     one_hot_encode,
@@ -129,12 +129,25 @@ def parse_nl_design_prompt(prompt: str) -> Dict[str, Any]:
 
     requested_motifs: List[str] = []
     avoid_motifs: List[str] = []
+    motif_db = get_motif_library()
     for alias, motif_id in _MOTIF_ALIASES.items():
         if re.search(rf"(?:without|avoid|no)\s+{re.escape(alias)}", lower):
             if motif_id not in avoid_motifs:
                 avoid_motifs.append(motif_id)
         elif alias in lower and motif_id not in requested_motifs:
             requested_motifs.append(motif_id)
+
+    # Also resolve any of the 879 JASPAR 2024 vertebrate TF names mentioned in prompt
+    for token in re.findall(r"\b[A-Za-z0-9:_-]{3,16}\b", prompt):
+        if token.lower() in ("design", "enhancer", "promoter", "specific", "activity", "around", "without", "avoid", "silent", "liver", "blood", "neural", "hepg2", "k562", "sknsh", "motifs", "motif", "with", "and", "low", "high"):
+            continue
+        if token.isupper() or "::" in token or token.startswith("MA"):
+            resolved = resolve_motif_name(token, motif_db)
+            if resolved and resolved not in requested_motifs and resolved not in avoid_motifs:
+                if re.search(rf"(?:without|avoid|no)\s+{re.escape(token.lower())}", lower):
+                    avoid_motifs.append(resolved)
+                else:
+                    requested_motifs.append(resolved)
 
     return {
         "prompt": prompt,
@@ -517,13 +530,16 @@ def translate_nl_prompt_with_llm(prompt: str, timeout: float = 8.0) -> Dict[str,
             t_gc = min(0.85, max(0.15, float(t_gc)))
 
         def _map_motifs(items: List[str], default: List[str]) -> List[str]:
+            motif_db = get_motif_library()
             mapped = []
             for m in items or []:
                 k = str(m).lower().strip()
                 if k in _MOTIF_ALIASES and _MOTIF_ALIASES[k] not in mapped:
                     mapped.append(_MOTIF_ALIASES[k])
-                elif m in BUILTIN_JASPAR_CORE and m not in mapped:
-                    mapped.append(m)
+                else:
+                    resolved = resolve_motif_name(str(m), motif_db)
+                    if resolved and resolved not in mapped:
+                        mapped.append(resolved)
             return mapped if mapped else default
 
         return {
@@ -640,11 +656,12 @@ def _mpra_objective_score(
         score -= gc_weight * ((gc - float(spec["target_gc"])) ** 2)
     if seed_seq is not None and jsd_weight > 0.0:
         score -= jsd_weight * dinucleotide_jsd(seed_seq, seq)
+    motif_db = get_motif_library()
     if motif_weight > 0.0 and spec.get("requested_motifs"):
         pwm_scores = [
-            _max_pwm_log_odds(seq, BUILTIN_JASPAR_CORE[m_id]["pfm"])[0]
+            _max_pwm_log_odds(seq, motif_db[m_id]["pfm"])[0]
             for m_id in spec["requested_motifs"]
-            if m_id in BUILTIN_JASPAR_CORE
+            if m_id in motif_db
         ]
         if pwm_scores:
             score += motif_weight * float(np.mean(pwm_scores))
@@ -675,12 +692,15 @@ def design_cell_type_population_with_ensemble(
     init_gc = compute_gc_fraction(seed_cropped)
 
     # Initialize diverse population via soft PFM-sampled motif seeding + local mutations
+    motif_db = get_motif_library()
     population: List[str] = [seed_cropped]
     for _ in range(pop_size - 1):
         cand = list(seed_cropped)
         used: List[Tuple[int, int]] = []
         for m_id in spec["requested_motifs"]:
-            pfm = BUILTIN_JASPAR_CORE[m_id]["pfm"]
+            if m_id not in motif_db:
+                continue
+            pfm = motif_db[m_id]["pfm"]
             sampled = _sample_from_pfm(pfm, rng)
             w = len(sampled)
             for _attempt in range(10):
@@ -741,15 +761,15 @@ def design_cell_type_population_with_ensemble(
     motif_spans: List[Tuple[int, int]] = []
     pwm_matches: List[Dict[str, Any]] = []
     for m_id in spec["requested_motifs"]:
-        if m_id in BUILTIN_JASPAR_CORE:
-            pfm = BUILTIN_JASPAR_CORE[m_id]["pfm"]
+        if m_id in motif_db:
+            pfm = motif_db[m_id]["pfm"]
             m_score, m_pos = _max_pwm_log_odds(best_seq, pfm)
             w = len(pfm)
             motif_spans.append((m_pos, m_pos + w))
             pwm_matches.append(
                 {
                     "motif_id": m_id,
-                    "tf_name": BUILTIN_JASPAR_CORE[m_id]["tf"],
+                    "tf_name": motif_db[m_id]["tf"],
                     "pos": m_pos,
                     "subsequence": best_seq[m_pos : m_pos + w],
                     "pwm_norm_score": round(m_score, 4),

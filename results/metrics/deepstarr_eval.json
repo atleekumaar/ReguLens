@@ -1,0 +1,26 @@
+{
+  "dataset": "GenerTeam/DeepSTARR-enhancer-activity",
+  "model": "hybrid_transformer",
+  "seq_length": 249,
+  "n_train": 402280,
+  "n_val": 40570,
+  "n_test": 41186,
+  "best_val_mean_pearson_r": 0.7133,
+  "test_metrics": {
+    "mean_pearson_r": 0.7195,
+    "mean_spearman_r": 0.618,
+    "dev_vs_hk_diff_pearson_r": 0.6052,
+    "per_task": {
+      "Dev": {
+        "pearson_r": 0.675,
+        "spearman_r": 0.6494,
+        "rmse": 1.137
+      },
+      "Hk": {
+        "pearson_r": 0.764,
+        "spearman_r": 0.5865,
+        "rmse": 1.1077
+      }
+    }
+  }
+}

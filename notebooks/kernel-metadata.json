@@ -8,8 +8,7 @@
   "enable_gpu": true,
   "enable_internet": true,
   "dataset_sources": [
-    "atulshukla2072/regulens-code",
-    "atulshukla2072/regulens-mpra-ckpts"
+    "atulshukla2072/regulens-code"
   ],
   "competition_sources": [],
   "kernel_sources": []
