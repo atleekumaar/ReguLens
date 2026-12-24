@@ -27,6 +27,7 @@ def main() -> None:
         "mpra": _read_json(ROOT / "results" / "metrics" / "real_mpra_eval.json"),
         "mpra_finetune": _read_json(ROOT / "results" / "metrics" / "mpra_finetune_eval.json"),
         "celltype_design": _read_json(ROOT / "results" / "metrics" / "celltype_nl_design_example.json"),
+        "celltype_batch": _read_json(ROOT / "results" / "metrics" / "celltype_batch_design_eval.json"),
         "batch_design": _read_json(ROOT / "results" / "metrics" / "batch_design_eval.json"),
         "nt_v2_50m": {
             "frozen": {"params": 53670000, "vram_mb": 466.46, "macro_f1": 0.6624, "auroc": 0.8452},
@@ -34,58 +35,227 @@ def main() -> None:
         },
     }
 
+    mpra_ft = payload["mpra_finetune"]["test_metrics"]
+    mpra_r = mpra_ft["mean_pearson_r"]
+    mpra_auroc = mpra_ft["hepg2_vs_k562_specificity"]["differential_auroc"]
+    mpra_diff_n = mpra_ft["hepg2_vs_k562_specificity"]["differential_n"]
+    cd_margin = payload["celltype_design"]["specificity_margin"]
+    cd_gc = round(payload["celltype_design"]["final_gc"] * 100, 1)
+    cb_critic = payload["celltype_batch"]["heldout_critic_mean_delta_hepg2"]
+
     html = f"""<!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ReguLens — Interactive Research Dashboard</title>
   <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
   <style>
-    body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0; background: #f7f9fc; color: #1f2937; }}
-    header {{ background: #0f172a; color: #f8fafc; padding: 24px 32px; }}
-    header h1 {{ margin: 0 0 6px 0; font-size: 24px; }}
-    header p {{ margin: 0; color: #cbd5e1; font-size: 14px; }}
-    .container {{ max-width: 1200px; margin: 24px auto; padding: 0 20px; }}
-    .cards {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px; }}
-    .card {{ background: #fff; border-radius: 10px; padding: 16px 18px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }}
-    .card .label {{ font-size: 12px; color: #64748b; text-transform: uppercase; letter-spacing: 0.04em; }}
-    .card .val {{ font-size: 24px; font-weight: 700; margin-top: 6px; color: #0f172a; }}
-    .card .sub {{ font-size: 12px; color: #16a34a; margin-top: 4px; }}
-    .panel {{ background: #fff; border-radius: 10px; padding: 20px; margin-bottom: 22px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }}
-    .panel h2 {{ margin-top: 0; font-size: 18px; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; }}
+    :root {{
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --success: #16a34a;
+      --mut-bg: #bbf7d0;
+      --mut-text: #14532d;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }}
+    [data-theme="dark"] {{
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #1f2937;
+      --accent: #60a5fa;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --success: #4ade80;
+      --mut-bg: #166534;
+      --mut-text: #dcfce7;
+      --code-bg: #020617;
+      --code-text: #e2e8f0;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }}
+    * {{ box-sizing: border-box; }}
+    body {{
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      transition: background 0.2s ease, color 0.2s ease;
+    }}
+    header {{
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #f8fafc;
+      padding: 22px 32px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }}
+    .header-inner {{
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }}
+    header h1 {{ margin: 0 0 6px 0; font-size: 22px; font-weight: 700; letter-spacing: -0.01em; }}
+    header p {{ margin: 0; color: #cbd5e1; font-size: 13.5px; }}
+    .header-actions {{ display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }}
+    .pill {{
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-decoration: none;
+      color: #e2e8f0;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      transition: background 0.15s ease;
+    }}
+    .pill:hover {{ background: rgba(255, 255, 255, 0.2); }}
+    .theme-btn {{
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.12);
+      color: #f8fafc;
+    }}
+    .theme-btn:hover {{ background: rgba(255, 255, 255, 0.22); }}
+    .container {{ max-width: 1240px; margin: 24px auto; padding: 0 20px 36px; }}
+    .cards {{
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }}
+    .card {{
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      transition: transform 0.15s ease;
+    }}
+    .card:hover {{ transform: translateY(-2px); }}
+    .card .label {{ font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }}
+    .card .val {{ font-size: 24px; font-weight: 700; margin-top: 6px; color: var(--text); }}
+    .card .sub {{ font-size: 12px; color: var(--success); margin-top: 4px; line-height: 1.4; }}
+    .panel {{
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow);
+    }}
+    .panel h2 {{
+      margin: 0 0 14px 0;
+      font-size: 17px;
+      font-weight: 650;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      color: var(--text);
+    }}
     .grid2 {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 20px; }}
-    .seq-box {{ font-family: monospace; font-size: 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; word-break: break-all; line-height: 1.7; }}
-    .mut {{ background: #bbf7d0; color: #14532d; font-weight: 700; padding: 1px 2px; border-radius: 2px; }}
-    .note {{ background: #eff6ff; border-left: 4px solid #2563eb; padding: 10px 14px; font-size: 13px; border-radius: 4px; }}
+    @media (max-width: 560px) {{ .grid2 {{ grid-template-columns: 1fr; }} }}
+    .seq-box {{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      word-break: break-all;
+      line-height: 1.75;
+    }}
+    .mut {{ background: var(--mut-bg); color: var(--mut-text); font-weight: 700; padding: 1px 3px; border-radius: 3px; }}
+    .note {{
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+      padding: 10px 14px;
+      font-size: 13px;
+      border-radius: 6px;
+      margin-top: 10px;
+      line-height: 1.5;
+    }}
+    .input-field {{
+      padding: 10px 12px;
+      font-size: 13.5px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface-alt);
+      color: var(--text);
+    }}
+    .btn-primary {{
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }}
+    .btn-primary:disabled {{ opacity: 0.6; cursor: wait; }}
+    pre.schema {{
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 14px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+    }}
   </style>
 </head>
 <body>
   <header>
-    <h1>ReguLens — Interactive Regulatory DNA Research Dashboard</h1>
-    <p>Human GRCh38 (300 bp) | Chromosome-Disjoint Evaluation | XAI &amp; NL-Guided Sequence Design | Kaggle GPU Verified</p>
+    <div class="header-inner">
+      <div>
+        <h1>ReguLens — Interactive Regulatory DNA Research Dashboard</h1>
+        <p>Human GRCh38 (300 bp) &bull; Wet-Lab MPRA (K562 / HepG2 / SK-N-SH) &bull; Sanity-Checked XAI &amp; NL-Guided Design</p>
+      </div>
+      <div class="header-actions">
+        <a class="pill" href="https://github.com/atleekumaar/ReguLens" target="_blank">GitHub Repo</a>
+        <a class="pill" href="https://github.com/atleekumaar/ReguLens/blob/main/reports/ReguLens_1Page_Abstract.pdf" target="_blank">1-Page Abstract</a>
+        <a class="pill" href="https://github.com/atleekumaar/ReguLens/blob/main/reports/CeMM_VBC_Research_Statement.pdf" target="_blank">CeMM Statement</a>
+        <button id="themeToggle" class="theme-btn" type="button">Dark Mode</button>
+      </div>
+    </div>
   </header>
 
   <div class="container">
     <div class="cards">
-      <div class="card"><div class="label">Dataset Scale</div><div class="val">63,507</div><div class="sub">Non-overlapping 300-bp GRCh38 seqs</div></div>
-      <div class="card"><div class="label">Best Test Macro-F1</div><div class="val">0.6685</div><div class="sub">hybrid_transformer (0.6892±0.0120 3-seed)</div></div>
-      <div class="card"><div class="label">vs. NT-v2-50M (53.67M)</div><div class="val">252× smaller</div><div class="sub">Matches fine-tuned NT (0.6660 F1)</div></div>
-      <div class="card"><div class="label">10-Fold LOCO-CV</div><div class="val">0.6671 ± 0.0088</div><div class="sub">AUROC 0.8360 ± 0.0069 (chr1–22+X)</div></div>
-      <div class="card"><div class="label">Wet-Lab MPRA (Fine-Tuned)</div><div class="val">r = 0.6147</div><div class="sub">K562/HepG2/SKNSH (up from 0.1747)</div></div>
-      <div class="card"><div class="label">Cell-Type Specificity</div><div class="val">0.8049</div><div class="sub">HepG2 vs K562 AUROC (n=2,315)</div></div>
-      <div class="card"><div class="label">Cell-Type NL Design</div><div class="val">4.82× IG</div><div class="sub">+4.16 HepG2 log2FC (+1.06 margin)</div></div>
-      <div class="card"><div class="label">Ensemble NL Design</div><div class="val">5.17× IG</div><div class="sub">Dinucleotide JSD 0.00288 (n=20)</div></div>
+      <div class="card"><div class="label">GRCh38 Dataset Scale</div><div class="val">63,507</div><div class="sub">Non-overlapping 300-bp seqs</div></div>
+      <div class="card"><div class="label">Best Test Macro-F1</div><div class="val">0.6685</div><div class="sub">hybrid_transformer (0.6892&plusmn;0.0120 3-seed)</div></div>
+      <div class="card"><div class="label">vs. NT-v2-50M (53.67M)</div><div class="val">252&times; smaller</div><div class="sub">Matches fine-tuned NT (0.6660 F1)</div></div>
+      <div class="card"><div class="label">10-Fold LOCO-CV</div><div class="val">0.6671 &plusmn; 0.0088</div><div class="sub">AUROC 0.8360 &plusmn; 0.0069 (chr1–22+X)</div></div>
+      <div class="card"><div class="label">MPRA Fine-Tuned (400K)</div><div class="val">r = {mpra_r:.4f}</div><div class="sub">n=30,000 test (up from 0.1747)</div></div>
+      <div class="card"><div class="label">HepG2 vs K562 AUROC</div><div class="val">{mpra_auroc:.4f}</div><div class="sub">Differential elements (n={mpra_diff_n:,})</div></div>
+      <div class="card"><div class="label">Cell-Type NL Design</div><div class="val">+{cd_margin:.2f} margin</div><div class="sub">HepG2-specific, {cd_gc}% GC (+{cb_critic:.2f} critic)</div></div>
+      <div class="card"><div class="label">Ensemble NL Design</div><div class="val">5.17&times; IG</div><div class="sub">Dinucleotide JSD 0.00288 (n=20)</div></div>
     </div>
 
     <div class="grid2">
-      <div class="panel"><h2>1. Model Efficiency Pareto (Params vs. Macro-F1)</h2><div id="paretoChart" style="height:340px;"></div></div>
-      <div class="panel"><h2>2. Per-Class Test F1 Breakdown</h2><div id="perClassChart" style="height:340px;"></div></div>
+      <div class="panel"><h2>1. Model Efficiency Pareto (Params vs. Macro-F1)</h2><div id="paretoChart" style="height:350px;"></div></div>
+      <div class="panel"><h2>2. Per-Class Test F1 Breakdown</h2><div id="perClassChart" style="height:350px;"></div></div>
     </div>
 
     <div class="grid2">
-      <div class="panel"><h2>3. Unseen Chromosome Generalization</h2><div id="chromChart" style="height:340px;"></div></div>
-      <div class="panel"><h2>4. Calibration ECE (Before vs. After Temp Scaling)</h2><div id="eceChart" style="height:340px;"></div></div>
+      <div class="panel"><h2>3. Unseen Chromosome Generalization</h2><div id="chromChart" style="height:350px;"></div></div>
+      <div class="panel"><h2>4. Calibration ECE (Before vs. After Temp Scaling)</h2><div id="eceChart" style="height:350px;"></div></div>
     </div>
 
     <div class="panel">
@@ -106,12 +276,12 @@ def main() -> None:
       <div class="panel">
         <h2>7. Cell-Type MPRA Oracle (K562, HepG2, SK-N-SH)</h2>
         <div id="mpraChart" style="height:340px;"></div>
-        <div class="note"><strong>Zero-Shot &rarr; Fine-Tuned:</strong> Fine-tuning <code>hybrid_transformer</code> (200 bp) on 200K <code>malinois-mpra-regression</code> sequences boosts held-out test correlation from <code>r=0.1747</code> to <code>r=0.6147</code> and achieves <strong>0.8049 AUROC</strong> on HepG2-vs-K562 differential elements.</div>
+        <div class="note"><strong>RC-Augmented 400K Training:</strong> Fine-tuning <code>hybrid_transformer</code> (200 bp) on 400K <code>malinois-mpra-regression</code> sequences boosts held-out test correlation from <code>r=0.1747</code> to <code>r={mpra_r:.4f}</code> and achieves <strong>{mpra_auroc:.4f} AUROC</strong> on HepG2-vs-K562 differential elements (n={mpra_diff_n:,}).</div>
       </div>
       <div class="panel">
         <h2>8. Cell-Type NL Design: HepG2-Specific Enhancer</h2>
         <div id="cellDesignChart" style="height:340px;"></div>
-        <div class="note"><strong>IG Motif Verification:</strong> Inserted <code>HNF4A</code> + <code>ETS1</code> motifs capture <strong>43.39%</strong> of positive HepG2 Integrated Gradients attribution (<strong>4.82&times;</strong> uniform), with +1.0568 HepG2-vs-K562 margin.</div>
+        <div class="note"><strong>Held-Out Critic Transfer (n=20):</strong> Off-target <code>K562</code> &amp; <code>SKNSH</code> stay suppressed (&le;0.30 log2FC) while <code>HepG2</code> reaches +1.53 log2FC (margin +{cd_margin:.4f}, GC 47.0%), transferring positively to an independent <code>scgram_cnn</code> MPRA critic (<strong>+{cb_critic:.4f} &Delta;log2FC</strong>).</div>
       </div>
     </div>
 
@@ -119,11 +289,11 @@ def main() -> None:
       <h2>9. Live Natural-Language Constraint Parser (Groq LLM + Browser Fallback) &amp; Sequence Diff</h2>
       <p>Enter any biological prompt below. Optionally paste a <strong>Groq API Key</strong> (stored only in your browser's <code>localStorage</code>, never sent to our repo) to parse complex biological synonyms with <code>openai/gpt-oss-20b</code>, or use the built-in browser parser:</p>
       <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
-        <input id="groqKeyInput" type="password" placeholder="Optional: Groq API Key (gsk_...) for live LLM parsing" style="flex:1; min-width:240px; padding:9px 12px; font-size:13px; border:1px solid #cbd5e1; border-radius:8px;" />
-        <button id="llmParseBtn" type="button" style="padding:9px 16px; font-size:13px; font-weight:600; background:#2563eb; color:#fff; border:none; border-radius:8px; cursor:pointer;">Parse with Groq LLM</button>
+        <input id="groqKeyInput" class="input-field" type="password" placeholder="Optional: Groq API Key (gsk_...) for live LLM parsing" style="flex:1; min-width:240px;" />
+        <button id="llmParseBtn" class="btn-primary" type="button">Parse with Groq LLM</button>
       </div>
-      <input id="livePromptInput" type="text" style="width:100%; padding:10px 12px; font-size:14px; border:1px solid #cbd5e1; border-radius:8px; margin-bottom:12px; box-sizing:border-box;" />
-      <pre id="liveSchemaOut" style="background:#0f172a; color:#e2e8f0; padding:12px; border-radius:8px; font-size:12px; overflow-x:auto;"></pre>
+      <input id="livePromptInput" class="input-field" type="text" style="width:100%; margin-bottom:12px;" />
+      <pre id="liveSchemaOut" class="schema"></pre>
       <p><strong>Designed Cell-Type Sequence (200 bp, HepG2 HNF4A/ETS1 motifs + ISM edits highlighted):</strong></p>
       <div id="cellSeqDiff" class="seq-box"></div>
     </div>
@@ -132,88 +302,182 @@ def main() -> None:
   <script>
     const DATA = {json.dumps(payload)};
     const models = ["scgram_cnn", "lightweight_cnn", "hybrid_transformer"];
-    const colors = ["#1f77b4", "#2ca02c", "#ff7f0e"];
-
-    // 1. Pareto (including NT-v2-50M foundation baselines)
-    const paretoModels = [...models, "NT-v2-50M (frozen)", "NT-v2-50M (fine-tuned)"];
-    const paretoX = [...models.map(m => DATA.phase4.models[m].n_params), DATA.nt_v2_50m.frozen.params, DATA.nt_v2_50m.finetuned.params];
-    const paretoY = [...models.map(m => DATA.phase4.models[m].test.macro_f1), DATA.nt_v2_50m.frozen.macro_f1, DATA.nt_v2_50m.finetuned.macro_f1];
-    const paretoVram = [...models.map(m => DATA.phase4.models[m].peak_memory_mb), DATA.nt_v2_50m.frozen.vram_mb, DATA.nt_v2_50m.finetuned.vram_mb];
-    const paretoColors = [...colors, "#9467bd", "#8c564b"];
-    Plotly.newPlot("paretoChart", [{{
-      x: paretoX,
-      y: paretoY,
-      text: paretoModels.map((m, i) => `${{m}}<br>Params: ${{paretoX[i].toLocaleString()}}<br>VRAM: ${{paretoVram[i]}} MB<br>Macro-F1: ${{paretoY[i].toFixed(4)}}`),
-      mode: "markers+text",
-      textposition: "top center",
-      hoverinfo: "text",
-      marker: {{ size: paretoVram.map(v => Math.max(12, v * 0.08)), color: paretoColors }}
-    }}], {{
-      xaxis: {{ type: "log", title: "Trainable / Total Parameters (log)" }},
-      yaxis: {{ title: "Held-Out Test Macro-F1", range: [0.635, 0.685] }},
-      margin: {{ t: 20, r: 20, b: 50, l: 55 }}
-    }}, {{ responsive: true }});
-
-    // 2. Per-class F1
+    const colors = ["#3b82f6", "#22c55e", "#f97316"];
     const classes = ["background", "promoter", "enhancer"];
-    Plotly.newPlot("perClassChart", models.map((m, i) => ({{
-      x: classes,
-      y: classes.map(c => DATA.phase4.models[m].test.per_class[c]["f1-score"]),
-      name: m,
-      type: "bar",
-      marker: {{ color: colors[i] }}
-    }})), {{
-      barmode: "group",
-      yaxis: {{ title: "Test F1-Score", range: [0, 0.9] }},
-      margin: {{ t: 20, r: 20, b: 40, l: 55 }}
-    }}, {{ responsive: true }});
+    const mpraCells = ["K562", "HepG2", "SKNSH"];
 
-    // 3. Per-chromosome
-    const chroms = ["chr20", "chr21", "chrX", "chrY"];
-    Plotly.newPlot("chromChart", models.map((m, i) => ({{
-      x: chroms,
-      y: chroms.map(c => DATA.phase6.models[m].per_chromosome[c].macro_f1),
-      name: m,
-      type: "bar",
-      marker: {{ color: colors[i] }}
-    }})), {{
-      barmode: "group",
-      yaxis: {{ title: "Macro-F1", range: [0, 0.8] }},
-      margin: {{ t: 20, r: 20, b: 40, l: 55 }}
-    }}, {{ responsive: true }});
+    function getChartTheme() {{
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      return {{
+        paper_bgcolor: "rgba(0,0,0,0)",
+        plot_bgcolor: "rgba(0,0,0,0)",
+        font: {{ color: isDark ? "#e2e8f0" : "#1e293b" }},
+        gridcolor: isDark ? "#1f2937" : "#e2e8f0"
+      }};
+    }}
 
-    // 4. ECE
-    Plotly.newPlot("eceChart", [
-      {{ x: models, y: models.map(m => DATA.phase6.models[m].test_ece_before), name: "Before Temp Scaling", type: "bar", marker: {{ color: "#d62728" }} }},
-      {{ x: models, y: models.map(m => DATA.phase6.models[m].test_ece_after), name: "After Temp Scaling", type: "bar", marker: {{ color: "#1f77b4" }} }}
-    ], {{
-      barmode: "group",
-      yaxis: {{ title: "Expected Calibration Error" }},
-      margin: {{ t: 20, r: 20, b: 40, l: 55 }}
-    }}, {{ responsive: true }});
+    function renderAllCharts() {{
+      const t = getChartTheme();
+      const baseAxis = {{ gridcolor: t.gridcolor, zerolinecolor: t.gridcolor }};
 
-    // 5. Motif enrichment heatmap (hybrid_transformer)
-    const motifNames = ["SP1 (GC-box)", "ETS1", "AP-1 (FOS::JUN)", "YY1", "TBP (TATA-box)", "NRF1"];
-    Plotly.newPlot("motifChart", [{{
-      z: classes.map(c => motifNames.map(mt => DATA.xai.class_motif_counts.hybrid_transformer[c][mt] || 0)),
-      x: motifNames,
-      y: classes,
-      type: "heatmap",
-      colorscale: "YlGnBu"
-    }}], {{
-      margin: {{ t: 20, r: 20, b: 70, l: 90 }}
-    }}, {{ responsive: true }});
+      // 1. Pareto (clean non-overlapping labels + rich hover)
+      const paretoNames = ["scgram_cnn", "lightweight_cnn", "hybrid_transformer", "NT-v2-50M (frozen)", "NT-v2-50M (fine-tuned)"];
+      const paretoX = [...models.map(m => DATA.phase4.models[m].n_params), DATA.nt_v2_50m.frozen.params, DATA.nt_v2_50m.finetuned.params];
+      const paretoY = [...models.map(m => DATA.phase4.models[m].test.macro_f1), DATA.nt_v2_50m.frozen.macro_f1, DATA.nt_v2_50m.finetuned.macro_f1];
+      const paretoVram = [...models.map(m => DATA.phase4.models[m].peak_memory_mb), DATA.nt_v2_50m.frozen.vram_mb, DATA.nt_v2_50m.finetuned.vram_mb];
+      const paretoColors = [...colors, "#a855f7", "#ec4899"];
+      const textPos = ["top center", "bottom center", "top center", "bottom left", "top left"];
 
-    // 6. NL Design trajectory + sequence highlight
-    const trajX = ["Seed", ...DATA.design.edits.map(e => e.type === "motif_insertion" ? e.tf_name.split(" ")[0] : `ISM ${{e.step}}`)];
-    const trajY = [DATA.design.initial_probs.enhancer, ...DATA.design.edits.map(e => e.target_prob)];
-    Plotly.newPlot("designChart", [{{
-      x: trajX, y: trajY, mode: "lines+markers", line: {{ width: 3, color: "#1f77b4" }}, marker: {{ size: 8 }}
-    }}], {{
-      yaxis: {{ title: "P(enhancer)", range: [0.45, 0.9] }},
-      margin: {{ t: 20, r: 20, b: 60, l: 55 }}
-    }}, {{ responsive: true }});
+      Plotly.newPlot("paretoChart", [{{
+        x: paretoX,
+        y: paretoY,
+        text: paretoNames,
+        hovertext: paretoNames.map((m, i) => `<b>${{m}}</b><br>Params: ${{paretoX[i].toLocaleString()}}<br>VRAM: ${{paretoVram[i]}} MB<br>Macro-F1: ${{paretoY[i].toFixed(4)}}`),
+        mode: "markers+text",
+        textposition: textPos,
+        textfont: {{ size: 11, color: t.font.color }},
+        hoverinfo: "text",
+        marker: {{ size: paretoVram.map(v => Math.max(13, Math.min(34, v * 0.065))), color: paretoColors, line: {{ width: 1.5, color: "#ffffff" }} }}
+      }}], {{
+        paper_bgcolor: t.paper_bgcolor,
+        plot_bgcolor: t.plot_bgcolor,
+        font: t.font,
+        xaxis: {{ ...baseAxis, type: "log", title: "Parameters (log scale)", range: [4.3, 8.2] }},
+        yaxis: {{ ...baseAxis, title: "Held-Out Test Macro-F1", range: [0.642, 0.678] }},
+        margin: {{ t: 20, r: 24, b: 50, l: 58 }}
+      }}, {{ responsive: true }});
 
+      // 2. Per-class F1
+      Plotly.newPlot("perClassChart", models.map((m, i) => ({{
+        x: classes,
+        y: classes.map(c => DATA.phase4.models[m].test.per_class[c]["f1-score"]),
+        name: m,
+        type: "bar",
+        marker: {{ color: colors[i] }}
+      }})), {{
+        paper_bgcolor: t.paper_bgcolor,
+        plot_bgcolor: t.plot_bgcolor,
+        font: t.font,
+        barmode: "group",
+        xaxis: baseAxis,
+        yaxis: {{ ...baseAxis, title: "Test F1-Score", range: [0, 0.88] }},
+        margin: {{ t: 20, r: 20, b: 40, l: 55 }}
+      }}, {{ responsive: true }});
+
+      // 3. Per-chromosome
+      const chroms = ["chr20", "chr21", "chrX", "chrY"];
+      Plotly.newPlot("chromChart", models.map((m, i) => ({{
+        x: chroms,
+        y: chroms.map(c => DATA.phase6.models[m].per_chromosome[c].macro_f1),
+        name: m,
+        type: "bar",
+        marker: {{ color: colors[i] }}
+      }})), {{
+        paper_bgcolor: t.paper_bgcolor,
+        plot_bgcolor: t.plot_bgcolor,
+        font: t.font,
+        barmode: "group",
+        xaxis: baseAxis,
+        yaxis: {{ ...baseAxis, title: "Macro-F1", range: [0, 0.8] }},
+        margin: {{ t: 20, r: 20, b: 40, l: 55 }}
+      }}, {{ responsive: true }});
+
+      // 4. ECE
+      Plotly.newPlot("eceChart", [
+        {{ x: models, y: models.map(m => DATA.phase6.models[m].test_ece_before), name: "Before Temp Scaling", type: "bar", marker: {{ color: "#ef4444" }} }},
+        {{ x: models, y: models.map(m => DATA.phase6.models[m].test_ece_after), name: "After Temp Scaling", type: "bar", marker: {{ color: "#3b82f6" }} }}
+      ], {{
+        paper_bgcolor: t.paper_bgcolor,
+        plot_bgcolor: t.plot_bgcolor,
+        font: t.font,
+        barmode: "group",
+        xaxis: baseAxis,
+        yaxis: {{ ...baseAxis, title: "Expected Calibration Error" }},
+        margin: {{ t: 20, r: 20, b: 40, l: 55 }}
+      }}, {{ responsive: true }});
+
+      // 5. Motif enrichment heatmap
+      const motifNames = ["SP1 (GC-box)", "ETS1", "AP-1 (FOS::JUN)", "YY1", "TBP (TATA-box)", "NRF1"];
+      Plotly.newPlot("motifChart", [{{
+        z: classes.map(c => motifNames.map(mt => DATA.xai.class_motif_counts.hybrid_transformer[c][mt] || 0)),
+        x: motifNames,
+        y: classes,
+        type: "heatmap",
+        colorscale: "YlGnBu"
+      }}], {{
+        paper_bgcolor: t.paper_bgcolor,
+        plot_bgcolor: t.plot_bgcolor,
+        font: t.font,
+        margin: {{ t: 20, r: 20, b: 70, l: 90 }}
+      }}, {{ responsive: true }});
+
+      // 6. NL Design trajectory
+      const trajX = ["Seed", ...DATA.design.edits.map(e => e.type === "motif_insertion" ? e.tf_name.split(" ")[0] : `ISM ${{e.step}}`)];
+      const trajY = [DATA.design.initial_probs.enhancer, ...DATA.design.edits.map(e => e.target_prob)];
+      Plotly.newPlot("designChart", [{{
+        x: trajX, y: trajY, mode: "lines+markers", line: {{ width: 3, color: "#3b82f6" }}, marker: {{ size: 8 }}
+      }}], {{
+        paper_bgcolor: t.paper_bgcolor,
+        plot_bgcolor: t.plot_bgcolor,
+        font: t.font,
+        xaxis: baseAxis,
+        yaxis: {{ ...baseAxis, title: "P(enhancer)", range: [0.45, 0.9] }},
+        margin: {{ t: 20, r: 20, b: 60, l: 55 }}
+      }}, {{ responsive: true }});
+
+      // 7. MPRA Fine-Tuned Cell-Type Performance
+      const mpraPearson = mpraCells.map(c => DATA.mpra_finetune.test_metrics.per_cell[c].pearson_r);
+      const mpraSpearman = mpraCells.map(c => DATA.mpra_finetune.test_metrics.per_cell[c].spearman_r);
+      Plotly.newPlot("mpraChart", [
+        {{ x: mpraCells, y: mpraPearson, name: "Test Pearson r", type: "bar", marker: {{ color: "#3b82f6" }} }},
+        {{ x: mpraCells, y: mpraSpearman, name: "Test Spearman rho", type: "bar", marker: {{ color: "#22c55e" }} }}
+      ], {{
+        paper_bgcolor: t.paper_bgcolor,
+        plot_bgcolor: t.plot_bgcolor,
+        font: t.font,
+        barmode: "group",
+        xaxis: baseAxis,
+        yaxis: {{ ...baseAxis, title: "Correlation (n=30,000 test)", range: [0, 0.8] }},
+        margin: {{ t: 20, r: 20, b: 40, l: 55 }}
+      }}, {{ responsive: true }});
+
+      // 8. Cell-Type NL Design Before vs After
+      const cd = DATA.celltype_design;
+      Plotly.newPlot("cellDesignChart", [
+        {{ x: mpraCells, y: mpraCells.map(c => cd.initial_log2fc[c]), name: "Initial Seed", type: "bar", marker: {{ color: "#94a3b8" }} }},
+        {{ x: mpraCells, y: mpraCells.map(c => cd.final_log2fc[c]), name: "Designed (HepG2-specific)", type: "bar", marker: {{ color: "#3b82f6" }} }}
+      ], {{
+        paper_bgcolor: t.paper_bgcolor,
+        plot_bgcolor: t.plot_bgcolor,
+        font: t.font,
+        barmode: "group",
+        xaxis: baseAxis,
+        yaxis: {{ ...baseAxis, title: "Predicted MPRA log2FC" }},
+        margin: {{ t: 20, r: 20, b: 40, l: 55 }}
+      }}, {{ responsive: true }});
+    }}
+
+    // Theme initialization & toggle
+    const themeBtn = document.getElementById("themeToggle");
+    function setTheme(theme) {{
+      document.documentElement.setAttribute("data-theme", theme);
+      themeBtn.textContent = theme === "dark" ? "Light Mode" : "Dark Mode";
+      try {{ localStorage.setItem("regulens_theme", theme); }} catch (e) {{}}
+      renderAllCharts();
+    }}
+    let initTheme = "light";
+    try {{
+      const saved = localStorage.getItem("regulens_theme");
+      if (saved === "dark" || saved === "light") initTheme = saved;
+      else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) initTheme = "dark";
+    }} catch (e) {{}}
+    setTheme(initTheme);
+    themeBtn.addEventListener("click", () => {{
+      const curr = document.documentElement.getAttribute("data-theme");
+      setTheme(curr === "dark" ? "light" : "dark");
+    }});
+
+    // Sequence highlights
     document.getElementById("nlPrompt").textContent = DATA.design.design_spec.prompt;
     const seq = DATA.design.designed_sequence;
     const mutPos = new Set();
@@ -226,31 +490,7 @@ def main() -> None:
     }});
     document.getElementById("seqDiff").innerHTML = seq.split("").map((ch, idx) => mutPos.has(idx) ? `<span class="mut">${{ch}}</span>` : ch).join("");
 
-    // 7. MPRA Fine-Tuned Cell-Type Performance
-    const mpraCells = ["K562", "HepG2", "SKNSH"];
-    const mpraPearson = mpraCells.map(c => DATA.mpra_finetune.test_metrics.per_cell[c].pearson_r);
-    const mpraSpearman = mpraCells.map(c => DATA.mpra_finetune.test_metrics.per_cell[c].spearman_r);
-    Plotly.newPlot("mpraChart", [
-      {{ x: mpraCells, y: mpraPearson, name: "Test Pearson r", type: "bar", marker: {{ color: "#2563eb" }} }},
-      {{ x: mpraCells, y: mpraSpearman, name: "Test Spearman rho", type: "bar", marker: {{ color: "#16a34a" }} }}
-    ], {{
-      barmode: "group",
-      yaxis: {{ title: "Correlation (n=25,000 test)", range: [0, 0.8] }},
-      margin: {{ t: 20, r: 20, b: 40, l: 55 }}
-    }}, {{ responsive: true }});
-
-    // 8. Cell-Type NL Design Before vs After
-    const cd = DATA.celltype_design;
-    Plotly.newPlot("cellDesignChart", [
-      {{ x: mpraCells, y: mpraCells.map(c => cd.initial_log2fc[c]), name: "Initial Seed", type: "bar", marker: {{ color: "#94a3b8" }} }},
-      {{ x: mpraCells, y: mpraCells.map(c => cd.final_log2fc[c]), name: "Designed (HepG2-specific)", type: "bar", marker: {{ color: "#2563eb" }} }}
-    ], {{
-      barmode: "group",
-      yaxis: {{ title: "Predicted MPRA log2FC" }},
-      margin: {{ t: 20, r: 20, b: 40, l: 55 }}
-    }}, {{ responsive: true }});
-
-    // 9. Live Client-Side NL Constraint Parser + Optional Browser Groq LLM + 200-bp Cell-Type Seq Highlight
+    // 9. Live Client-Side NL Constraint Parser + Optional Browser Groq LLM
     const motifMap = {{
       hnf4a: "MA0114.4_HNF4A", foxa1: "MA0148.4_FOXA1", gata1: "MA0035.4_GATA1",
       rest: "MA0138.2_REST", "ap-1": "MA0099.3_AP1", ap1: "MA0099.3_AP1",
@@ -275,7 +515,7 @@ def main() -> None:
         }}
       }}
       if (lower.includes("specific") || lower.includes("only")) {{
-        for (const c of ["K562", "HepG2", "SKNSH"]) {{
+        for (const c of mpraCells) {{
           if (c !== target_cell && !suppress_cells.includes(c)) suppress_cells.push(c);
         }}
       }}
@@ -296,6 +536,7 @@ def main() -> None:
       }};
     }}
 
+    const cd = DATA.celltype_design;
     const liveIn = document.getElementById("livePromptInput");
     const liveOut = document.getElementById("liveSchemaOut");
     const keyIn = document.getElementById("groqKeyInput");
