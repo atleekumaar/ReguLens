@@ -9,6 +9,7 @@ import json
 import os
 import re
 import urllib.request
+from pathlib import Path
 from typing import Any, Dict, List, Sequence, Tuple
 
 import numpy as np
@@ -402,27 +403,71 @@ def parse_cell_type_design_prompt(prompt: str) -> Dict[str, Any]:
     }
 
 
+def _load_local_env() -> None:
+    """Load key=value pairs from repo-root .env into os.environ if unset."""
+    env_path = Path(__file__).resolve().parents[2] / ".env"
+    if not env_path.exists():
+        return
+    for raw in env_path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        k, v = line.split("=", 1)
+        k = k.strip()
+        v = v.strip().strip('"').strip("'")
+        if k and k not in os.environ:
+            os.environ[k] = v
+
+
 def translate_nl_prompt_with_llm(prompt: str, timeout: float = 8.0) -> Dict[str, Any]:
     """Translate a free-form biological NL prompt into a validated constraint schema.
 
-    Uses Gemini (`GEMINI_API_KEY`) or OpenAI (`OPENAI_API_KEY`) in JSON mode when
-    configured, and falls back deterministically to `parse_cell_type_design_prompt`.
+    Uses Groq (`GROQ_API_KEY`), Gemini (`GEMINI_API_KEY`), or OpenAI (`OPENAI_API_KEY`)
+    in JSON mode when configured, and falls back deterministically to
+    `parse_cell_type_design_prompt`.
     """
+    _load_local_env()
     fallback = parse_cell_type_design_prompt(prompt)
     sys_msg = (
         "Extract regulatory DNA design constraints as strict JSON with keys: "
         'target_cell ("K562"|"HepG2"|"SKNSH"), suppress_cells (list of those), '
-        "target_gc (float 0.15-0.85 or null), requested_motifs (list of motif names), "
+        "target_gc (float 0.15-0.85 or null), requested_motifs (list of motif names like HNF4A, ETS1, FOXA1, GATA1, REST, AP-1, SP1, TBP, CTCF, YY1, NRF1), "
         "avoid_motifs (list of motif names). Output JSON only."
     )
     raw_json: str | None = None
     backend = "deterministic_rules"
 
+    groq_key = os.environ.get("GROQ_API_KEY", "").strip()
     gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
     openai_key = os.environ.get("OPENAI_API_KEY", "").strip()
 
     try:
-        if gemini_key:
+        if groq_key:
+            url = "https://api.groq.com/openai/v1/chat/completions"
+            groq_model = os.environ.get("GROQ_MODEL", "openai/gpt-oss-20b")
+            body = json.dumps({
+                "model": groq_model,
+                "response_format": {"type": "json_object"},
+                "temperature": 0.0,
+                "messages": [
+                    {"role": "system", "content": sys_msg},
+                    {"role": "user", "content": prompt},
+                ],
+            }).encode("utf-8")
+            req = urllib.request.Request(
+                url,
+                data=body,
+                headers={
+                    "Content-Type": "application/json",
+                    "Authorization": f"Bearer {groq_key}",
+                    "User-Agent": "ReguLens/1.0",
+                },
+            )
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            raw_json = data["choices"][0]["message"]["content"]
+            backend = f"llm_groq:{groq_model}"
+        elif gemini_key:
             url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={gemini_key}"
             body = json.dumps({
                 "contents": [{"parts": [{"text": f"{sys_msg}\n\nPrompt: {prompt}"}]}],

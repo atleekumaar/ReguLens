@@ -15,3 +15,7 @@ results/kaggle_run*/
 # OS / Editor
 .DS_Store
 Thumbs.db
+
+# Secrets / Environment
+.env
+.env.*
