@@ -28,7 +28,7 @@ def main() -> None:
         default="Design a HepG2-specific enhancer with HNF4A and ETS1 motifs, low K562 activity, around 50% GC",
     )
     ap.add_argument("--checkpoint", default="results/checkpoints/mpra_hybrid_transformer/best.pt")
-    ap.add_argument("--n-ism-steps", type=int, default=10)
+    ap.add_argument("--n-ism-steps", type=int, default=25)
     args = ap.parse_args()
 
     cfg = load_config(args.config) if Path(args.config).exists() else {"device": "auto", "seed": 42}

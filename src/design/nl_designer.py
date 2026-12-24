@@ -365,17 +365,22 @@ def parse_cell_type_design_prompt(prompt: str) -> Dict[str, Any]:
     lower = prompt.lower()
 
     target_cell = "HepG2"
-    suppress_cell: str | None = None
+    suppress_cells: List[str] = []
 
     for alias, canonical in _CELL_ALIASES.items():
         if re.search(rf"(?:without|avoid|no|suppress|low)\s+{re.escape(alias)}", lower):
-            if suppress_cell is None:
-                suppress_cell = canonical
+            if canonical not in suppress_cells:
+                suppress_cells.append(canonical)
         elif alias in lower:
             target_cell = canonical
 
-    if suppress_cell == target_cell:
-        suppress_cell = None
+    # If "<cell>-specific" is requested, suppress all other MPRA cell types
+    if "specific" in lower or "only" in lower:
+        for c in MPRA_CELL_TYPES:
+            if c != target_cell and c not in suppress_cells:
+                suppress_cells.append(c)
+
+    suppress_cells = [c for c in suppress_cells if c != target_cell]
 
     base_spec = parse_nl_design_prompt(prompt)
     return {
@@ -383,8 +388,10 @@ def parse_cell_type_design_prompt(prompt: str) -> Dict[str, Any]:
         "prompt": prompt,
         "target_cell": target_cell,
         "target_cell_id": MPRA_CELL_TO_ID[target_cell],
-        "suppress_cell": suppress_cell,
-        "suppress_cell_id": MPRA_CELL_TO_ID[suppress_cell] if suppress_cell else None,
+        "suppress_cell": suppress_cells[0] if suppress_cells else None,
+        "suppress_cell_id": MPRA_CELL_TO_ID[suppress_cells[0]] if suppress_cells else None,
+        "suppress_cells": suppress_cells,
+        "suppress_cell_ids": [MPRA_CELL_TO_ID[c] for c in suppress_cells],
         "target_gc": base_spec["target_gc"],
         "requested_motifs": base_spec["requested_motifs"],
         "avoid_motifs": base_spec["avoid_motifs"],
@@ -397,14 +404,20 @@ def _mpra_objective_score(
     seq: str,
     spec: Dict[str, Any],
     seed_seq: str | None = None,
-    suppress_weight: float = 0.75,
-    gc_weight: float = 2.0,
-    jsd_weight: float = 1.5,
+    suppress_weight: float = 1.25,
+    offtarget_hinge_threshold: float = 0.3,
+    gc_weight: float = 15.0,
+    jsd_weight: float = 2.0,
 ) -> float:
     """Multi-objective score for cell-type-specific log2FC MPRA optimization."""
     score = float(preds[spec["target_cell_id"]])
-    if spec["suppress_cell_id"] is not None:
-        score -= suppress_weight * float(preds[spec["suppress_cell_id"]])
+    sup_ids = spec.get("suppress_cell_ids") or (
+        [spec["suppress_cell_id"]] if spec.get("suppress_cell_id") is not None else []
+    )
+    for sid in sup_ids:
+        val = float(preds[sid])
+        hinge = max(0.0, val - offtarget_hinge_threshold)
+        score -= suppress_weight * hinge + 0.35 * val
     if spec["target_gc"] is not None:
         gc = compute_gc_fraction(seq)
         score -= gc_weight * ((gc - float(spec["target_gc"])) ** 2)
@@ -433,8 +446,8 @@ def design_cell_type_sequence_with_oracle(
     nl_prompt: str,
     device: torch.device,
     seq_length: int = 200,
-    n_ism_steps: int = 10,
-    candidate_positions: int = 40,
+    n_ism_steps: int = 25,
+    candidate_positions: int = 60,
     ig_steps: int = 16,
     seed: int = 42,
 ) -> Dict[str, Any]:
@@ -543,17 +556,18 @@ def design_cell_type_sequence_with_oracle(
         motif_attr_share = 0.0
         attribution_enrichment = 0.0
 
+    sup_ids = spec.get("suppress_cell_ids") or (
+        [spec["suppress_cell_id"]] if spec.get("suppress_cell_id") is not None else []
+    )
+    max_other = max((float(final_preds[sid]) for sid in sup_ids), default=None)
     return {
         "design_spec": spec,
         "initial_log2fc": {c: round(float(init_preds[i]), 4) for i, c in enumerate(MPRA_CELL_TYPES)},
         "final_log2fc": {c: round(float(final_preds[i]), 4) for i, c in enumerate(MPRA_CELL_TYPES)},
         "delta_target_log2fc": round(float(final_preds[target_id] - init_preds[target_id]), 4),
         "specificity_margin": (
-            round(
-                float(final_preds[target_id] - final_preds[spec["suppress_cell_id"]]),
-                4,
-            )
-            if spec["suppress_cell_id"] is not None
+            round(float(final_preds[target_id] - max_other), 4)
+            if max_other is not None
             else None
         ),
         "initial_gc": round(init_gc, 4),

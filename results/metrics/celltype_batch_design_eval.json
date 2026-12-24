@@ -1,0 +1,14 @@
+{
+  "prompt": "Design a HepG2-specific enhancer with HNF4A and ETS1 motifs, low K562 activity, around 50% GC",
+  "n_sequences": 20,
+  "designer_oracle": "mpra_hybrid_transformer",
+  "heldout_critic": "mpra_scgram_cnn",
+  "oracle_mean_delta_hepg2": 1.4712,
+  "oracle_mean_specificity_margin": 1.1003,
+  "heldout_critic_mean_delta_hepg2": 0.8009,
+  "heldout_critic_std_delta_hepg2": 0.3902,
+  "heldout_critic_mean_specificity_margin": 0.2224,
+  "mean_final_gc": 0.4829,
+  "mean_dinucleotide_jsd": 0.02256,
+  "mean_ig_motif_enrichment": 2.35
+}

@@ -6,6 +6,14 @@
     "target_cell_id": 1,
     "suppress_cell": "K562",
     "suppress_cell_id": 0,
+    "suppress_cells": [
+      "K562",
+      "SKNSH"
+    ],
+    "suppress_cell_ids": [
+      0,
+      2
+    ],
     "target_gc": 0.5,
     "requested_motifs": [
       "MA0098.3_ETS1",
@@ -15,126 +23,246 @@
     "parser_backend": "deterministic_rules"
   },
   "initial_log2fc": {
-    "K562": -0.2956,
-    "HepG2": -0.3993,
-    "SKNSH": -0.3185
+    "K562": 0.0906,
+    "HepG2": 0.1491,
+    "SKNSH": 0.1206
   },
   "final_log2fc": {
-    "K562": 2.7069,
-    "HepG2": 3.7637,
-    "SKNSH": 4.3869
+    "K562": 0.2546,
+    "HepG2": 1.5349,
+    "SKNSH": 0.2929
   },
-  "delta_target_log2fc": 4.163,
-  "specificity_margin": 1.0568,
+  "delta_target_log2fc": 1.3858,
+  "specificity_margin": 1.242,
   "initial_gc": 0.375,
-  "final_gc": 0.405,
-  "dinucleotide_jsd_from_seed": 0.01406,
-  "n_edits": 12,
+  "final_gc": 0.47,
+  "dinucleotide_jsd_from_seed": 0.03982,
+  "n_edits": 27,
   "edits": [
     {
       "type": "motif_insertion",
       "motif_id": "MA0098.3_ETS1",
       "tf_name": "ETS1",
-      "pos": 180,
+      "pos": 20,
       "inserted": "CCGGAAT",
-      "target_log2fc": 0.8223,
-      "objective": 0.4728
+      "target_log2fc": 0.2224,
+      "objective": -0.0537
     },
     {
       "type": "motif_insertion",
       "motif_id": "MA0114.4_HNF4A",
       "tf_name": "HNF4A (Hepatocyte / HepG2)",
-      "pos": 120,
+      "pos": 110,
       "inserted": "AGGTCAAGTCA",
-      "target_log2fc": 1.6197,
-      "objective": 0.7769
+      "target_log2fc": 0.2388,
+      "objective": -0.0077
     },
     {
       "type": "ism_point_mutation",
       "step": 1,
-      "pos": 197,
-      "change": "A->T",
-      "target_log2fc": 2.0742,
-      "objective": 0.9293
+      "pos": 17,
+      "change": "A->C",
+      "target_log2fc": 0.327,
+      "objective": 0.076
     },
     {
       "type": "ism_point_mutation",
       "step": 2,
-      "pos": 101,
-      "change": "A->C",
-      "target_log2fc": 2.3116,
-      "objective": 1.0273
+      "pos": 181,
+      "change": "T->A",
+      "target_log2fc": 0.4103,
+      "objective": 0.1445
     },
     {
       "type": "ism_point_mutation",
       "step": 3,
-      "pos": 179,
-      "change": "C->A",
-      "target_log2fc": 2.8311,
-      "objective": 1.1612
+      "pos": 177,
+      "change": "C->G",
+      "target_log2fc": 0.5483,
+      "objective": 0.2331
     },
     {
       "type": "ism_point_mutation",
       "step": 4,
-      "pos": 177,
-      "change": "C->G",
-      "target_log2fc": 2.792,
-      "objective": 1.2364
+      "pos": 192,
+      "change": "T->C",
+      "target_log2fc": 0.6299,
+      "objective": 0.3101
     },
     {
       "type": "ism_point_mutation",
       "step": 5,
-      "pos": 169,
-      "change": "T->G",
-      "target_log2fc": 3.03,
-      "objective": 1.3948
+      "pos": 156,
+      "change": "A->G",
+      "target_log2fc": 0.7166,
+      "objective": 0.3815
     },
     {
       "type": "ism_point_mutation",
       "step": 6,
-      "pos": 166,
-      "change": "G->T",
-      "target_log2fc": 2.9733,
-      "objective": 1.5382
+      "pos": 130,
+      "change": "A->G",
+      "target_log2fc": 0.7748,
+      "objective": 0.4599
     },
     {
       "type": "ism_point_mutation",
       "step": 7,
-      "pos": 195,
-      "change": "T->C",
-      "target_log2fc": 3.369,
-      "objective": 1.617
+      "pos": 127,
+      "change": "A->C",
+      "target_log2fc": 0.8201,
+      "objective": 0.5339
     },
     {
       "type": "ism_point_mutation",
       "step": 8,
-      "pos": 107,
-      "change": "T->G",
-      "target_log2fc": 3.5593,
-      "objective": 1.6486
+      "pos": 32,
+      "change": "A->G",
+      "target_log2fc": 0.9091,
+      "objective": 0.6393
     },
     {
       "type": "ism_point_mutation",
       "step": 9,
-      "pos": 106,
+      "pos": 186,
       "change": "A->G",
-      "target_log2fc": 3.528,
-      "objective": 1.6682
+      "target_log2fc": 0.9856,
+      "objective": 0.722
     },
     {
       "type": "ism_point_mutation",
       "step": 10,
-      "pos": 151,
-      "change": "T->A",
-      "target_log2fc": 3.7637,
-      "objective": 1.6944
+      "pos": 139,
+      "change": "A->G",
+      "target_log2fc": 1.1236,
+      "objective": 0.7869
+    },
+    {
+      "type": "ism_point_mutation",
+      "step": 11,
+      "pos": 106,
+      "change": "A->G",
+      "target_log2fc": 1.1526,
+      "objective": 0.8429
+    },
+    {
+      "type": "ism_point_mutation",
+      "step": 12,
+      "pos": 166,
+      "change": "G->C",
+      "target_log2fc": 1.1963,
+      "objective": 0.9045
+    },
+    {
+      "type": "ism_point_mutation",
+      "step": 13,
+      "pos": 14,
+      "change": "A->G",
+      "target_log2fc": 1.2018,
+      "objective": 0.9287
+    },
+    {
+      "type": "ism_point_mutation",
+      "step": 14,
+      "pos": 66,
+      "change": "T->C",
+      "target_log2fc": 1.2377,
+      "objective": 0.9514
+    },
+    {
+      "type": "ism_point_mutation",
+      "step": 15,
+      "pos": 167,
+      "change": "C->A",
+      "target_log2fc": 1.265,
+      "objective": 0.9772
+    },
+    {
+      "type": "ism_point_mutation",
+      "step": 16,
+      "pos": 46,
+      "change": "C->G",
+      "target_log2fc": 1.3401,
+      "objective": 1.029
+    },
+    {
+      "type": "ism_point_mutation",
+      "step": 17,
+      "pos": 33,
+      "change": "A->C",
+      "target_log2fc": 1.3356,
+      "objective": 1.0703
+    },
+    {
+      "type": "ism_point_mutation",
+      "step": 18,
+      "pos": 161,
+      "change": "A->T",
+      "target_log2fc": 1.3992,
+      "objective": 1.1295
+    },
+    {
+      "type": "ism_point_mutation",
+      "step": 19,
+      "pos": 56,
+      "change": "A->G",
+      "target_log2fc": 1.4068,
+      "objective": 1.1388
+    },
+    {
+      "type": "ism_point_mutation",
+      "step": 20,
+      "pos": 152,
+      "change": "G->C",
+      "target_log2fc": 1.4468,
+      "objective": 1.1586
+    },
+    {
+      "type": "ism_point_mutation",
+      "step": 21,
+      "pos": 63,
+      "change": "A->C",
+      "target_log2fc": 1.4615,
+      "objective": 1.1896
+    },
+    {
+      "type": "ism_point_mutation",
+      "step": 22,
+      "pos": 88,
+      "change": "C->G",
+      "target_log2fc": 1.498,
+      "objective": 1.2049
+    },
+    {
+      "type": "ism_point_mutation",
+      "step": 23,
+      "pos": 82,
+      "change": "T->C",
+      "target_log2fc": 1.4935,
+      "objective": 1.2094
+    },
+    {
+      "type": "ism_point_mutation",
+      "step": 24,
+      "pos": 94,
+      "change": "A->G",
+      "target_log2fc": 1.5193,
+      "objective": 1.2237
+    },
+    {
+      "type": "ism_point_mutation",
+      "step": 25,
+      "pos": 76,
+      "change": "G->T",
+      "target_log2fc": 1.5349,
+      "objective": 1.2501
     }
   ],
   "ig_verification": {
     "target_cell": "HepG2",
-    "inserted_motif_pos_attr_share": 0.4339,
-    "fold_enrichment_over_uniform": 4.82
+    "inserted_motif_pos_attr_share": 0.1384,
+    "fold_enrichment_over_uniform": 1.54
   },
-  "designed_sequence": "CATAAACCTGGATGAAGATCATCTTAACACAAAAACAAATCAGCAACTGGCCTATAAAGCTCTAACTCAGTGCCAGGACAATTCCAGCCTGTGAAATTTTACGCATGGACCTACTTTGTAAGGTCAAGTCATCCACAGAACAACATGTTACAGAGAATGATAAAATTCCGGAGTCTAGTACCGGAATTGAACTGGCATTC",
+  "designed_sequence": "CATAAACCTGGATGGAGCTCCCGGAATCACAAGCACAAATCAGCAAGTGGCCTATAGAGCTCTCACCCAGTGCCAGTACAATCCCAGCGTGTGAGATTTTAAGCATGTACAGGTCAAGTCACCACCACATGTCCACAGAGCAACATGTTACTCAGAGTGATTAAATCACTGAGTCTAGTCTACAGTGTGAACCGGTAATC",
   "scientific_note": "Designed sequences are in-silico MPRA oracle optimizations and require wet-lab validation (e.g., MPRA/STARR-seq) before biological claims."
 }
