@@ -18,8 +18,8 @@ if str(ROOT) not in sys.path:
 from src.design.nl_designer import (
     design_cell_type_sequence_with_oracle,
     design_sequence_with_oracle,
-    parse_cell_type_design_prompt,
     parse_nl_design_prompt,
+    translate_nl_prompt_with_llm,
 )
 from src.explainability.attributions import integrated_gradients, nucleotide_importance_scores
 from src.models.registry import build_sequence_model
@@ -70,7 +70,7 @@ def main() -> None:
     if mode.startswith("Cell-Type"):
         default_prompt = "Design a HepG2-specific enhancer with HNF4A and ETS1 motifs, low K562 activity, around 50% GC"
         prompt = st.text_input("Natural Language Design Specification", value=default_prompt)
-        spec = parse_cell_type_design_prompt(prompt)
+        spec = translate_nl_prompt_with_llm(prompt)
     else:
         default_prompt = "Design an enhancer sequence with AP-1 and ETS1 motifs without promoter activity around 50% GC"
         prompt = st.text_input("Natural Language Design Specification", value=default_prompt)

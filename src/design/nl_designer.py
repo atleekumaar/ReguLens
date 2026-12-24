@@ -5,7 +5,10 @@ Integrated Gradients verification.
 
 from __future__ import annotations
 
+import json
+import os
 import re
+import urllib.request
 from typing import Any, Dict, List, Sequence, Tuple
 
 import numpy as np
@@ -397,6 +400,103 @@ def parse_cell_type_design_prompt(prompt: str) -> Dict[str, Any]:
         "avoid_motifs": base_spec["avoid_motifs"],
         "parser_backend": "deterministic_rules",
     }
+
+
+def translate_nl_prompt_with_llm(prompt: str, timeout: float = 8.0) -> Dict[str, Any]:
+    """Translate a free-form biological NL prompt into a validated constraint schema.
+
+    Uses Gemini (`GEMINI_API_KEY`) or OpenAI (`OPENAI_API_KEY`) in JSON mode when
+    configured, and falls back deterministically to `parse_cell_type_design_prompt`.
+    """
+    fallback = parse_cell_type_design_prompt(prompt)
+    sys_msg = (
+        "Extract regulatory DNA design constraints as strict JSON with keys: "
+        'target_cell ("K562"|"HepG2"|"SKNSH"), suppress_cells (list of those), '
+        "target_gc (float 0.15-0.85 or null), requested_motifs (list of motif names), "
+        "avoid_motifs (list of motif names). Output JSON only."
+    )
+    raw_json: str | None = None
+    backend = "deterministic_rules"
+
+    gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    openai_key = os.environ.get("OPENAI_API_KEY", "").strip()
+
+    try:
+        if gemini_key:
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={gemini_key}"
+            body = json.dumps({
+                "contents": [{"parts": [{"text": f"{sys_msg}\n\nPrompt: {prompt}"}]}],
+                "generationConfig": {"responseMimeType": "application/json", "temperature": 0.0},
+            }).encode("utf-8")
+            req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json"})
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            raw_json = data["candidates"][0]["content"]["parts"][0]["text"]
+            backend = "llm_gemini"
+        elif openai_key:
+            url = "https://api.openai.com/v1/chat/completions"
+            body = json.dumps({
+                "model": "gpt-4o-mini",
+                "response_format": {"type": "json_object"},
+                "temperature": 0.0,
+                "messages": [
+                    {"role": "system", "content": sys_msg},
+                    {"role": "user", "content": prompt},
+                ],
+            }).encode("utf-8")
+            req = urllib.request.Request(
+                url,
+                data=body,
+                headers={"Content-Type": "application/json", "Authorization": f"Bearer {openai_key}"},
+            )
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            raw_json = data["choices"][0]["message"]["content"]
+            backend = "llm_openai"
+    except Exception:
+        return fallback
+
+    if not raw_json:
+        return fallback
+
+    try:
+        parsed = json.loads(raw_json)
+        t_cell = parsed.get("target_cell", fallback["target_cell"])
+        if t_cell not in MPRA_CELL_TO_ID:
+            t_cell = fallback["target_cell"]
+        sup_cells = [c for c in parsed.get("suppress_cells", []) if c in MPRA_CELL_TO_ID and c != t_cell]
+        if not sup_cells and fallback["suppress_cells"]:
+            sup_cells = fallback["suppress_cells"]
+        t_gc = parsed.get("target_gc", fallback["target_gc"])
+        if t_gc is not None:
+            t_gc = min(0.85, max(0.15, float(t_gc)))
+
+        def _map_motifs(items: List[str], default: List[str]) -> List[str]:
+            mapped = []
+            for m in items or []:
+                k = str(m).lower().strip()
+                if k in _MOTIF_ALIASES and _MOTIF_ALIASES[k] not in mapped:
+                    mapped.append(_MOTIF_ALIASES[k])
+                elif m in BUILTIN_JASPAR_CORE and m not in mapped:
+                    mapped.append(m)
+            return mapped if mapped else default
+
+        return {
+            "mode": "cell_type_mpra",
+            "prompt": prompt,
+            "target_cell": t_cell,
+            "target_cell_id": MPRA_CELL_TO_ID[t_cell],
+            "suppress_cell": sup_cells[0] if sup_cells else None,
+            "suppress_cell_id": MPRA_CELL_TO_ID[sup_cells[0]] if sup_cells else None,
+            "suppress_cells": sup_cells,
+            "suppress_cell_ids": [MPRA_CELL_TO_ID[c] for c in sup_cells],
+            "target_gc": t_gc,
+            "requested_motifs": _map_motifs(parsed.get("requested_motifs", []), fallback["requested_motifs"]),
+            "avoid_motifs": _map_motifs(parsed.get("avoid_motifs", []), fallback["avoid_motifs"]),
+            "parser_backend": backend,
+        }
+    except Exception:
+        return fallback
 
 
 def _mpra_objective_score(

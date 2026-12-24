@@ -107,10 +107,12 @@ def build_one_page_pdf(out_path: Path) -> None:
             "CNN-Transformer (Macro-F1=0.6685; 3-seed 0.6892&plusmn;0.0120) matches or exceeds a fine-tuned "
             "53.67M-parameter NT-v2-50M baseline (0.6660) with <b>252&times; fewer parameters</b> and <b>3.5&times; less VRAM</b>. "
             "A 51K-parameter CNN generalizes across 10 LOCO-CV folds (0.6671&plusmn;0.0088) and transfers zero-shot to "
-            "GenomicBenchmarks (AUROC=0.8407) and wet-lab malinois-mpra activity (r=0.2262, p=4.11e-36). Integrated "
-            "Gradients passes randomization (r=0.0341) and disruption (p=0.0327) sanity checks, recovers FDR-significant "
-            "JASPAR 2024 motifs (Ahr::Arnt q=0.0041, SP5 q=0.0079), and guides a calibrated ensemble design loop "
-            "achieving 5.17&times; motif enrichment, low dinucleotide drift (JSD=0.00288), and +0.0751 held-out transfer.",
+            "GenomicBenchmarks (AUROC=0.8407). Fine-tuning on 400K RC-augmented wet-lab malinois-mpra sequences boosts "
+            "cell-type activity prediction to r=0.6590 (n=30,000; HepG2-vs-K562 AUROC=0.8480). Integrated Gradients "
+            "passes randomization (r=0.0341) and disruption (p=0.0327) sanity checks, recovers FDR-significant JASPAR "
+            "2024 motifs (Ahr::Arnt q=0.0041, SP5 q=0.0079), and guides a cell-type-specific NL design loop achieving "
+            "+1.2420 HepG2 margin (47% GC), 5.17&times; ensemble motif enrichment, and +0.8009&plusmn;0.3902 held-out "
+            "scgram_cnn MPRA critic transfer (n=20).",
             body_style,
         )
     )
