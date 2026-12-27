@@ -25,7 +25,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from src.data.grch38_fasta import FastaSequenceExtractor, download_ucsc_hg38_fasta, expand_interval
-from src.data.hf_stream import _drop_overlapping_intervals, assign_split
+from src.data.hf_stream import _drop_overlapping_intervals
 from src.evaluation.metrics import compute_classification_metrics
 from src.models.registry import build_sequence_model
 from src.models.scgram_adapter import FocalLoss
@@ -35,6 +35,19 @@ from src.utils.device import resolve_device, set_seed
 ENCODE_CCRE_URL = "https://downloads.wenglab.org/V3/GRCh38-cCREs.bed"
 CCRE_CLASSES = ["PLS", "pELS", "dELS", "CTCF-only", "DNase-H3K4me3"]
 CCRE_TO_ID = {name: i for i, name in enumerate(CCRE_CLASSES)}
+VAL_CHROMS = {"chr18", "chr19"}
+TEST_CHROMS = {"chr20", "chr21", "chrX", "chrY"}
+
+
+def _assign_split(chrom: str) -> str:
+    """Assign GRCh38 chromosome to train/val/test disjointly."""
+    if chrom in VAL_CHROMS:
+        return "val"
+    if chrom in TEST_CHROMS:
+        return "test"
+    if chrom.startswith("chr") and chrom[3:].isdigit() and 1 <= int(chrom[3:]) <= 22:
+        return "train"
+    return "other"
 
 
 def load_encode_ccre_splits(
@@ -79,7 +92,7 @@ def load_encode_ccre_splits(
         "test": ([], []),
     }
     for rec in kept:
-        sp = assign_split(rec["chrom"])
+        sp = _assign_split(rec["chrom"])
         if sp not in split_lists:
             continue
         seq = extractor.fetch(rec["chrom"], rec["start"], rec["end"])
