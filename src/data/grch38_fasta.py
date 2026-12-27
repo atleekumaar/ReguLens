@@ -16,6 +16,17 @@ from src.preprocessing.sequence import validate_dna_sequence
 UCSC_HG38_FA_GZ = "https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/hg38.fa.gz"
 
 
+def is_valid_dna(seq: Optional[str], max_n_frac: float = 0.05) -> bool:
+    """Return True if seq is valid ACGTN DNA within the N-fraction threshold."""
+    if not seq:
+        return False
+    try:
+        validate_dna_sequence(seq, max_n_frac=max_n_frac)
+        return True
+    except ValueError:
+        return False
+
+
 def expand_interval(chrom: str, start: int, end: int, target_len: int) -> Tuple[str, int, int]:
     """Expand or center-crop a genomic interval [start, end) around its midpoint."""
     if target_len <= 0:
@@ -108,10 +119,9 @@ def extract_expanded_splits(
         kept_labels: List[int] = []
         for rec in kept_records:
             seq = extractor.fetch(rec["chrom"], rec["start"], rec["end"])
-            if seq is None or not validate_dna_sequence(seq):
+            if not is_valid_dna(seq, max_n_frac=max_n_frac):
                 continue
-            if seq.count("N") / len(seq) > max_n_frac:
-                continue
+            assert seq is not None
             seqs.append(seq)
             kept_labels.append(rec["label"])
 

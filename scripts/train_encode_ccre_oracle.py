@@ -24,13 +24,13 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from src.data.grch38_fasta import FastaSequenceExtractor, download_ucsc_hg38_fasta, expand_interval
+from src.data.grch38_fasta import FastaSequenceExtractor, download_ucsc_hg38_fasta, expand_interval, is_valid_dna
 from src.data.hf_stream import _drop_overlapping_intervals
 from src.evaluation.metrics import compute_classification_metrics
 from src.models.registry import build_sequence_model
 from src.models.scgram_adapter import FocalLoss
-from src.preprocessing.sequence import batch_one_hot_encode, validate_dna_sequence
-from src.utils.device import resolve_device, set_seed
+from src.preprocessing.sequence import batch_one_hot_encode
+from src.utils.device import load_config, resolve_device, set_seed
 
 ENCODE_CCRE_URL = "https://downloads.wenglab.org/V3/GRCh38-cCREs.bed"
 CCRE_CLASSES = ["PLS", "pELS", "dELS", "CTCF-only", "DNase-H3K4me3"]
@@ -96,10 +96,9 @@ def load_encode_ccre_splits(
         if sp not in split_lists:
             continue
         seq = extractor.fetch(rec["chrom"], rec["start"], rec["end"])
-        if seq is None or not validate_dna_sequence(seq):
+        if not is_valid_dna(seq):
             continue
-        if seq.count("N") / len(seq) > 0.05:
-            continue
+        assert seq is not None
         split_lists[sp][0].append(seq)
         split_lists[sp][1].append(rec["label"])
 
@@ -108,6 +107,7 @@ def load_encode_ccre_splits(
 
 def main() -> None:
     ap = argparse.ArgumentParser()
+    ap.add_argument("--config", default="configs/kaggle_gpu.yaml")
     ap.add_argument("--bed-path", default="data/raw/GRCh38-cCREs.bed")
     ap.add_argument("--fasta-path", default="")
     ap.add_argument("--download-ccre", action="store_true")
@@ -119,8 +119,9 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=42)
     args = ap.parse_args()
 
+    cfg = load_config(args.config)
     set_seed(args.seed)
-    device = resolve_device({"project": {"device": "auto"}})
+    device = resolve_device(cfg)
 
     bed_path = Path(args.bed_path)
     if not bed_path.exists():

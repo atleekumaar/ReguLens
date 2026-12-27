@@ -121,7 +121,7 @@ def main() -> None:
     device = resolve_device(cfg)
     processed_dir = Path(cfg["data"]["processed_dir"])
     if not (processed_dir / "train.npz").exists():
-        build_streaming_dataset(cfg, force=False)
+        build_streaming_dataset(cfg, force=True)
 
     fasta_path: Path | None = Path(args.fasta_path) if args.fasta_path else None
     if fasta_path is None and args.download_hg38:
