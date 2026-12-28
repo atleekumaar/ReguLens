@@ -31,6 +31,7 @@ def main() -> None:
         "celltype_batch": _read_json(ROOT / "results" / "metrics" / "celltype_batch_design_eval.json"),
         "gen_baselines": _read_json(ROOT / "results" / "metrics" / "generative_baselines_eval.json"),
         "batch_design": _read_json(ROOT / "results" / "metrics" / "batch_design_eval.json"),
+        "jaspar": _read_json(res_dir / "jaspar_fdr_enrichment.json"),
         "nt_v2_50m": {
             "frozen": {"params": 53670000, "vram_mb": 466.46, "macro_f1": 0.6624, "auroc": 0.8452},
             "finetuned": {"params": 53670000, "vram_mb": 551.84, "macro_f1": 0.6660, "auroc": 0.8493},
@@ -267,6 +268,19 @@ def main() -> None:
     <div class="panel">
       <h2>5. Cross-Model JASPAR Motif Hypotheses (Top-2 IG Windows, n=60)</h2>
       <div id="motifChart" style="height:360px;"></div>
+      <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <input id="jasparSearchInput" class="input-field" type="text" placeholder="Filter TF motif (e.g., SP1, ETS1, NRF1, AP-1)..." style="flex:1; min-width:200px;" />
+        <select id="jasparClassSelect" class="input-field" style="min-width:190px;">
+          <option value="promoter_vs_background_top15">Promoter vs. Background</option>
+          <option value="enhancer_vs_background_top15">Enhancer vs. Background</option>
+        </select>
+        <select id="jasparSortSelect" class="input-field" style="min-width:160px;">
+          <option value="odds_ratio">Sort: Odds Ratio</option>
+          <option value="p_value">Sort: p-value</option>
+          <option value="fdr_q">Sort: FDR q-value</option>
+        </select>
+      </div>
+      <div id="jasparTableWrap" style="margin-top:10px; overflow-x:auto;"></div>
       <div class="note"><strong>Scientific Caveat:</strong> High nucleotide attribution and JASPAR motif similarity represent model-generated hypotheses, not experimentally validated <em>in-vivo</em> transcription factor binding.</div>
     </div>
 
@@ -300,13 +314,24 @@ def main() -> None:
       </div>
       <input id="livePromptInput" class="input-field" type="text" style="width:100%; margin-bottom:12px;" />
       <pre id="liveSchemaOut" class="schema"></pre>
-      <p><strong>Designed Cell-Type Sequence (200 bp, HepG2 HNF4A/ETS1 motifs + ISM edits highlighted):</strong></p>
-      <div id="cellSeqDiff" class="seq-box"></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:8px;">
+        <p style="margin:0;"><strong>Designed Cell-Type Sequence (200 bp, hover any base/motif for edit &amp; IG lens):</strong></p>
+        <button id="downloadFastaBtn" class="btn-primary" type="button" style="padding:5px 12px; font-size:0.82rem;">Download Annotated FASTA</button>
+      </div>
+      <div id="cellSeqDiff" class="seq-box" style="margin-top:8px;"></div>
+      <div id="cellSeqLens" class="note" style="margin-top:8px; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:0.82rem;">Hover over any highlighted green base or motif in the 200-bp sequence above to inspect position, edit type, motif identity, and predicted Δlog2FC.</div>
     </div>
 
     <div class="panel">
-      <h2>10. Generative Design Baselines vs. ReguLens-Ensemble (Held-Out scgram_cnn Critic, n=20)</h2>
-      <div id="genBaselinesChart" style="height:340px;"></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <h2 style="margin:0;">10. Generative Design Baselines vs. ReguLens-Ensemble (Held-Out scgram_cnn Critic, n=20)</h2>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn-primary gb-metric-btn" data-metric="activity" type="button" style="padding:4px 10px; font-size:0.8rem;">Activity &amp; Margin</button>
+          <button class="btn-primary gb-metric-btn" data-metric="realism" type="button" style="padding:4px 10px; font-size:0.8rem; opacity:0.65;">Realism &amp; Diversity</button>
+          <button class="btn-primary gb-metric-btn" data-metric="gc" type="button" style="padding:4px 10px; font-size:0.8rem; opacity:0.65;">GC Convergence</button>
+        </div>
+      </div>
+      <div id="genBaselinesChart" style="height:340px; margin-top:8px;"></div>
       <div class="note"><strong>Standard SOTA Baselines:</strong> Under identical evaluation budgets on 20 held-out MPRA test sequences, <code>ReguLens-Ensemble</code> outperforms <code>Random-Mut</code>, <code>PEX</code>, and <code>AdaLead</code> on both independent held-out <code>scgram_cnn</code> <strong>&Delta;HepG2 (+0.4067)</strong> and <strong>specificity margin (+0.1260 vs. +0.0171)</strong> while converging closest to the 50% GC target (47.34%).</div>
     </div>
   </div>
@@ -477,22 +502,41 @@ def main() -> None:
         margin: {{ t: 20, r: 20, b: 40, l: 55 }}
       }}, {{ responsive: true }});
 
-      // 10. Generative Baselines Comparison
-      const gbMethods = ["Random-Mut", "PEX", "AdaLead", "ReguLens-Ensemble"];
-      const gbDelta = gbMethods.map(m => DATA.gen_baselines.methods[m].heldout_critic_delta_hepg2);
-      const gbMargin = gbMethods.map(m => DATA.gen_baselines.methods[m].heldout_critic_specificity_margin);
-      Plotly.newPlot("genBaselinesChart", [
-        {{ x: gbMethods, y: gbDelta, name: "Held-Out Critic ΔHepG2", type: "bar", marker: {{ color: "#3b82f6" }} }},
-        {{ x: gbMethods, y: gbMargin, name: "Held-Out Specificity Margin", type: "bar", marker: {{ color: "#22c55e" }} }}
-      ], {{
-        paper_bgcolor: t.paper_bgcolor,
-        plot_bgcolor: t.plot_bgcolor,
-        font: t.font,
-        barmode: "group",
-        xaxis: baseAxis,
-        yaxis: {{ ...baseAxis, title: "Held-Out scgram_cnn log2FC (n=20)" }},
-        margin: {{ t: 20, r: 20, b: 45, l: 55 }}
-      }}, {{ responsive: true }});
+      // 10. Generative Baselines Comparison (Interactive Metric Switcher)
+      window.renderGenBaselines = function(metricMode) {{
+        const t2 = getChartTheme();
+        const ax2 = {{ gridcolor: t2.gridcolor, zerolinecolor: t2.gridcolor }};
+        const gbMethods = ["Random-Mut", "PEX", "AdaLead", "ReguLens-Ensemble"];
+        let traces = [];
+        let yTitle = "Held-Out scgram_cnn log2FC (n=20)";
+        if (metricMode === "realism") {{
+          traces = [
+            {{ x: gbMethods, y: gbMethods.map(m => DATA.gen_baselines.methods[m].mean_dinucleotide_jsd), name: "Dinucleotide JSD (lower=natural)", type: "bar", marker: {{ color: "#f97316" }} }},
+            {{ x: gbMethods, y: gbMethods.map(m => DATA.gen_baselines.methods[m].mean_top5_diversity), name: "Top-5 Edit Diversity", type: "bar", marker: {{ color: "#a855f7" }} }}
+          ];
+          yTitle = "Divergence / Diversity";
+        }} else if (metricMode === "gc") {{
+          traces = [
+            {{ x: gbMethods, y: gbMethods.map(m => DATA.gen_baselines.methods[m].mean_final_gc * 100), name: "Final GC% (Target: 50%)", type: "bar", marker: {{ color: "#14b8a6" }} }}
+          ];
+          yTitle = "GC Content (%)";
+        }} else {{
+          traces = [
+            {{ x: gbMethods, y: gbMethods.map(m => DATA.gen_baselines.methods[m].heldout_critic_delta_hepg2), name: "Held-Out Critic ΔHepG2", type: "bar", marker: {{ color: "#3b82f6" }} }},
+            {{ x: gbMethods, y: gbMethods.map(m => DATA.gen_baselines.methods[m].heldout_critic_specificity_margin), name: "Held-Out Specificity Margin", type: "bar", marker: {{ color: "#22c55e" }} }}
+          ];
+        }}
+        Plotly.newPlot("genBaselinesChart", traces, {{
+          paper_bgcolor: t2.paper_bgcolor,
+          plot_bgcolor: t2.plot_bgcolor,
+          font: t2.font,
+          barmode: "group",
+          xaxis: ax2,
+          yaxis: {{ ...ax2, title: yTitle }},
+          margin: {{ t: 20, r: 20, b: 45, l: 55 }}
+        }}, {{ responsive: true }});
+      }};
+      window.renderGenBaselines(window.__gbMetricMode || "activity");
     }}
 
     // Theme initialization & toggle
@@ -634,15 +678,94 @@ def main() -> None:
     }});
 
     const cSeq = cd.designed_sequence;
-    const cMut = new Set();
+    const cMeta = {{}};
     cd.edits.forEach(e => {{
       if (e.type === "motif_insertion") {{
-        for (let k = e.pos; k < e.pos + e.inserted.length; k++) cMut.add(k);
+        for (let k = e.pos; k < e.pos + e.inserted.length; k++) {{
+          cMeta[k] = `Motif Insertion: ${{e.tf_name}} (${{e.motif_id}}) | span=${{e.pos}}..${{e.pos + e.inserted.length - 1}} | seq=${{e.inserted}} | HepG2 log2FC=${{e.target_log2fc.toFixed(4)}}`;
+        }}
       }} else {{
-        cMut.add(e.pos);
+        cMeta[e.pos] = `ISM Point Mutation (Step ${{e.step}}): ${{e.change}} @ pos ${{e.pos}} | HepG2 log2FC=${{e.target_log2fc.toFixed(4)}}`;
       }}
     }});
-    document.getElementById("cellSeqDiff").innerHTML = cSeq.split("").map((ch, idx) => cMut.has(idx) ? `<span class="mut">${{ch}}</span>` : ch).join("");
+    const cellDiffEl = document.getElementById("cellSeqDiff");
+    const cellLensEl = document.getElementById("cellSeqLens");
+    cellDiffEl.innerHTML = cSeq.split("").map((ch, idx) => {{
+      if (cMeta[idx]) {{
+        return `<span class="mut" data-pos="${{idx}}" style="cursor:pointer;">${{ch}}</span>`;
+      }}
+      return `<span data-pos="${{idx}}">${{ch}}</span>`;
+    }}).join("");
+
+    cellDiffEl.addEventListener("mouseover", (ev) => {{
+      const pos = ev.target && ev.target.dataset && ev.target.dataset.pos;
+      if (pos === undefined) return;
+      const idx = parseInt(pos, 10);
+      if (cMeta[idx]) {{
+        cellLensEl.textContent = `[pos ${{idx}} bp] ${{cMeta[idx]}} | Overall IG Motif Enrichment: ${{cd.ig_verification.fold_enrichment_over_uniform}}x`;
+      }} else {{
+        cellLensEl.textContent = `[pos ${{idx}} bp] Unmodified seed base '${{cSeq[idx]}}' | Target: ${{cd.design_spec.target_cell}} (+${{cd.delta_target_log2fc.toFixed(4)}} Δlog2FC)`;
+      }}
+    }});
+
+    document.getElementById("downloadFastaBtn").addEventListener("click", () => {{
+      const header = `>ReguLens_HepG2_Designed_Enhancer_200bp | target=${{cd.design_spec.target_cell}} | delta_log2FC=+${{cd.delta_target_log2fc}} | margin=+${{cd.specificity_margin}} | GC=${{(cd.final_gc*100).toFixed(1)}}% | IG_enrichment=${{cd.ig_verification.fold_enrichment_over_uniform}}x`;
+      const fasta = `${{header}}\\n${{cSeq}}\\n`;
+      const blob = new Blob([fasta], {{ type: "text/plain;charset=utf-8" }});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "ReguLens_HepG2_Designed_Enhancer.fasta";
+      a.click();
+      URL.revokeObjectURL(url);
+    }});
+
+    // Searchable JASPAR Motif Explorer
+    const jSearch = document.getElementById("jasparSearchInput");
+    const jClass = document.getElementById("jasparClassSelect");
+    const jSort = document.getElementById("jasparSortSelect");
+    const jWrap = document.getElementById("jasparTableWrap");
+    function renderJasparTable() {{
+      const rows = (DATA.jaspar && DATA.jaspar[jClass.value]) ? [...DATA.jaspar[jClass.value]] : [];
+      const q = (jSearch.value || "").toLowerCase().trim();
+      const filtered = rows.filter(r => !q || String(r.tf_name).toLowerCase().includes(q));
+      const sortKey = jSort.value;
+      filtered.sort((a, b) => sortKey === "odds_ratio" ? (b[sortKey] - a[sortKey]) : (a[sortKey] - b[sortKey]));
+      if (!filtered.length) {{
+        jWrap.innerHTML = `<p style="color:var(--muted); font-size:0.85rem;">No matching JASPAR motifs found.</p>`;
+        return;
+      }}
+      const bodyRows = filtered.map(r => `<tr>
+        <td style="padding:6px 8px; border-bottom:1px solid var(--border);"><strong>${{r.tf_name}}</strong></td>
+        <td style="padding:6px 8px; border-bottom:1px solid var(--border); text-align:right;">${{r.fg_hits}}</td>
+        <td style="padding:6px 8px; border-bottom:1px solid var(--border); text-align:right;">${{r.bg_hits}}</td>
+        <td style="padding:6px 8px; border-bottom:1px solid var(--border); text-align:right;">${{Number(r.odds_ratio).toFixed(2)}}x</td>
+        <td style="padding:6px 8px; border-bottom:1px solid var(--border); text-align:right;">${{Number(r.p_value).toExponential(2)}}</td>
+        <td style="padding:6px 8px; border-bottom:1px solid var(--border); text-align:right;">${{Number(r.fdr_q).toFixed(3)}}</td>
+      </tr>`).join("");
+      jWrap.innerHTML = `<table style="width:100%; border-collapse:collapse; font-size:0.84rem;">
+        <thead><tr style="background:var(--surface-alt); text-align:left;">
+          <th style="padding:6px 8px; border-bottom:1px solid var(--border);">TF Motif</th>
+          <th style="padding:6px 8px; border-bottom:1px solid var(--border); text-align:right;">FG Hits</th>
+          <th style="padding:6px 8px; border-bottom:1px solid var(--border); text-align:right;">BG Hits</th>
+          <th style="padding:6px 8px; border-bottom:1px solid var(--border); text-align:right;">Odds Ratio</th>
+          <th style="padding:6px 8px; border-bottom:1px solid var(--border); text-align:right;">p-value</th>
+          <th style="padding:6px 8px; border-bottom:1px solid var(--border); text-align:right;">FDR q</th>
+        </tr></thead><tbody>${{bodyRows}}</tbody></table>`;
+    }}
+    jSearch.addEventListener("input", renderJasparTable);
+    jClass.addEventListener("change", renderJasparTable);
+    jSort.addEventListener("change", renderJasparTable);
+    renderJasparTable();
+
+    // Generative Baselines Metric Switcher
+    document.querySelectorAll(".gb-metric-btn").forEach(btn => {{
+      btn.addEventListener("click", () => {{
+        window.__gbMetricMode = btn.dataset.metric;
+        document.querySelectorAll(".gb-metric-btn").forEach(b => b.style.opacity = b === btn ? "1" : "0.65");
+        window.renderGenBaselines(window.__gbMetricMode);
+      }});
+    }});
   </script>
 </body>
 </html>

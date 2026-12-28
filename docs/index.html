@@ -4,9 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ReguLens — Interactive Research Dashboard</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
   <style>
     :root {
@@ -15,12 +12,11 @@
       --surface-alt: #f8fafc;
       --text: #0f172a;
       --muted: #64748b;
-      --subtext: #475569;
       --border: #e2e8f0;
       --accent: #2563eb;
       --accent-soft: #eff6ff;
       --success: #16a34a;
-      --mut-bg: #dcfce7;
+      --mut-bg: #bbf7d0;
       --mut-text: #14532d;
       --code-bg: #0f172a;
       --code-text: #e2e8f0;
@@ -32,7 +28,6 @@
       --surface-alt: #1e293b;
       --text: #f1f5f9;
       --muted: #94a3b8;
-      --subtext: #cbd5e1;
       --border: #1f2937;
       --accent: #60a5fa;
       --accent-soft: rgba(59, 130, 246, 0.14);
@@ -43,7 +38,6 @@
       --code-text: #e2e8f0;
       --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
     }
-    html { scroll-behavior: smooth; }
     * { box-sizing: border-box; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
@@ -94,145 +88,91 @@
       color: #f8fafc;
     }
     .theme-btn:hover { background: rgba(255, 255, 255, 0.22); }
-    .jump-bar { position: sticky; top: 0; z-index: 40; background: var(--surface); border-bottom: 1px solid var(--border); box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04); }
-    .jump-inner { max-width: 1200px; margin: 0 auto; padding: 8px 32px; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: thin; }
-    @media (max-width: 640px) { .jump-inner { padding: 8px 16px; } }
-    .jump-link { padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 600; text-decoration: none; color: var(--subtext); background: var(--surface-alt); border: 1px solid var(--border); white-space: nowrap; transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease; }
-    .jump-link:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
-    .prov-badge { display: inline-block; font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; padding: 2px 8px; border-radius: 999px; background: var(--surface-alt); color: var(--muted); border: 1px solid var(--border); margin-left: 8px; vertical-align: middle; }
-    .prov-badge.sim { color: var(--accent); border-color: rgba(37, 99, 235, 0.35); background: var(--accent-soft); }
-    .container { max-width: 1200px; margin: 28px auto; padding: 0 32px 48px; }
-    @media (max-width: 640px) { .container { padding: 0 16px 36px; } }
+    .container { max-width: 1240px; margin: 24px auto; padding: 0 20px 36px; }
     .cards {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 18px;
-      margin-bottom: 30px;
+      gap: 14px;
+      margin-bottom: 24px;
     }
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 18px 20px;
+      padding: 16px 18px;
       box-shadow: var(--shadow);
       transition: transform 0.15s ease;
     }
-    .card.hero-teal { border-top: 3px solid #0d9488; }
-    .card.hero-indigo { border-top: 3px solid #4f46e5; }
     .card:hover { transform: translateY(-2px); }
     .card .label { font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }
     .card .val { font-size: 24px; font-weight: 700; margin-top: 6px; color: var(--text); }
-    .card .sub { font-size: 12px; color: var(--subtext); margin-top: 5px; line-height: 1.4; font-weight: 500; }
+    .card .sub { font-size: 12px; color: var(--success); margin-top: 4px; line-height: 1.4; }
     .panel {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 24px;
-      margin-bottom: 28px;
+      padding: 20px;
+      margin-bottom: 22px;
       box-shadow: var(--shadow);
-      min-width: 0;
-      scroll-margin-top: 56px;
     }
     .panel h2 {
-      margin: 0 0 16px 0;
+      margin: 0 0 14px 0;
       font-size: 17px;
       font-weight: 650;
       border-bottom: 1px solid var(--border);
       padding-bottom: 10px;
       color: var(--text);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
     }
-    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 24px; margin-bottom: 28px; }
-    .grid2 .panel { margin-bottom: 0; }
+    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 20px; }
     @media (max-width: 560px) { .grid2 { grid-template-columns: 1fr; } }
     .seq-box {
-      font-family: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 12.5px;
       background: var(--surface-alt);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 14px 16px;
-      line-height: 1.85;
-      overflow-x: auto;
+      padding: 12px;
+      word-break: break-all;
+      line-height: 1.75;
     }
-    .seq-line { display: flex; gap: 14px; align-items: baseline; white-space: nowrap; }
-    .seq-num { color: var(--muted); font-size: 11px; min-width: 56px; text-align: right; user-select: none; flex-shrink: 0; }
-    .seq-tag { font-size: 10.5px; font-weight: 700; min-width: 30px; color: var(--muted); user-select: none; flex-shrink: 0; }
-    .seq-bases { letter-spacing: 0.03em; }
-    .seq-block { margin-bottom: 8px; }
-    .seq-block:last-child { margin-bottom: 0; }
-    .base-ch { cursor: pointer; border-radius: 2px; }
-    .base-ch:hover { outline: 1px solid var(--accent); }
-    .mut { background-color: var(--mut-bg); color: var(--mut-text); font-weight: 700; padding: 1px 2px; border-radius: 2px; }
-    .mut-motif { background-color: #dbeafe; color: #1e3a8a; font-weight: 700; padding: 1px 2px; border-radius: 2px; }
-    .mut-active { background-color: #fef08a; color: #713f12; font-weight: 700; padding: 1px 2px; border-radius: 2px; outline: 2px solid #eab308; }
-    [data-theme="dark"] .mut-motif { background-color: #1e3a8a; color: #dbeafe; }
-    [data-theme="dark"] .mut-active { background-color: #854d0e; color: #fef08a; outline-color: #facc15; }
-    .wt-base { color: var(--muted); }
-    .sim-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 8px; background: var(--surface-alt); border: 1px solid var(--border); margin-bottom: 12px; }
-    .sim-btn { padding: 5px 11px; font-size: 12px; font-weight: 600; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; }
-    .sim-btn:hover { border-color: var(--accent); color: var(--accent); }
-    .sim-btn.playing { background: var(--accent); color: #fff; border-color: var(--accent); }
-    .sim-slider { flex: 1; min-width: 140px; accent-color: var(--accent); cursor: pointer; }
-    .sim-readout { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 12px; font-weight: 600; color: var(--accent); background: var(--accent-soft); padding: 4px 10px; border-radius: 6px; }
-    .filter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
-    .filter-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600; cursor: pointer; border: 1px solid var(--border); background: var(--surface-alt); color: var(--subtext); opacity: 0.55; transition: opacity 0.15s ease, border-color 0.15s ease; }
-    .filter-pill.active { opacity: 1; border-color: var(--accent); color: var(--text); }
-    .swatch { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
-    .inspector-card { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 12px; padding: 8px 12px; border-radius: 8px; background: var(--surface-alt); border: 1px solid var(--border); color: var(--subtext); margin-top: 8px; }
-    .motif-chip { padding: 4px 10px; font-size: 11.5px; font-weight: 600; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-alt); color: var(--subtext); cursor: pointer; }
-    .motif-chip.active, .motif-chip:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+    .mut { background: var(--mut-bg); color: var(--mut-text); font-weight: 700; padding: 1px 3px; border-radius: 3px; }
     .note {
       background: var(--accent-soft);
       border-left: 4px solid var(--accent);
       padding: 10px 14px;
       font-size: 13px;
       border-radius: 6px;
-      margin-top: 12px;
+      margin-top: 10px;
       line-height: 1.5;
     }
-    .input-field { padding: 10px 12px; font-size: 13.5px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-alt); color: var(--text); }
-    .btn-primary { padding: 10px 16px; font-size: 13px; font-weight: 600; background: var(--accent); color: #fff; border: none; border-radius: 8px; cursor: pointer; }
+    .input-field {
+      padding: 10px 12px;
+      font-size: 13.5px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+    .btn-primary {
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
     .btn-primary:disabled { opacity: 0.6; cursor: wait; }
-    details.advanced-key { margin-bottom: 12px; border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; background: var(--surface-alt); }
-    details.advanced-key summary { cursor: pointer; font-size: 12.5px; font-weight: 600; color: var(--subtext); user-select: none; }
-    .schema-wrap { position: relative; margin-bottom: 10px; }
-    .schema-wrap.has-warning pre.schema { border-color: #f59e0b; box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.35); }
-    .schema-actions { position: absolute; top: 10px; right: 10px; display: flex; gap: 6px; }
-    .copy-btn { padding: 4px 10px; font-size: 11.5px; font-weight: 600; background: rgba(255, 255, 255, 0.12); color: #e2e8f0; border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 6px; cursor: pointer; }
-    .copy-btn:hover { background: rgba(255, 255, 255, 0.22); }
-    pre.schema { background: var(--code-bg); color: var(--code-text); padding: 16px; padding-right: 150px; border-radius: 8px; font-family: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; line-height: 1.55; overflow-x: auto; border: 1px solid var(--border); margin: 0; }
-    .json-key { color: #93c5fd; }
-    .json-str { color: #86efac; }
-    .json-num { color: #fcd34d; }
-    .json-bool { color: #f9a8d4; }
-    .json-null { color: #94a3b8; }
-    .preset-bar, .diff-header, .comp-pills, .motif-track { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-    .preset-bar { margin-bottom: 10px; }
-    .diff-header { justify-content: space-between; margin: 12px 0 8px; }
-    .comp-pills { margin-bottom: 10px; }
-    .motif-track { font-size: 12px; padding: 8px 12px; border-radius: 8px; background: var(--surface-alt); border: 1px solid var(--border); margin-bottom: 10px; color: var(--subtext); }
-    .preset-label { font-size: 12px; font-weight: 600; color: var(--muted); }
-    .preset-chip { padding: 5px 11px; font-size: 12px; font-weight: 500; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-alt); color: var(--subtext); cursor: pointer; }
-    .preset-chip:hover { border-color: var(--accent); color: var(--accent); }
-    .status-pill { display: inline-flex; align-items: center; padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; border: 1px solid var(--border); white-space: nowrap; }
-    .status-fallback { background: #f1f5f9; color: #334155; border-color: #cbd5e1; }
-    .status-llm { background: #dcfce7; color: #166534; border-color: #86efac; }
-    .status-warn { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
-    [data-theme="dark"] .status-fallback { background: #1e293b; color: #cbd5e1; border-color: #334155; }
-    [data-theme="dark"] .status-llm { background: #14532d; color: #dcfce7; border-color: #166534; }
-    [data-theme="dark"] .status-warn { background: #78350f; color: #fef3c7; border-color: #b45309; }
-    .repro-bar { display: flex; flex-wrap: wrap; gap: 12px; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 11.5px; color: var(--subtext); background: var(--surface-alt); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; margin-bottom: 16px; }
-    .diff-toggle { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface-alt); }
-    .diff-btn { padding: 5px 11px; font-size: 12px; font-weight: 600; border: none; background: transparent; color: var(--subtext); cursor: pointer; }
-    .diff-btn.active { background: var(--accent); color: #fff; }
-    .comp-pill { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 11.5px; padding: 4px 9px; border-radius: 6px; background: var(--surface-alt); border: 1px solid var(--border); color: var(--subtext); }
-    .stale-banner { display: none; font-size: 12px; padding: 7px 12px; border-radius: 6px; margin-bottom: 10px; background: #fef3c7; color: #92400e; border-left: 4px solid #f59e0b; }
-    [data-theme="dark"] .stale-banner { background: rgba(245, 158, 11, 0.14); color: #fcd34d; }
+    pre.schema {
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 14px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+    }
   </style>
 </head>
 <body>
@@ -251,157 +191,106 @@
     </div>
   </header>
 
-  <nav class="jump-bar" aria-label="Section quick jump">
-    <div class="jump-inner">
-      <a class="jump-link" href="#sec1">1. Efficiency Pareto</a>
-      <a class="jump-link" href="#sec2">2. F1 Breakdown</a>
-      <a class="jump-link" href="#sec3">3. Unseen Chr</a>
-      <a class="jump-link" href="#sec4">4. Calibration</a>
-      <a class="jump-link" href="#sec5">5. Motifs</a>
-      <a class="jump-link" href="#sec6">6. NL Trajectory</a>
-      <a class="jump-link" href="#sec7">7. MPRA &amp; DeepSTARR</a>
-      <a class="jump-link" href="#sec8">8. HepG2 Design</a>
-      <a class="jump-link" href="#sec9">9. Live Parser</a>
-      <a class="jump-link" href="#sec10">10. Baselines</a>
-    </div>
-  </nav>
-
   <div class="container">
     <div class="cards">
       <div class="card"><div class="label">GRCh38 Dataset Scale</div><div class="val">63,507</div><div class="sub">Non-overlapping 300-bp seqs</div></div>
-      <div class="card hero-teal"><div class="label">Best Test Macro-F1</div><div class="val">0.6685</div><div class="sub">hybrid_transformer (0.6892&plusmn;0.0120 3-seed)</div></div>
-      <div class="card hero-indigo"><div class="label">vs. NT-v2-50M (53.67M)</div><div class="val">252&times; smaller</div><div class="sub">Matches fine-tuned NT (0.6660 F1)</div></div>
+      <div class="card"><div class="label">Best Test Macro-F1</div><div class="val">0.6685</div><div class="sub">hybrid_transformer (0.6892&plusmn;0.0120 3-seed)</div></div>
+      <div class="card"><div class="label">vs. NT-v2-50M (53.67M)</div><div class="val">252&times; smaller</div><div class="sub">Matches fine-tuned NT (0.6660 F1)</div></div>
       <div class="card"><div class="label">10-Fold LOCO-CV</div><div class="val">0.6671 &plusmn; 0.0088</div><div class="sub">AUROC 0.8360 &plusmn; 0.0069 (chr1–22+X)</div></div>
-      <div class="card hero-teal"><div class="label">MPRA Fine-Tuned (400K)</div><div class="val">r = 0.6590</div><div class="sub">n=30,000 test (up from 0.1747)</div></div>
+      <div class="card"><div class="label">MPRA Fine-Tuned (400K)</div><div class="val">r = 0.6590</div><div class="sub">n=30,000 test (up from 0.1747)</div></div>
       <div class="card"><div class="label">HepG2 vs K562 AUROC</div><div class="val">0.8480</div><div class="sub">Differential elements (n=2,853)</div></div>
       <div class="card"><div class="label">DeepSTARR (402K)</div><div class="val">r = 0.7195</div><div class="sub">Dev 0.675 / Hk 0.764 (n=41,186)</div></div>
-      <div class="card hero-indigo"><div class="label">Cell-Type NL Design</div><div class="val">+1.24 margin</div><div class="sub">HepG2-specific, 47.0% GC (+0.41 critic)</div></div>
+      <div class="card"><div class="label">Cell-Type NL Design</div><div class="val">+1.24 margin</div><div class="sub">HepG2-specific, 47.0% GC (+0.41 critic)</div></div>
       <div class="card"><div class="label">Ensemble NL Design</div><div class="val">5.17&times; IG</div><div class="sub">Dinucleotide JSD 0.00288 (n=20)</div></div>
     </div>
 
     <div class="grid2">
-      <div id="sec1" class="panel"><h2><span>1. Model Efficiency Pareto (Params vs. Macro-F1)</span><span class="prov-badge">Exact Repo Metric</span></h2><div id="paretoChart" style="height:350px;"></div></div>
-      <div id="sec2" class="panel"><h2><span>2. Per-Class Test F1 Breakdown</span><span class="prov-badge">Exact Repo Metric</span></h2><div id="perClassChart" style="height:350px;"></div></div>
+      <div class="panel"><h2>1. Model Efficiency Pareto (Params vs. Macro-F1)</h2><div id="paretoChart" style="height:350px;"></div></div>
+      <div class="panel"><h2>2. Per-Class Test F1 Breakdown</h2><div id="perClassChart" style="height:350px;"></div></div>
     </div>
 
     <div class="grid2">
-      <div id="sec3" class="panel">
-        <h2><span>3. Unseen Chromosome Generalization</span><span class="prov-badge">Exact Repo Metric</span></h2>
-        <div id="modelFilterBar3" class="filter-bar"></div>
-        <div id="chromChart" style="height:330px;"></div>
-      </div>
-      <div id="sec4" class="panel">
-        <h2><span>4. Calibration ECE (Before vs. After Temp Scaling)</span><span class="prov-badge">Exact Repo Metric</span></h2>
-        <div id="modelFilterBar4" class="filter-bar"></div>
-        <div id="eceChart" style="height:330px;"></div>
-      </div>
+      <div class="panel"><h2>3. Unseen Chromosome Generalization</h2><div id="chromChart" style="height:350px;"></div></div>
+      <div class="panel"><h2>4. Calibration ECE (Before vs. After Temp Scaling)</h2><div id="eceChart" style="height:350px;"></div></div>
     </div>
 
-    <div id="sec5" class="panel">
-      <h2><span>5. Cross-Model JASPAR Motif Hypotheses (Top-2 IG Windows, n=60)</span><span class="prov-badge">Exact Repo Metric</span></h2>
+    <div class="panel">
+      <h2>5. Cross-Model JASPAR Motif Hypotheses (Top-2 IG Windows, n=60)</h2>
       <div id="motifChart" style="height:360px;"></div>
+      <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <input id="jasparSearchInput" class="input-field" type="text" placeholder="Filter TF motif (e.g., SP1, ETS1, NRF1, AP-1)..." style="flex:1; min-width:200px;" />
+        <select id="jasparClassSelect" class="input-field" style="min-width:190px;">
+          <option value="promoter_vs_background_top15">Promoter vs. Background</option>
+          <option value="enhancer_vs_background_top15">Enhancer vs. Background</option>
+        </select>
+        <select id="jasparSortSelect" class="input-field" style="min-width:160px;">
+          <option value="odds_ratio">Sort: Odds Ratio</option>
+          <option value="p_value">Sort: p-value</option>
+          <option value="fdr_q">Sort: FDR q-value</option>
+        </select>
+      </div>
+      <div id="jasparTableWrap" style="margin-top:10px; overflow-x:auto;"></div>
       <div class="note"><strong>Scientific Caveat:</strong> High nucleotide attribution and JASPAR motif similarity represent model-generated hypotheses, not experimentally validated <em>in-vivo</em> transcription factor binding.</div>
     </div>
 
-    <div id="sec6" class="panel">
-      <h2><span>6. Natural-Language-Guided DNA Design Trajectory (GRCh38 3-Class)</span><span class="prov-badge sim">Precomputed Trajectory</span></h2>
-      <div class="sim-bar">
-        <button id="trajPlayBtn" class="sim-btn" type="button">&#9654; Auto-Play</button>
-        <button id="trajPrevBtn" class="sim-btn" type="button">Prev</button>
-        <button id="trajNextBtn" class="sim-btn" type="button">Next (+1)</button>
-        <button id="trajResetBtn" class="sim-btn" type="button">Reset</button>
-        <input id="trajSlider" class="sim-slider" type="range" min="0" max="10" value="10" />
-        <span id="trajReadout" class="sim-readout">Step 10/10 &bull; P(enhancer) = 0.7609</span>
-      </div>
-      <div id="designChart" style="height:300px;"></div>
+    <div class="panel">
+      <h2>6. Natural-Language-Guided DNA Design Trajectory (GRCh38 3-Class)</h2>
+      <div id="designChart" style="height:320px;"></div>
       <p><strong>Prompt:</strong> <code id="nlPrompt"></code></p>
-      <div class="filter-bar" id="motifChips6"></div>
+      <p><strong>Designed Sequence (300 bp, mutated bases highlighted in green):</strong></p>
       <div id="seqDiff" class="seq-box"></div>
-      <div id="seqInspector6" class="inspector-card">Click any motif chip above or any nucleotide base to inspect exact 1-based coordinates &amp; WT vs. Mutated status.</div>
     </div>
 
     <div class="grid2">
-      <div id="sec7" class="panel">
-        <h2><span>7. Multi-Domain Activity: MPRA &amp; DeepSTARR</span><span class="prov-badge">Exact Repo Metric</span></h2>
+      <div class="panel">
+        <h2>7. Multi-Domain Activity: MPRA &amp; DeepSTARR</h2>
         <div id="mpraChart" style="height:340px;"></div>
         <div class="note"><strong>Cross-Assay Generalization:</strong> <code>hybrid_transformer</code> achieves <strong>r=0.6590</strong> on human MPRA (n=30,000; HepG2-vs-K562 AUROC=0.8480) and <strong>r=0.7195</strong> on DeepSTARR enhancers (Dev r=0.6750, Hk r=0.7640; n=41,186 test).</div>
       </div>
-      <div id="sec8" class="panel">
-        <h2><span>8. Cell-Type NL Design: HepG2-Specific Enhancer</span><span class="prov-badge">Exact Repo Metric</span></h2>
-        <div class="diff-header" style="margin:0 0 8px;">
-          <div class="diff-toggle">
-            <button id="btnCellGrouped" class="diff-btn active" type="button">Seed vs. Designed</button>
-            <button id="btnCellDelta" class="diff-btn" type="button">Delta (&Delta;log2FC) &amp; +1.2420 Margin</button>
-          </div>
-        </div>
-        <div id="cellDesignChart" style="height:310px;"></div>
+      <div class="panel">
+        <h2>8. Cell-Type NL Design: HepG2-Specific Enhancer</h2>
+        <div id="cellDesignChart" style="height:340px;"></div>
         <div class="note"><strong>Held-Out Critic Transfer (n=20):</strong> Off-target <code>K562</code> &amp; <code>SKNSH</code> stay suppressed (&le;0.30 log2FC) while <code>HepG2</code> reaches +1.53 log2FC (margin +1.2420, GC 47.0%), transferring positively to an independent <code>scgram_cnn</code> MPRA critic (<strong>+0.4067 &Delta;log2FC</strong>).</div>
       </div>
     </div>
 
-    <div id="sec9" class="panel">
-      <h2><span>9. Live Natural-Language Constraint Parser &amp; Reference Sequence Diff</span><span class="prov-badge sim">Precomputed Trajectory</span></h2>
-      <p>Enter any biological prompt below to parse constraints into a strict JSON schema using the deterministic browser parser, or expand <em>Advanced</em> to use your own Groq API key with <code>openai/gpt-oss-20b</code>:</p>
-      <div class="preset-bar">
-        <span class="preset-label">Presets:</span>
-        <button class="preset-chip" type="button" data-prompt="Design a HepG2-specific enhancer with HNF4A and ETS1 motifs, low K562 activity, around 50% GC">HepG2-specific (HNF4A + ETS1)</button>
-        <button class="preset-chip" type="button" data-prompt="Design a neuronal SKNSH enhancer with REST and SP1 motifs, suppress K562, around 55% GC">Neuronal SKNSH (REST + SP1, suppress K562)</button>
-        <button class="preset-chip" type="button" data-prompt="Design an erythroid K562-only enhancer with GATA1 and AP-1 motifs around 45% GC">Erythroid K562-only (GATA1 + AP-1)</button>
-      </div>
-      <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:10px;">
-        <input id="livePromptInput" class="input-field" type="text" style="flex:1; min-width:260px;" />
+    <div class="panel">
+      <h2>9. Live Natural-Language Constraint Parser (Groq LLM + Browser Fallback) &amp; Sequence Diff</h2>
+      <p>Enter any biological prompt below. Optionally paste a <strong>Groq API Key</strong> (stored only in your browser's <code>localStorage</code>, never sent to our repo) to parse complex biological synonyms with <code>openai/gpt-oss-20b</code>, or use the built-in browser parser:</p>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+        <input id="groqKeyInput" class="input-field" type="password" placeholder="Optional: Groq API Key (gsk_...) for live LLM parsing" style="flex:1; min-width:240px;" />
         <button id="llmParseBtn" class="btn-primary" type="button">Parse with Groq LLM</button>
-        <span id="parserStatusPill" class="status-pill status-fallback">Fallback Mode (Browser Rules)</span>
       </div>
-      <details class="advanced-key">
-        <summary>Advanced: Use your own Groq API Key (stored only in browser localStorage)</summary>
-        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
-          <input id="groqKeyInput" class="input-field" type="password" placeholder="Groq API Key (gsk_...)" style="flex:1; min-width:240px;" />
-        </div>
-      </details>
-      <div id="schemaWrap" class="schema-wrap">
-        <div class="schema-actions">
-          <button id="resetSchemaBtn" class="copy-btn" type="button">Reset</button>
-          <button id="copySchemaBtn" class="copy-btn" type="button">Copy JSON</button>
-        </div>
-        <pre id="liveSchemaOut" class="schema"></pre>
+      <input id="livePromptInput" class="input-field" type="text" style="width:100%; margin-bottom:12px;" />
+      <pre id="liveSchemaOut" class="schema"></pre>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:8px;">
+        <p style="margin:0;"><strong>Designed Cell-Type Sequence (200 bp, hover any base/motif for edit &amp; IG lens):</strong></p>
+        <button id="downloadFastaBtn" class="btn-primary" type="button" style="padding:5px 12px; font-size:0.82rem;">Download Annotated FASTA</button>
       </div>
-      <div id="reproBar" class="repro-bar"></div>
-
-      <div class="diff-header">
-        <strong>Reference Designed Sequence (200 bp, HepG2-Specific MPRA Optimization)</strong>
-        <div class="diff-toggle">
-          <button id="btnDiffView" class="diff-btn active" type="button">Diff View (WT vs. Designed)</button>
-          <button id="btnHighlightView" class="diff-btn" type="button">Highlights Only</button>
-        </div>
-      </div>
-      <div id="staleBanner" class="stale-banner">
-        Prompt modified — showing the pre-computed HepG2 reference design (200 bp) below; live in-browser sequence re-optimization is not run in static HTML.
-      </div>
-      <div id="compPills" class="comp-pills"></div>
-      <div id="motifTrack" class="motif-track"></div>
-      <div class="filter-bar" id="motifChips9"></div>
-      <div id="cellSeqDiff" class="seq-box"></div>
-      <div id="seqInspector9" class="inspector-card">Click any motif chip above or any nucleotide base to inspect exact 1-based coordinates &amp; WT vs. Mutated status.</div>
+      <div id="cellSeqDiff" class="seq-box" style="margin-top:8px;"></div>
+      <div id="cellSeqLens" class="note" style="margin-top:8px; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:0.82rem;">Hover over any highlighted green base or motif in the 200-bp sequence above to inspect position, edit type, motif identity, and predicted Δlog2FC.</div>
     </div>
 
-    <div id="sec10" class="panel">
-      <h2><span>10. Generative Design Baselines vs. ReguLens-Ensemble (Held-Out scgram_cnn Critic, n=20)</span><span class="prov-badge">Exact Repo Metric</span></h2>
-      <div id="genBaselinesChart" style="height:340px;"></div>
+    <div class="panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <h2 style="margin:0;">10. Generative Design Baselines vs. ReguLens-Ensemble (Held-Out scgram_cnn Critic, n=20)</h2>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn-primary gb-metric-btn" data-metric="activity" type="button" style="padding:4px 10px; font-size:0.8rem;">Activity &amp; Margin</button>
+          <button class="btn-primary gb-metric-btn" data-metric="realism" type="button" style="padding:4px 10px; font-size:0.8rem; opacity:0.65;">Realism &amp; Diversity</button>
+          <button class="btn-primary gb-metric-btn" data-metric="gc" type="button" style="padding:4px 10px; font-size:0.8rem; opacity:0.65;">GC Convergence</button>
+        </div>
+      </div>
+      <div id="genBaselinesChart" style="height:340px; margin-top:8px;"></div>
       <div class="note"><strong>Standard SOTA Baselines:</strong> Under identical evaluation budgets on 20 held-out MPRA test sequences, <code>ReguLens-Ensemble</code> outperforms <code>Random-Mut</code>, <code>PEX</code>, and <code>AdaLead</code> on both independent held-out <code>scgram_cnn</code> <strong>&Delta;HepG2 (+0.4067)</strong> and <strong>specificity margin (+0.1260 vs. +0.0171)</strong> while converging closest to the 50% GC target (47.34%).</div>
     </div>
   </div>
 
   <script>
-    const DATA = {"phase4": {"config": "configs/kaggle_gpu.yaml", "device": "cuda", "dnabert2_audit": {"model_id": "zhihan1996/DNABERT-2-117M", "approx_params": 117000000, "transformers_installed": true, "triton_installed": true, "einops_installed": true, "notes": "DNABERT-2 (~117M params) requires ~470MB weights and either triton or scGRAM's SDPA patch (benchmarks/run_deep.py). Suitable for Kaggle GPU, not local CPU."}, "models": {"scgram_cnn": {"model": "scgram_cnn", "n_params": 897859, "epochs": 25, "device": "cuda", "use_amp": true, "train_time_sec": 138.07, "peak_memory_mb": 135.14, "history": [{"epoch": 1, "train_loss": 0.3006, "val_macro_f1": 0.585, "val_auroc": 0.8309}, {"epoch": 2, "train_loss": 0.2796, "val_macro_f1": 0.6726, "val_auroc": 0.8533}, {"epoch": 3, "train_loss": 0.2627, "val_macro_f1": 0.366, "val_auroc": 0.8272}, {"epoch": 4, "train_loss": 0.2447, "val_macro_f1": 0.6324, "val_auroc": 0.8534}, {"epoch": 5, "train_loss": 0.2279, "val_macro_f1": 0.5102, "val_auroc": 0.8619}, {"epoch": 6, "train_loss": 0.2077, "val_macro_f1": 0.6468, "val_auroc": 0.8564}, {"epoch": 7, "train_loss": 0.1861, "val_macro_f1": 0.5159, "val_auroc": 0.8541}, {"epoch": 8, "train_loss": 0.1651, "val_macro_f1": 0.633, "val_auroc": 0.8531}, {"epoch": 9, "train_loss": 0.1468, "val_macro_f1": 0.6678, "val_auroc": 0.8567}, {"epoch": 10, "train_loss": 0.1281, "val_macro_f1": 0.6211, "val_auroc": 0.8577}, {"epoch": 11, "train_loss": 0.1129, "val_macro_f1": 0.6252, "val_auroc": 0.8484}, {"epoch": 12, "train_loss": 0.0998, "val_macro_f1": 0.5944, "val_auroc": 0.8491}, {"epoch": 13, "train_loss": 0.0857, "val_macro_f1": 0.6053, "val_auroc": 0.8543}, {"epoch": 14, "train_loss": 0.0734, "val_macro_f1": 0.658, "val_auroc": 0.8509}, {"epoch": 15, "train_loss": 0.0615, "val_macro_f1": 0.5558, "val_auroc": 0.8395}, {"epoch": 16, "train_loss": 0.0502, "val_macro_f1": 0.6107, "val_auroc": 0.8486}, {"epoch": 17, "train_loss": 0.041, "val_macro_f1": 0.4895, "val_auroc": 0.8361}, {"epoch": 18, "train_loss": 0.0327, "val_macro_f1": 0.6533, "val_auroc": 0.8472}, {"epoch": 19, "train_loss": 0.0251, "val_macro_f1": 0.6478, "val_auroc": 0.8397}, {"epoch": 20, "train_loss": 0.02, "val_macro_f1": 0.6535, "val_auroc": 0.8404}, {"epoch": 21, "train_loss": 0.0153, "val_macro_f1": 0.6557, "val_auroc": 0.842}, {"epoch": 22, "train_loss": 0.0121, "val_macro_f1": 0.6533, "val_auroc": 0.8401}, {"epoch": 23, "train_loss": 0.0098, "val_macro_f1": 0.6576, "val_auroc": 0.8433}, {"epoch": 24, "train_loss": 0.0077, "val_macro_f1": 0.6563, "val_auroc": 0.8425}, {"epoch": 25, "train_loss": 0.0073, "val_macro_f1": 0.6543, "val_auroc": 0.8416}], "val": {"accuracy": 0.7005714285714286, "macro_f1": 0.6726440765549078, "weighted_f1": 0.7046694196323913, "auroc_macro": 0.8533429070000998, "auprc_macro": 0.7120576055196004, "auprc_per_class": {"background": 0.8259573651682385, "promoter": 0.8833348282932498, "enhancer": 0.42688062309731284}, "confusion_matrix": [[1033, 56, 299], [125, 1029, 174], [261, 133, 390]], "per_class": {"background": {"precision": 0.7279774489076815, "recall": 0.7442363112391931, "f1-score": 0.7360171001068757, "support": 1388.0}, "promoter": {"precision": 0.8448275862068966, "recall": 0.7748493975903614, "f1-score": 0.8083267871170463, "support": 1328.0}, "enhancer": {"precision": 0.4519119351100811, "recall": 0.49744897959183676, "f1-score": 0.47358834244080145, "support": 784.0}}}, "test": {"accuracy": 0.6961354530179656, "macro_f1": 0.6675127901969145, "weighted_f1": 0.7015823950786055, "auroc_macro": 0.8400414827462068, "auprc_macro": 0.7097618393476331, "auprc_per_class": {"background": 0.8792022798322505, "promoter": 0.7873778772048748, "enhancer": 0.46270536100577453}, "confusion_matrix": [[3391, 119, 926], [148, 960, 275], [681, 202, 1035]], "per_class": {"background": {"precision": 0.8035545023696683, "recall": 0.7644274120829576, "f1-score": 0.7835027726432532, "support": 4436.0}, "promoter": {"precision": 0.7494145199063232, "recall": 0.6941431670281996, "f1-score": 0.7207207207207207, "support": 1383.0}, "enhancer": {"precision": 0.46288014311270126, "recall": 0.5396246089676746, "f1-score": 0.49831487722676937, "support": 1918.0}}}}, "lightweight_cnn": {"model": "lightweight_cnn", "n_params": 51203, "epochs": 25, "device": "cuda", "use_amp": true, "train_time_sec": 105.89, "peak_memory_mb": 97.91, "history": [{"epoch": 1, "train_loss": 0.3251, "val_macro_f1": 0.5528, "val_auroc": 0.8146}, {"epoch": 2, "train_loss": 0.2998, "val_macro_f1": 0.6559, "val_auroc": 0.8317}, {"epoch": 3, "train_loss": 0.2922, "val_macro_f1": 0.626, "val_auroc": 0.8349}, {"epoch": 4, "train_loss": 0.2868, "val_macro_f1": 0.6599, "val_auroc": 0.8446}, {"epoch": 5, "train_loss": 0.2827, "val_macro_f1": 0.6581, "val_auroc": 0.845}, {"epoch": 6, "train_loss": 0.2799, "val_macro_f1": 0.6742, "val_auroc": 0.8493}, {"epoch": 7, "train_loss": 0.2759, "val_macro_f1": 0.6616, "val_auroc": 0.8516}, {"epoch": 8, "train_loss": 0.2733, "val_macro_f1": 0.6579, "val_auroc": 0.8497}, {"epoch": 9, "train_loss": 0.2692, "val_macro_f1": 0.6676, "val_auroc": 0.8478}, {"epoch": 10, "train_loss": 0.2652, "val_macro_f1": 0.6635, "val_auroc": 0.845}, {"epoch": 11, "train_loss": 0.2614, "val_macro_f1": 0.6607, "val_auroc": 0.8468}, {"epoch": 12, "train_loss": 0.2584, "val_macro_f1": 0.6614, "val_auroc": 0.8501}, {"epoch": 13, "train_loss": 0.2524, "val_macro_f1": 0.6711, "val_auroc": 0.8511}, {"epoch": 14, "train_loss": 0.2489, "val_macro_f1": 0.6711, "val_auroc": 0.8456}, {"epoch": 15, "train_loss": 0.2455, "val_macro_f1": 0.6738, "val_auroc": 0.8494}, {"epoch": 16, "train_loss": 0.2425, "val_macro_f1": 0.6582, "val_auroc": 0.8489}, {"epoch": 17, "train_loss": 0.2388, "val_macro_f1": 0.6556, "val_auroc": 0.8475}, {"epoch": 18, "train_loss": 0.2333, "val_macro_f1": 0.6668, "val_auroc": 0.8485}, {"epoch": 19, "train_loss": 0.2319, "val_macro_f1": 0.6641, "val_auroc": 0.8461}, {"epoch": 20, "train_loss": 0.229, "val_macro_f1": 0.6635, "val_auroc": 0.8452}, {"epoch": 21, "train_loss": 0.2274, "val_macro_f1": 0.6565, "val_auroc": 0.845}, {"epoch": 22, "train_loss": 0.2254, "val_macro_f1": 0.6665, "val_auroc": 0.8459}, {"epoch": 23, "train_loss": 0.2226, "val_macro_f1": 0.6655, "val_auroc": 0.8456}, {"epoch": 24, "train_loss": 0.2246, "val_macro_f1": 0.6624, "val_auroc": 0.8452}, {"epoch": 25, "train_loss": 0.2226, "val_macro_f1": 0.6662, "val_auroc": 0.8464}], "val": {"accuracy": 0.7054285714285714, "macro_f1": 0.6742016103661075, "weighted_f1": 0.70683645091288, "auroc_macro": 0.8493401050731338, "auprc_macro": 0.7097781441393586, "auprc_per_class": {"background": 0.8220099879496288, "promoter": 0.8802421218251503, "enhancer": 0.42708232264329665}, "confusion_matrix": [[1029, 76, 283], [110, 1062, 156], [230, 176, 378]], "per_class": {"background": {"precision": 0.7516435354273192, "recall": 0.7413544668587896, "f1-score": 0.7464635473340587, "support": 1388.0}, "promoter": {"precision": 0.8082191780821918, "recall": 0.7996987951807228, "f1-score": 0.8039364118092355, "support": 1328.0}, "enhancer": {"precision": 0.46266829865361075, "recall": 0.48214285714285715, "f1-score": 0.4722048719550281, "support": 784.0}}}, "test": {"accuracy": 0.6842445392270906, "macro_f1": 0.6531109232568114, "weighted_f1": 0.6892114142363224, "auroc_macro": 0.8327951451870312, "auprc_macro": 0.6966206870685389, "auprc_per_class": {"background": 0.8740079009230851, "promoter": 0.7724434896984965, "enhancer": 0.44341067058403516}, "confusion_matrix": [[3316, 174, 946], [127, 1014, 242], [667, 287, 964]], "per_class": {"background": {"precision": 0.8068126520681265, "recall": 0.7475202885482417, "f1-score": 0.7760355721975193, "support": 4436.0}, "promoter": {"precision": 0.6874576271186441, "recall": 0.7331887201735358, "f1-score": 0.7095871238628412, "support": 1383.0}, "enhancer": {"precision": 0.4479553903345725, "recall": 0.502606882168926, "f1-score": 0.47371007371007373, "support": 1918.0}}}}, "hybrid_transformer": {"model": "hybrid_transformer", "n_params": 212579, "epochs": 25, "device": "cuda", "use_amp": true, "train_time_sec": 151.64, "peak_memory_mb": 156.21, "history": [{"epoch": 1, "train_loss": 0.306, "val_macro_f1": 0.5157, "val_auroc": 0.8299}, {"epoch": 2, "train_loss": 0.2902, "val_macro_f1": 0.6501, "val_auroc": 0.8407}, {"epoch": 3, "train_loss": 0.2839, "val_macro_f1": 0.6459, "val_auroc": 0.8401}, {"epoch": 4, "train_loss": 0.2804, "val_macro_f1": 0.621, "val_auroc": 0.8416}, {"epoch": 5, "train_loss": 0.2765, "val_macro_f1": 0.6669, "val_auroc": 0.848}, {"epoch": 6, "train_loss": 0.2722, "val_macro_f1": 0.6625, "val_auroc": 0.8478}, {"epoch": 7, "train_loss": 0.268, "val_macro_f1": 0.6429, "val_auroc": 0.8383}, {"epoch": 8, "train_loss": 0.2638, "val_macro_f1": 0.6466, "val_auroc": 0.8475}, {"epoch": 9, "train_loss": 0.2595, "val_macro_f1": 0.6506, "val_auroc": 0.8542}, {"epoch": 10, "train_loss": 0.2563, "val_macro_f1": 0.6485, "val_auroc": 0.8509}, {"epoch": 11, "train_loss": 0.2499, "val_macro_f1": 0.6174, "val_auroc": 0.8413}, {"epoch": 12, "train_loss": 0.2418, "val_macro_f1": 0.6244, "val_auroc": 0.8328}, {"epoch": 13, "train_loss": 0.2379, "val_macro_f1": 0.6688, "val_auroc": 0.8484}, {"epoch": 14, "train_loss": 0.2313, "val_macro_f1": 0.6624, "val_auroc": 0.8488}, {"epoch": 15, "train_loss": 0.2247, "val_macro_f1": 0.6556, "val_auroc": 0.8455}, {"epoch": 16, "train_loss": 0.2192, "val_macro_f1": 0.6468, "val_auroc": 0.8427}, {"epoch": 17, "train_loss": 0.211, "val_macro_f1": 0.6421, "val_auroc": 0.8375}, {"epoch": 18, "train_loss": 0.205, "val_macro_f1": 0.652, "val_auroc": 0.8428}, {"epoch": 19, "train_loss": 0.2, "val_macro_f1": 0.6462, "val_auroc": 0.8382}, {"epoch": 20, "train_loss": 0.1935, "val_macro_f1": 0.6448, "val_auroc": 0.8379}, {"epoch": 21, "train_loss": 0.1887, "val_macro_f1": 0.6577, "val_auroc": 0.8409}, {"epoch": 22, "train_loss": 0.1834, "val_macro_f1": 0.6459, "val_auroc": 0.8379}, {"epoch": 23, "train_loss": 0.1828, "val_macro_f1": 0.6434, "val_auroc": 0.8368}, {"epoch": 24, "train_loss": 0.1799, "val_macro_f1": 0.6436, "val_auroc": 0.8367}, {"epoch": 25, "train_loss": 0.1809, "val_macro_f1": 0.6483, "val_auroc": 0.837}], "val": {"accuracy": 0.6848571428571428, "macro_f1": 0.668842668269162, "weighted_f1": 0.6965490873994575, "auroc_macro": 0.8484075911668935, "auprc_macro": 0.708238152740019, "auprc_per_class": {"background": 0.8262353492209047, "promoter": 0.8739338255299824, "enhancer": 0.4245452834691698}, "confusion_matrix": [[911, 60, 417], [84, 1015, 229], [170, 143, 471]], "per_class": {"background": {"precision": 0.7819742489270386, "recall": 0.6563400576368876, "f1-score": 0.7136701919310615, "support": 1388.0}, "promoter": {"precision": 0.8333333333333334, "recall": 0.7643072289156626, "f1-score": 0.7973291437549097, "support": 1328.0}, "enhancer": {"precision": 0.42166517457475383, "recall": 0.6007653061224489, "f1-score": 0.495528669121515, "support": 784.0}}}, "test": {"accuracy": 0.676489595450433, "macro_f1": 0.6655010649658676, "weighted_f1": 0.6904025230658615, "auroc_macro": 0.8362677324126855, "auprc_macro": 0.707039908652438, "auprc_per_class": {"background": 0.8829065417527133, "promoter": 0.7645331016210444, "enhancer": 0.4736800825835562}, "confusion_matrix": [[2980, 150, 1306], [105, 944, 334], [416, 192, 1310]], "per_class": {"background": {"precision": 0.8511853756069694, "recall": 0.6717763751127142, "f1-score": 0.7509134433665112, "support": 4436.0}, "promoter": {"precision": 0.7340590979782271, "recall": 0.6825741142443963, "f1-score": 0.7073810415886099, "support": 1383.0}, "enhancer": {"precision": 0.4440677966101695, "recall": 0.6830031282586028, "f1-score": 0.5382087099424815, "support": 1918.0}}}}}}, "phase6": {"loco_cv_folds_preview": {"fold_0": {"train_n_chroms": 17, "val_chroms": ["chr2", "chr11", "chr21"], "test_chroms": ["chr1", "chr10", "chr20"]}, "fold_1": {"train_n_chroms": 17, "val_chroms": ["chr3", "chr12", "chr22"], "test_chroms": ["chr2", "chr11", "chr21"]}, "fold_2": {"train_n_chroms": 18, "val_chroms": ["chr4", "chr13"], "test_chroms": ["chr3", "chr12", "chr22"]}}, "models": {"hybrid_transformer": {"fitted_temperature": 0.7532, "test_ece_before": 0.0964, "test_ece_after": 0.0526, "per_chromosome": {"chr20": {"n_samples": 2841, "accuracy": 0.6631467793030623, "macro_f1": 0.6665253995814123, "auroc_macro": 0.8316316385664478, "auprc_macro": 0.7240311548642632}, "chr21": {"n_samples": 1603, "accuracy": 0.6799750467872738, "macro_f1": 0.6663230291922654, "auroc_macro": 0.8305081197250367, "auprc_macro": 0.69965371531147}, "chrX": {"n_samples": 2847, "accuracy": 0.684931506849315, "macro_f1": 0.6516025791387299, "auroc_macro": 0.8507275410578506, "auprc_macro": 0.7091764435635078}, "chrY": {"n_samples": 446, "accuracy": 0.695067264573991, "macro_f1": 0.33657410729233933, "auroc_macro": NaN, "auprc_macro": 0.3847739675505304}}}, "lightweight_cnn": {"fitted_temperature": 0.4472, "test_ece_before": 0.1663, "test_ece_after": 0.0399, "per_chromosome": {"chr20": {"n_samples": 2841, "accuracy": 0.6522351284758888, "macro_f1": 0.6513382052318744, "auroc_macro": 0.8252527799166477, "auprc_macro": 0.7111468975607104}, "chr21": {"n_samples": 1603, "accuracy": 0.6749844042420462, "macro_f1": 0.6311599216205823, "auroc_macro": 0.8271862909171754, "auprc_macro": 0.6923280977192955}, "chrX": {"n_samples": 2847, "accuracy": 0.7130312609764664, "macro_f1": 0.6484115380689083, "auroc_macro": 0.8486667280390487, "auprc_macro": 0.7014596829921674}, "chrY": {"n_samples": 446, "accuracy": 0.7376681614349776, "macro_f1": 0.34615398308856254, "auroc_macro": NaN, "auprc_macro": 0.36855586202256113}}}, "scgram_cnn": {"fitted_temperature": 0.5448, "test_ece_before": 0.1429, "test_ece_after": 0.0452, "per_chromosome": {"chr20": {"n_samples": 2841, "accuracy": 0.6631467793030623, "macro_f1": 0.6633140882062114, "auroc_macro": 0.8322461122867676, "auprc_macro": 0.7261735672068493}, "chr21": {"n_samples": 1603, "accuracy": 0.686837180286962, "macro_f1": 0.6518077097288485, "auroc_macro": 0.8329890931737313, "auprc_macro": 0.7006970872863754}, "chrX": {"n_samples": 2847, "accuracy": 0.7249736564805058, "macro_f1": 0.6602969876643418, "auroc_macro": 0.8536162407397825, "auprc_macro": 0.7085772028522118}, "chrY": {"n_samples": 446, "accuracy": 0.7556053811659192, "macro_f1": 0.3594580557908349, "auroc_macro": NaN, "auprc_macro": 0.3731769894479582}}}}}, "loco": {"loco_cv": {"n_folds": 10, "mean_macro_f1": 0.6671, "std_macro_f1": 0.0088, "mean_auroc": 0.836, "std_auroc": 0.0069, "folds": {"fold_0": {"train_time_sec": 45.16, "test_macro_f1": 0.6595, "test_auroc": 0.8271, "test_auprc": 0.7058, "test_chroms": ["chr1", "chr10", "chr20"]}, "fold_1": {"train_time_sec": 47.17, "test_macro_f1": 0.6616, "test_auroc": 0.8314, "test_auprc": 0.7134, "test_chroms": ["chr2", "chr11", "chr21"]}, "fold_2": {"train_time_sec": 51.26, "test_macro_f1": 0.6766, "test_auroc": 0.8373, "test_auprc": 0.7219, "test_chroms": ["chr3", "chr12", "chr22"]}, "fold_3": {"train_time_sec": 52.79, "test_macro_f1": 0.6735, "test_auroc": 0.8334, "test_auprc": 0.7105, "test_chroms": ["chr4", "chr13"]}, "fold_4": {"train_time_sec": 52.79, "test_macro_f1": 0.666, "test_auroc": 0.8406, "test_auprc": 0.7265, "test_chroms": ["chr5", "chr14"]}, "fold_5": {"train_time_sec": 53.16, "test_macro_f1": 0.6869, "test_auroc": 0.8447, "test_auprc": 0.7289, "test_chroms": ["chr6", "chr15"]}, "fold_6": {"train_time_sec": 53.34, "test_macro_f1": 0.6633, "test_auroc": 0.8335, "test_auprc": 0.7096, "test_chroms": ["chr7", "chr16"]}, "fold_7": {"train_time_sec": 54.16, "test_macro_f1": 0.6566, "test_auroc": 0.8416, "test_auprc": 0.7008, "test_chroms": ["chrX", "chr17"]}, "fold_8": {"train_time_sec": 54.71, "test_macro_f1": 0.6651, "test_auroc": 0.8247, "test_auprc": 0.7111, "test_chroms": ["chr8", "chr18"]}, "fold_9": {"train_time_sec": 49.27, "test_macro_f1": 0.6619, "test_auroc": 0.8462, "test_auprc": 0.7082, "test_chroms": ["chr9", "chr19"]}}}, "ablation_fold0": {"with_rc_aug": {"train_time_sec": 45.16, "test_macro_f1": 0.6595, "test_auroc": 0.8271, "test_auprc": 0.7058, "test_chroms": ["chr1", "chr10", "chr20"]}, "without_rc_aug": {"train_time_sec": 22.87, "test_macro_f1": 0.6618, "test_auroc": 0.8275, "test_auprc": 0.709}}}, "xai": {"n_samples": 60, "device": "cuda", "pairwise_attribution_consistency": {"scgram_cnn_vs_lightweight_cnn": {"mean_pearson_r": 0.3796, "std_pearson_r": 0.3134}, "scgram_cnn_vs_hybrid_transformer": {"mean_pearson_r": 0.2299, "std_pearson_r": 0.2921}, "lightweight_cnn_vs_hybrid_transformer": {"mean_pearson_r": 0.2322, "std_pearson_r": 0.2349}}, "class_motif_counts": {"scgram_cnn": {"background": {"ETS1": 11, "AP-1 (FOS::JUN)": 10, "YY1": 7, "SP1 (GC-box)": 4, "TBP (TATA-box)": 4}, "promoter": {"AP-1 (FOS::JUN)": 8, "ETS1": 8, "TBP (TATA-box)": 7, "NRF1": 7, "SP1 (GC-box)": 6}, "enhancer": {"AP-1 (FOS::JUN)": 10, "SP1 (GC-box)": 9, "NRF1": 6, "ETS1": 6, "YY1": 5}}, "lightweight_cnn": {"background": {"AP-1 (FOS::JUN)": 12, "ETS1": 9, "SP1 (GC-box)": 6, "TBP (TATA-box)": 5, "YY1": 4}, "promoter": {"SP1 (GC-box)": 13, "ETS1": 7, "NRF1": 7, "YY1": 5, "CTCF": 4}, "enhancer": {"SP1 (GC-box)": 10, "ETS1": 10, "AP-1 (FOS::JUN)": 9, "NRF1": 4, "YY1": 3}}, "hybrid_transformer": {"background": {"AP-1 (FOS::JUN)": 12, "SP1 (GC-box)": 7, "ETS1": 7, "YY1": 6, "NRF1": 5}, "promoter": {"SP1 (GC-box)": 14, "ETS1": 8, "AP-1 (FOS::JUN)": 7, "NRF1": 7, "TBP (TATA-box)": 2}, "enhancer": {"ETS1": 13, "AP-1 (FOS::JUN)": 12, "SP1 (GC-box)": 5, "YY1": 5, "NRF1": 4}}}}, "design": {"design_spec": {"prompt": "Design an enhancer sequence with AP-1 and ETS1 motifs without promoter activity around 50% GC", "target_class": "enhancer", "target_class_id": 2, "suppress_class": "promoter", "suppress_class_id": 1, "target_gc": 0.5, "requested_motifs": ["MA0099.3_AP1", "MA0098.3_ETS1"], "avoid_motifs": []}, "n_oracle_models": 2, "initial_probs": {"background": 0.4185, "promoter": 0.0646, "enhancer": 0.5169}, "final_probs": {"background": 0.1669, "promoter": 0.0723, "enhancer": 0.7609}, "delta_target_prob": 0.2439, "initial_gc": 0.4633, "final_gc": 0.4667, "dinucleotide_jsd_from_seed": 0.00249, "n_edits": 10, "edits": [{"type": "motif_insertion", "motif_id": "MA0099.3_AP1", "tf_name": "AP-1 (FOS::JUN)", "pos": 85, "inserted": "TGACTCA", "target_prob": 0.6294, "objective": 0.5936}, {"type": "motif_insertion", "motif_id": "MA0098.3_ETS1", "tf_name": "ETS1", "pos": 220, "inserted": "CCGGAAT", "target_prob": 0.6523, "objective": 0.6162}, {"type": "ism_point_mutation", "step": 1, "pos": 263, "change": "T->C", "target_prob": 0.6738, "objective": 0.6338}, {"type": "ism_point_mutation", "step": 2, "pos": 228, "change": "G->A", "target_prob": 0.6832, "objective": 0.6476}, {"type": "ism_point_mutation", "step": 3, "pos": 266, "change": "A->T", "target_prob": 0.7024, "objective": 0.6636}, {"type": "ism_point_mutation", "step": 4, "pos": 46, "change": "G->T", "target_prob": 0.709, "objective": 0.6739}, {"type": "ism_point_mutation", "step": 5, "pos": 151, "change": "G->A", "target_prob": 0.7249, "objective": 0.6883}, {"type": "ism_point_mutation", "step": 6, "pos": 11, "change": "G->T", "target_prob": 0.7315, "objective": 0.6995}, {"type": "ism_point_mutation", "step": 7, "pos": 259, "change": "T->C", "target_prob": 0.7426, "objective": 0.71}, {"type": "ism_point_mutation", "step": 8, "pos": 272, "change": "G->A", "target_prob": 0.7609, "objective": 0.7241}], "ig_verification": {"inserted_motif_pos_attr_share": 0.1747, "fold_enrichment_over_uniform": 3.74}, "designed_sequence": "CAAGGGAGTTGTGAGATGTTTTAGCTTTCCAGCATCCGCAACATAGTAAGGCACATAGAATGGGGATGGGTGCTGTCTGTCAAAATGACTCATCCAGCACAAAAAATGTGACTGCAGTGCAGAGAAGAGGAGCTCGTGGGAGCATCTGGTAAGCCATGTTAAGAATGTGGGTCTAAGAACGATGTGCCATTGAAGGACTTGCAAGCAAGAGAGTAACATGCCGGAATTAGTTATGTTTTACAAGCATCATTCAGGATAGCTGGCGGTGACTGAGTCAGAGGAGAGCCCAAGGGGAAATAC", "scientific_note": "Designed sequences are in-silico oracle optimizations and require experimental validation (e.g., MPRA/STARR-seq) before biological claims."}, "mpra": {"dataset": "HuggingFaceBio/malinois-mpra-regression", "n_samples": 3000, "active_fraction": 0.458, "models": {"scgram_cnn": {"n_samples": 3000, "active_auroc": 0.6231, "active_auprc": 0.6063, "spearman_r_vs_max_log2fc": 0.2262, "spearman_p_value": 4.1146078605189346e-36}, "lightweight_cnn": {"n_samples": 3000, "active_auroc": 0.6061, "active_auprc": 0.6024, "spearman_r_vs_max_log2fc": 0.1942, "spearman_p_value": 7.031551999275138e-27}, "hybrid_transformer": {"n_samples": 3000, "active_auroc": 0.5968, "active_auprc": 0.5748, "spearman_r_vs_max_log2fc": 0.1747, "spearman_p_value": 5.360659669713059e-22}}}, "mpra_finetune": {"dataset": "HuggingFaceBio/malinois-mpra-regression", "model": "hybrid_transformer", "rc_augmented": true, "seq_length": 200, "cell_types": ["K562", "HepG2", "SKNSH"], "n_train": 400000, "n_val": 30000, "n_test": 30000, "best_val_mean_pearson_r": 0.7827, "test_metrics": {"mean_pearson_r": 0.659, "mean_spearman_r": 0.611, "per_cell": {"K562": {"pearson_r": 0.639, "pearson_p": 0.0, "spearman_r": 0.584, "spearman_p": 0.0, "rmse": 0.826}, "HepG2": {"pearson_r": 0.6621, "pearson_p": 0.0, "spearman_r": 0.5903, "spearman_p": 0.0, "rmse": 0.7015}, "SKNSH": {"pearson_r": 0.6758, "pearson_p": 0.0, "spearman_r": 0.6586, "spearman_p": 0.0, "rmse": 0.7216}}, "hepg2_vs_k562_specificity": {"diff_pearson_r": 0.4, "diff_spearman_r": 0.4026, "differential_n": 2853, "differential_auroc": 0.848}}, "history": [{"epoch": 1, "train_loss": 0.40076, "val_mean_pearson_r": 0.6918}, {"epoch": 2, "train_loss": 0.36127, "val_mean_pearson_r": 0.7197}, {"epoch": 3, "train_loss": 0.3458, "val_mean_pearson_r": 0.7328}, {"epoch": 4, "train_loss": 0.33572, "val_mean_pearson_r": 0.7462}, {"epoch": 5, "train_loss": 0.32883, "val_mean_pearson_r": 0.7453}, {"epoch": 6, "train_loss": 0.32219, "val_mean_pearson_r": 0.7456}, {"epoch": 7, "train_loss": 0.31585, "val_mean_pearson_r": 0.7624}, {"epoch": 8, "train_loss": 0.31042, "val_mean_pearson_r": 0.7654}, {"epoch": 9, "train_loss": 0.30607, "val_mean_pearson_r": 0.7674}, {"epoch": 10, "train_loss": 0.30136, "val_mean_pearson_r": 0.7638}, {"epoch": 11, "train_loss": 0.29736, "val_mean_pearson_r": 0.7754}, {"epoch": 12, "train_loss": 0.29379, "val_mean_pearson_r": 0.7734}, {"epoch": 13, "train_loss": 0.28982, "val_mean_pearson_r": 0.7765}, {"epoch": 14, "train_loss": 0.28672, "val_mean_pearson_r": 0.7777}, {"epoch": 15, "train_loss": 0.28377, "val_mean_pearson_r": 0.7764}, {"epoch": 16, "train_loss": 0.28126, "val_mean_pearson_r": 0.7822}, {"epoch": 17, "train_loss": 0.27905, "val_mean_pearson_r": 0.7811}, {"epoch": 18, "train_loss": 0.27717, "val_mean_pearson_r": 0.7817}, {"epoch": 19, "train_loss": 0.27626, "val_mean_pearson_r": 0.7824}, {"epoch": 20, "train_loss": 0.27556, "val_mean_pearson_r": 0.7827}]}, "deepstarr": {"dataset": "GenerTeam/DeepSTARR-enhancer-activity", "model": "hybrid_transformer", "seq_length": 249, "n_train": 402280, "n_val": 40570, "n_test": 41186, "best_val_mean_pearson_r": 0.7133, "test_metrics": {"mean_pearson_r": 0.7195, "mean_spearman_r": 0.618, "dev_vs_hk_diff_pearson_r": 0.6052, "per_task": {"Dev": {"pearson_r": 0.675, "spearman_r": 0.6494, "rmse": 1.137}, "Hk": {"pearson_r": 0.764, "spearman_r": 0.5865, "rmse": 1.1077}}}}, "celltype_design": {"design_spec": {"mode": "cell_type_mpra", "prompt": "Design a HepG2-specific enhancer with HNF4A and ETS1 motifs, low K562 activity, around 50% GC", "target_cell": "HepG2", "target_cell_id": 1, "suppress_cell": "K562", "suppress_cell_id": 0, "suppress_cells": ["K562", "SKNSH"], "suppress_cell_ids": [0, 2], "target_gc": 0.5, "requested_motifs": ["MA0098.3_ETS1", "MA0114.4_HNF4A"], "avoid_motifs": [], "parser_backend": "deterministic_rules"}, "initial_log2fc": {"K562": 0.0906, "HepG2": 0.1491, "SKNSH": 0.1206}, "final_log2fc": {"K562": 0.2546, "HepG2": 1.5349, "SKNSH": 0.2929}, "delta_target_log2fc": 1.3858, "specificity_margin": 1.242, "initial_gc": 0.375, "final_gc": 0.47, "dinucleotide_jsd_from_seed": 0.03982, "n_edits": 27, "edits": [{"type": "motif_insertion", "motif_id": "MA0098.3_ETS1", "tf_name": "ETS1", "pos": 20, "inserted": "CCGGAAT", "target_log2fc": 0.2224, "objective": -0.0537}, {"type": "motif_insertion", "motif_id": "MA0114.4_HNF4A", "tf_name": "HNF4A (Hepatocyte / HepG2)", "pos": 110, "inserted": "AGGTCAAGTCA", "target_log2fc": 0.2388, "objective": -0.0077}, {"type": "ism_point_mutation", "step": 1, "pos": 17, "change": "A->C", "target_log2fc": 0.327, "objective": 0.076}, {"type": "ism_point_mutation", "step": 2, "pos": 181, "change": "T->A", "target_log2fc": 0.4103, "objective": 0.1445}, {"type": "ism_point_mutation", "step": 3, "pos": 177, "change": "C->G", "target_log2fc": 0.5483, "objective": 0.2331}, {"type": "ism_point_mutation", "step": 4, "pos": 192, "change": "T->C", "target_log2fc": 0.6299, "objective": 0.3101}, {"type": "ism_point_mutation", "step": 5, "pos": 156, "change": "A->G", "target_log2fc": 0.7166, "objective": 0.3815}, {"type": "ism_point_mutation", "step": 6, "pos": 130, "change": "A->G", "target_log2fc": 0.7748, "objective": 0.4599}, {"type": "ism_point_mutation", "step": 7, "pos": 127, "change": "A->C", "target_log2fc": 0.8201, "objective": 0.5339}, {"type": "ism_point_mutation", "step": 8, "pos": 32, "change": "A->G", "target_log2fc": 0.9091, "objective": 0.6393}, {"type": "ism_point_mutation", "step": 9, "pos": 186, "change": "A->G", "target_log2fc": 0.9856, "objective": 0.722}, {"type": "ism_point_mutation", "step": 10, "pos": 139, "change": "A->G", "target_log2fc": 1.1236, "objective": 0.7869}, {"type": "ism_point_mutation", "step": 11, "pos": 106, "change": "A->G", "target_log2fc": 1.1526, "objective": 0.8429}, {"type": "ism_point_mutation", "step": 12, "pos": 166, "change": "G->C", "target_log2fc": 1.1963, "objective": 0.9045}, {"type": "ism_point_mutation", "step": 13, "pos": 14, "change": "A->G", "target_log2fc": 1.2018, "objective": 0.9287}, {"type": "ism_point_mutation", "step": 14, "pos": 66, "change": "T->C", "target_log2fc": 1.2377, "objective": 0.9514}, {"type": "ism_point_mutation", "step": 15, "pos": 167, "change": "C->A", "target_log2fc": 1.265, "objective": 0.9772}, {"type": "ism_point_mutation", "step": 16, "pos": 46, "change": "C->G", "target_log2fc": 1.3401, "objective": 1.029}, {"type": "ism_point_mutation", "step": 17, "pos": 33, "change": "A->C", "target_log2fc": 1.3356, "objective": 1.0703}, {"type": "ism_point_mutation", "step": 18, "pos": 161, "change": "A->T", "target_log2fc": 1.3992, "objective": 1.1295}, {"type": "ism_point_mutation", "step": 19, "pos": 56, "change": "A->G", "target_log2fc": 1.4068, "objective": 1.1388}, {"type": "ism_point_mutation", "step": 20, "pos": 152, "change": "G->C", "target_log2fc": 1.4468, "objective": 1.1586}, {"type": "ism_point_mutation", "step": 21, "pos": 63, "change": "A->C", "target_log2fc": 1.4615, "objective": 1.1896}, {"type": "ism_point_mutation", "step": 22, "pos": 88, "change": "C->G", "target_log2fc": 1.498, "objective": 1.2049}, {"type": "ism_point_mutation", "step": 23, "pos": 82, "change": "T->C", "target_log2fc": 1.4935, "objective": 1.2094}, {"type": "ism_point_mutation", "step": 24, "pos": 94, "change": "A->G", "target_log2fc": 1.5193, "objective": 1.2237}, {"type": "ism_point_mutation", "step": 25, "pos": 76, "change": "G->T", "target_log2fc": 1.5349, "objective": 1.2501}], "ig_verification": {"target_cell": "HepG2", "inserted_motif_pos_attr_share": 0.1384, "fold_enrichment_over_uniform": 1.54}, "designed_sequence": "CATAAACCTGGATGGAGCTCCCGGAATCACAAGCACAAATCAGCAAGTGGCCTATAGAGCTCTCACCCAGTGCCAGTACAATCCCAGCGTGTGAGATTTTAAGCATGTACAGGTCAAGTCACCACCACATGTCCACAGAGCAACATGTTACTCAGAGTGATTAAATCACTGAGTCTAGTCTACAGTGTGAACCGGTAATC", "scientific_note": "Designed sequences are in-silico MPRA oracle optimizations and require wet-lab validation (e.g., MPRA/STARR-seq) before biological claims."}, "celltype_batch": {"prompt": "Design a HepG2-specific enhancer with HNF4A and ETS1 motifs, low K562 activity, around 50% GC", "n_sequences": 20, "heldout_critic": "mpra_scgram_cnn", "modes": {"single_greedy_ism": {"oracle_mean_delta_hepg2": 1.472, "oracle_mean_specificity_margin": 1.1015, "heldout_critic_mean_delta_hepg2": 0.8479, "heldout_critic_std_delta_hepg2": 0.4261, "heldout_critic_mean_specificity_margin": 0.2306, "mean_final_gc": 0.4816, "mean_dinucleotide_jsd": 0.02235, "mean_ig_motif_enrichment": 2.36, "mean_top5_edit_diversity": 0.0}, "ensemble_evolutionary_soft_pfm": {"oracle_mean_delta_hepg2": 0.7133, "oracle_mean_specificity_margin": 0.3762, "heldout_critic_mean_delta_hepg2": 0.4067, "heldout_critic_std_delta_hepg2": 0.3055, "heldout_critic_mean_specificity_margin": 0.126, "mean_final_gc": 0.4734, "mean_dinucleotide_jsd": 0.02106, "mean_ig_motif_enrichment": 2.68, "mean_top5_edit_diversity": 0.0265}}, "heldout_critic_mean_delta_hepg2": 0.4067, "heldout_critic_mean_specificity_margin": 0.126}, "gen_baselines": {"prompt": "Design a HepG2-specific enhancer with HNF4A and ETS1 motifs, low K562 activity, around 50% GC", "n_sequences": 20, "heldout_critic": "mpra_scgram_cnn", "methods": {"Random-Mut": {"heldout_critic_delta_hepg2": 0.1325, "heldout_critic_std": 0.1661, "heldout_critic_specificity_margin": -0.0442, "mean_final_gc": 0.4324, "mean_dinucleotide_jsd": 0.00541, "mean_top5_diversity": 0.1037}, "AdaLead": {"heldout_critic_delta_hepg2": 0.3484, "heldout_critic_std": 0.2957, "heldout_critic_specificity_margin": 0.0171, "mean_final_gc": 0.4559, "mean_dinucleotide_jsd": 0.01654, "mean_top5_diversity": 0.0774}, "PEX": {"heldout_critic_delta_hepg2": 0.2078, "heldout_critic_std": 0.2006, "heldout_critic_specificity_margin": 0.0176, "mean_final_gc": 0.4446, "mean_dinucleotide_jsd": 0.00959, "mean_top5_diversity": 0.0438}, "ReguLens-Ensemble": {"heldout_critic_delta_hepg2": 0.4067, "heldout_critic_std": 0.3055, "heldout_critic_specificity_margin": 0.126, "mean_final_gc": 0.4734, "mean_dinucleotide_jsd": 0.02106, "mean_top5_diversity": 0.0265}}}, "batch_design": {"prompt": "Design an enhancer sequence with AP-1 and ETS1 motifs without promoter activity around 50% GC", "modes": {"single_lightweight_cnn": {"n_sequences": 20, "mean_oracle_delta_p": 0.2797, "mean_heldout_scgram_delta_p": 0.0782, "std_heldout_scgram_delta_p": 0.0307, "mean_dinucleotide_jsd": 0.0033, "mean_ig_motif_enrichment": 2.43}, "ensemble_hyb_plus_light": {"n_sequences": 20, "mean_oracle_delta_p": 0.2782, "mean_heldout_scgram_delta_p": 0.0751, "std_heldout_scgram_delta_p": 0.0367, "mean_dinucleotide_jsd": 0.00288, "mean_ig_motif_enrichment": 5.17}}}, "nt_v2_50m": {"frozen": {"params": 53670000, "vram_mb": 466.46, "macro_f1": 0.6624, "auroc": 0.8452}, "finetuned": {"params": 53670000, "vram_mb": 551.84, "macro_f1": 0.666, "auroc": 0.8493}}};
+    const DATA = {"phase4": {"config": "configs/kaggle_gpu.yaml", "device": "cuda", "dnabert2_audit": {"model_id": "zhihan1996/DNABERT-2-117M", "approx_params": 117000000, "transformers_installed": true, "triton_installed": true, "einops_installed": true, "notes": "DNABERT-2 (~117M params) requires ~470MB weights and either triton or scGRAM's SDPA patch (benchmarks/run_deep.py). Suitable for Kaggle GPU, not local CPU."}, "models": {"scgram_cnn": {"model": "scgram_cnn", "n_params": 897859, "epochs": 25, "device": "cuda", "use_amp": true, "train_time_sec": 138.07, "peak_memory_mb": 135.14, "history": [{"epoch": 1, "train_loss": 0.3006, "val_macro_f1": 0.585, "val_auroc": 0.8309}, {"epoch": 2, "train_loss": 0.2796, "val_macro_f1": 0.6726, "val_auroc": 0.8533}, {"epoch": 3, "train_loss": 0.2627, "val_macro_f1": 0.366, "val_auroc": 0.8272}, {"epoch": 4, "train_loss": 0.2447, "val_macro_f1": 0.6324, "val_auroc": 0.8534}, {"epoch": 5, "train_loss": 0.2279, "val_macro_f1": 0.5102, "val_auroc": 0.8619}, {"epoch": 6, "train_loss": 0.2077, "val_macro_f1": 0.6468, "val_auroc": 0.8564}, {"epoch": 7, "train_loss": 0.1861, "val_macro_f1": 0.5159, "val_auroc": 0.8541}, {"epoch": 8, "train_loss": 0.1651, "val_macro_f1": 0.633, "val_auroc": 0.8531}, {"epoch": 9, "train_loss": 0.1468, "val_macro_f1": 0.6678, "val_auroc": 0.8567}, {"epoch": 10, "train_loss": 0.1281, "val_macro_f1": 0.6211, "val_auroc": 0.8577}, {"epoch": 11, "train_loss": 0.1129, "val_macro_f1": 0.6252, "val_auroc": 0.8484}, {"epoch": 12, "train_loss": 0.0998, "val_macro_f1": 0.5944, "val_auroc": 0.8491}, {"epoch": 13, "train_loss": 0.0857, "val_macro_f1": 0.6053, "val_auroc": 0.8543}, {"epoch": 14, "train_loss": 0.0734, "val_macro_f1": 0.658, "val_auroc": 0.8509}, {"epoch": 15, "train_loss": 0.0615, "val_macro_f1": 0.5558, "val_auroc": 0.8395}, {"epoch": 16, "train_loss": 0.0502, "val_macro_f1": 0.6107, "val_auroc": 0.8486}, {"epoch": 17, "train_loss": 0.041, "val_macro_f1": 0.4895, "val_auroc": 0.8361}, {"epoch": 18, "train_loss": 0.0327, "val_macro_f1": 0.6533, "val_auroc": 0.8472}, {"epoch": 19, "train_loss": 0.0251, "val_macro_f1": 0.6478, "val_auroc": 0.8397}, {"epoch": 20, "train_loss": 0.02, "val_macro_f1": 0.6535, "val_auroc": 0.8404}, {"epoch": 21, "train_loss": 0.0153, "val_macro_f1": 0.6557, "val_auroc": 0.842}, {"epoch": 22, "train_loss": 0.0121, "val_macro_f1": 0.6533, "val_auroc": 0.8401}, {"epoch": 23, "train_loss": 0.0098, "val_macro_f1": 0.6576, "val_auroc": 0.8433}, {"epoch": 24, "train_loss": 0.0077, "val_macro_f1": 0.6563, "val_auroc": 0.8425}, {"epoch": 25, "train_loss": 0.0073, "val_macro_f1": 0.6543, "val_auroc": 0.8416}], "val": {"accuracy": 0.7005714285714286, "macro_f1": 0.6726440765549078, "weighted_f1": 0.7046694196323913, "auroc_macro": 0.8533429070000998, "auprc_macro": 0.7120576055196004, "auprc_per_class": {"background": 0.8259573651682385, "promoter": 0.8833348282932498, "enhancer": 0.42688062309731284}, "confusion_matrix": [[1033, 56, 299], [125, 1029, 174], [261, 133, 390]], "per_class": {"background": {"precision": 0.7279774489076815, "recall": 0.7442363112391931, "f1-score": 0.7360171001068757, "support": 1388.0}, "promoter": {"precision": 0.8448275862068966, "recall": 0.7748493975903614, "f1-score": 0.8083267871170463, "support": 1328.0}, "enhancer": {"precision": 0.4519119351100811, "recall": 0.49744897959183676, "f1-score": 0.47358834244080145, "support": 784.0}}}, "test": {"accuracy": 0.6961354530179656, "macro_f1": 0.6675127901969145, "weighted_f1": 0.7015823950786055, "auroc_macro": 0.8400414827462068, "auprc_macro": 0.7097618393476331, "auprc_per_class": {"background": 0.8792022798322505, "promoter": 0.7873778772048748, "enhancer": 0.46270536100577453}, "confusion_matrix": [[3391, 119, 926], [148, 960, 275], [681, 202, 1035]], "per_class": {"background": {"precision": 0.8035545023696683, "recall": 0.7644274120829576, "f1-score": 0.7835027726432532, "support": 4436.0}, "promoter": {"precision": 0.7494145199063232, "recall": 0.6941431670281996, "f1-score": 0.7207207207207207, "support": 1383.0}, "enhancer": {"precision": 0.46288014311270126, "recall": 0.5396246089676746, "f1-score": 0.49831487722676937, "support": 1918.0}}}}, "lightweight_cnn": {"model": "lightweight_cnn", "n_params": 51203, "epochs": 25, "device": "cuda", "use_amp": true, "train_time_sec": 105.89, "peak_memory_mb": 97.91, "history": [{"epoch": 1, "train_loss": 0.3251, "val_macro_f1": 0.5528, "val_auroc": 0.8146}, {"epoch": 2, "train_loss": 0.2998, "val_macro_f1": 0.6559, "val_auroc": 0.8317}, {"epoch": 3, "train_loss": 0.2922, "val_macro_f1": 0.626, "val_auroc": 0.8349}, {"epoch": 4, "train_loss": 0.2868, "val_macro_f1": 0.6599, "val_auroc": 0.8446}, {"epoch": 5, "train_loss": 0.2827, "val_macro_f1": 0.6581, "val_auroc": 0.845}, {"epoch": 6, "train_loss": 0.2799, "val_macro_f1": 0.6742, "val_auroc": 0.8493}, {"epoch": 7, "train_loss": 0.2759, "val_macro_f1": 0.6616, "val_auroc": 0.8516}, {"epoch": 8, "train_loss": 0.2733, "val_macro_f1": 0.6579, "val_auroc": 0.8497}, {"epoch": 9, "train_loss": 0.2692, "val_macro_f1": 0.6676, "val_auroc": 0.8478}, {"epoch": 10, "train_loss": 0.2652, "val_macro_f1": 0.6635, "val_auroc": 0.845}, {"epoch": 11, "train_loss": 0.2614, "val_macro_f1": 0.6607, "val_auroc": 0.8468}, {"epoch": 12, "train_loss": 0.2584, "val_macro_f1": 0.6614, "val_auroc": 0.8501}, {"epoch": 13, "train_loss": 0.2524, "val_macro_f1": 0.6711, "val_auroc": 0.8511}, {"epoch": 14, "train_loss": 0.2489, "val_macro_f1": 0.6711, "val_auroc": 0.8456}, {"epoch": 15, "train_loss": 0.2455, "val_macro_f1": 0.6738, "val_auroc": 0.8494}, {"epoch": 16, "train_loss": 0.2425, "val_macro_f1": 0.6582, "val_auroc": 0.8489}, {"epoch": 17, "train_loss": 0.2388, "val_macro_f1": 0.6556, "val_auroc": 0.8475}, {"epoch": 18, "train_loss": 0.2333, "val_macro_f1": 0.6668, "val_auroc": 0.8485}, {"epoch": 19, "train_loss": 0.2319, "val_macro_f1": 0.6641, "val_auroc": 0.8461}, {"epoch": 20, "train_loss": 0.229, "val_macro_f1": 0.6635, "val_auroc": 0.8452}, {"epoch": 21, "train_loss": 0.2274, "val_macro_f1": 0.6565, "val_auroc": 0.845}, {"epoch": 22, "train_loss": 0.2254, "val_macro_f1": 0.6665, "val_auroc": 0.8459}, {"epoch": 23, "train_loss": 0.2226, "val_macro_f1": 0.6655, "val_auroc": 0.8456}, {"epoch": 24, "train_loss": 0.2246, "val_macro_f1": 0.6624, "val_auroc": 0.8452}, {"epoch": 25, "train_loss": 0.2226, "val_macro_f1": 0.6662, "val_auroc": 0.8464}], "val": {"accuracy": 0.7054285714285714, "macro_f1": 0.6742016103661075, "weighted_f1": 0.70683645091288, "auroc_macro": 0.8493401050731338, "auprc_macro": 0.7097781441393586, "auprc_per_class": {"background": 0.8220099879496288, "promoter": 0.8802421218251503, "enhancer": 0.42708232264329665}, "confusion_matrix": [[1029, 76, 283], [110, 1062, 156], [230, 176, 378]], "per_class": {"background": {"precision": 0.7516435354273192, "recall": 0.7413544668587896, "f1-score": 0.7464635473340587, "support": 1388.0}, "promoter": {"precision": 0.8082191780821918, "recall": 0.7996987951807228, "f1-score": 0.8039364118092355, "support": 1328.0}, "enhancer": {"precision": 0.46266829865361075, "recall": 0.48214285714285715, "f1-score": 0.4722048719550281, "support": 784.0}}}, "test": {"accuracy": 0.6842445392270906, "macro_f1": 0.6531109232568114, "weighted_f1": 0.6892114142363224, "auroc_macro": 0.8327951451870312, "auprc_macro": 0.6966206870685389, "auprc_per_class": {"background": 0.8740079009230851, "promoter": 0.7724434896984965, "enhancer": 0.44341067058403516}, "confusion_matrix": [[3316, 174, 946], [127, 1014, 242], [667, 287, 964]], "per_class": {"background": {"precision": 0.8068126520681265, "recall": 0.7475202885482417, "f1-score": 0.7760355721975193, "support": 4436.0}, "promoter": {"precision": 0.6874576271186441, "recall": 0.7331887201735358, "f1-score": 0.7095871238628412, "support": 1383.0}, "enhancer": {"precision": 0.4479553903345725, "recall": 0.502606882168926, "f1-score": 0.47371007371007373, "support": 1918.0}}}}, "hybrid_transformer": {"model": "hybrid_transformer", "n_params": 212579, "epochs": 25, "device": "cuda", "use_amp": true, "train_time_sec": 151.64, "peak_memory_mb": 156.21, "history": [{"epoch": 1, "train_loss": 0.306, "val_macro_f1": 0.5157, "val_auroc": 0.8299}, {"epoch": 2, "train_loss": 0.2902, "val_macro_f1": 0.6501, "val_auroc": 0.8407}, {"epoch": 3, "train_loss": 0.2839, "val_macro_f1": 0.6459, "val_auroc": 0.8401}, {"epoch": 4, "train_loss": 0.2804, "val_macro_f1": 0.621, "val_auroc": 0.8416}, {"epoch": 5, "train_loss": 0.2765, "val_macro_f1": 0.6669, "val_auroc": 0.848}, {"epoch": 6, "train_loss": 0.2722, "val_macro_f1": 0.6625, "val_auroc": 0.8478}, {"epoch": 7, "train_loss": 0.268, "val_macro_f1": 0.6429, "val_auroc": 0.8383}, {"epoch": 8, "train_loss": 0.2638, "val_macro_f1": 0.6466, "val_auroc": 0.8475}, {"epoch": 9, "train_loss": 0.2595, "val_macro_f1": 0.6506, "val_auroc": 0.8542}, {"epoch": 10, "train_loss": 0.2563, "val_macro_f1": 0.6485, "val_auroc": 0.8509}, {"epoch": 11, "train_loss": 0.2499, "val_macro_f1": 0.6174, "val_auroc": 0.8413}, {"epoch": 12, "train_loss": 0.2418, "val_macro_f1": 0.6244, "val_auroc": 0.8328}, {"epoch": 13, "train_loss": 0.2379, "val_macro_f1": 0.6688, "val_auroc": 0.8484}, {"epoch": 14, "train_loss": 0.2313, "val_macro_f1": 0.6624, "val_auroc": 0.8488}, {"epoch": 15, "train_loss": 0.2247, "val_macro_f1": 0.6556, "val_auroc": 0.8455}, {"epoch": 16, "train_loss": 0.2192, "val_macro_f1": 0.6468, "val_auroc": 0.8427}, {"epoch": 17, "train_loss": 0.211, "val_macro_f1": 0.6421, "val_auroc": 0.8375}, {"epoch": 18, "train_loss": 0.205, "val_macro_f1": 0.652, "val_auroc": 0.8428}, {"epoch": 19, "train_loss": 0.2, "val_macro_f1": 0.6462, "val_auroc": 0.8382}, {"epoch": 20, "train_loss": 0.1935, "val_macro_f1": 0.6448, "val_auroc": 0.8379}, {"epoch": 21, "train_loss": 0.1887, "val_macro_f1": 0.6577, "val_auroc": 0.8409}, {"epoch": 22, "train_loss": 0.1834, "val_macro_f1": 0.6459, "val_auroc": 0.8379}, {"epoch": 23, "train_loss": 0.1828, "val_macro_f1": 0.6434, "val_auroc": 0.8368}, {"epoch": 24, "train_loss": 0.1799, "val_macro_f1": 0.6436, "val_auroc": 0.8367}, {"epoch": 25, "train_loss": 0.1809, "val_macro_f1": 0.6483, "val_auroc": 0.837}], "val": {"accuracy": 0.6848571428571428, "macro_f1": 0.668842668269162, "weighted_f1": 0.6965490873994575, "auroc_macro": 0.8484075911668935, "auprc_macro": 0.708238152740019, "auprc_per_class": {"background": 0.8262353492209047, "promoter": 0.8739338255299824, "enhancer": 0.4245452834691698}, "confusion_matrix": [[911, 60, 417], [84, 1015, 229], [170, 143, 471]], "per_class": {"background": {"precision": 0.7819742489270386, "recall": 0.6563400576368876, "f1-score": 0.7136701919310615, "support": 1388.0}, "promoter": {"precision": 0.8333333333333334, "recall": 0.7643072289156626, "f1-score": 0.7973291437549097, "support": 1328.0}, "enhancer": {"precision": 0.42166517457475383, "recall": 0.6007653061224489, "f1-score": 0.495528669121515, "support": 784.0}}}, "test": {"accuracy": 0.676489595450433, "macro_f1": 0.6655010649658676, "weighted_f1": 0.6904025230658615, "auroc_macro": 0.8362677324126855, "auprc_macro": 0.707039908652438, "auprc_per_class": {"background": 0.8829065417527133, "promoter": 0.7645331016210444, "enhancer": 0.4736800825835562}, "confusion_matrix": [[2980, 150, 1306], [105, 944, 334], [416, 192, 1310]], "per_class": {"background": {"precision": 0.8511853756069694, "recall": 0.6717763751127142, "f1-score": 0.7509134433665112, "support": 4436.0}, "promoter": {"precision": 0.7340590979782271, "recall": 0.6825741142443963, "f1-score": 0.7073810415886099, "support": 1383.0}, "enhancer": {"precision": 0.4440677966101695, "recall": 0.6830031282586028, "f1-score": 0.5382087099424815, "support": 1918.0}}}}}}, "phase6": {"loco_cv_folds_preview": {"fold_0": {"train_n_chroms": 17, "val_chroms": ["chr2", "chr11", "chr21"], "test_chroms": ["chr1", "chr10", "chr20"]}, "fold_1": {"train_n_chroms": 17, "val_chroms": ["chr3", "chr12", "chr22"], "test_chroms": ["chr2", "chr11", "chr21"]}, "fold_2": {"train_n_chroms": 18, "val_chroms": ["chr4", "chr13"], "test_chroms": ["chr3", "chr12", "chr22"]}}, "models": {"hybrid_transformer": {"fitted_temperature": 0.7532, "test_ece_before": 0.0964, "test_ece_after": 0.0526, "per_chromosome": {"chr20": {"n_samples": 2841, "accuracy": 0.6631467793030623, "macro_f1": 0.6665253995814123, "auroc_macro": 0.8316316385664478, "auprc_macro": 0.7240311548642632}, "chr21": {"n_samples": 1603, "accuracy": 0.6799750467872738, "macro_f1": 0.6663230291922654, "auroc_macro": 0.8305081197250367, "auprc_macro": 0.69965371531147}, "chrX": {"n_samples": 2847, "accuracy": 0.684931506849315, "macro_f1": 0.6516025791387299, "auroc_macro": 0.8507275410578506, "auprc_macro": 0.7091764435635078}, "chrY": {"n_samples": 446, "accuracy": 0.695067264573991, "macro_f1": 0.33657410729233933, "auroc_macro": NaN, "auprc_macro": 0.3847739675505304}}}, "lightweight_cnn": {"fitted_temperature": 0.4472, "test_ece_before": 0.1663, "test_ece_after": 0.0399, "per_chromosome": {"chr20": {"n_samples": 2841, "accuracy": 0.6522351284758888, "macro_f1": 0.6513382052318744, "auroc_macro": 0.8252527799166477, "auprc_macro": 0.7111468975607104}, "chr21": {"n_samples": 1603, "accuracy": 0.6749844042420462, "macro_f1": 0.6311599216205823, "auroc_macro": 0.8271862909171754, "auprc_macro": 0.6923280977192955}, "chrX": {"n_samples": 2847, "accuracy": 0.7130312609764664, "macro_f1": 0.6484115380689083, "auroc_macro": 0.8486667280390487, "auprc_macro": 0.7014596829921674}, "chrY": {"n_samples": 446, "accuracy": 0.7376681614349776, "macro_f1": 0.34615398308856254, "auroc_macro": NaN, "auprc_macro": 0.36855586202256113}}}, "scgram_cnn": {"fitted_temperature": 0.5448, "test_ece_before": 0.1429, "test_ece_after": 0.0452, "per_chromosome": {"chr20": {"n_samples": 2841, "accuracy": 0.6631467793030623, "macro_f1": 0.6633140882062114, "auroc_macro": 0.8322461122867676, "auprc_macro": 0.7261735672068493}, "chr21": {"n_samples": 1603, "accuracy": 0.686837180286962, "macro_f1": 0.6518077097288485, "auroc_macro": 0.8329890931737313, "auprc_macro": 0.7006970872863754}, "chrX": {"n_samples": 2847, "accuracy": 0.7249736564805058, "macro_f1": 0.6602969876643418, "auroc_macro": 0.8536162407397825, "auprc_macro": 0.7085772028522118}, "chrY": {"n_samples": 446, "accuracy": 0.7556053811659192, "macro_f1": 0.3594580557908349, "auroc_macro": NaN, "auprc_macro": 0.3731769894479582}}}}}, "loco": {"loco_cv": {"n_folds": 10, "mean_macro_f1": 0.6671, "std_macro_f1": 0.0088, "mean_auroc": 0.836, "std_auroc": 0.0069, "folds": {"fold_0": {"train_time_sec": 45.16, "test_macro_f1": 0.6595, "test_auroc": 0.8271, "test_auprc": 0.7058, "test_chroms": ["chr1", "chr10", "chr20"]}, "fold_1": {"train_time_sec": 47.17, "test_macro_f1": 0.6616, "test_auroc": 0.8314, "test_auprc": 0.7134, "test_chroms": ["chr2", "chr11", "chr21"]}, "fold_2": {"train_time_sec": 51.26, "test_macro_f1": 0.6766, "test_auroc": 0.8373, "test_auprc": 0.7219, "test_chroms": ["chr3", "chr12", "chr22"]}, "fold_3": {"train_time_sec": 52.79, "test_macro_f1": 0.6735, "test_auroc": 0.8334, "test_auprc": 0.7105, "test_chroms": ["chr4", "chr13"]}, "fold_4": {"train_time_sec": 52.79, "test_macro_f1": 0.666, "test_auroc": 0.8406, "test_auprc": 0.7265, "test_chroms": ["chr5", "chr14"]}, "fold_5": {"train_time_sec": 53.16, "test_macro_f1": 0.6869, "test_auroc": 0.8447, "test_auprc": 0.7289, "test_chroms": ["chr6", "chr15"]}, "fold_6": {"train_time_sec": 53.34, "test_macro_f1": 0.6633, "test_auroc": 0.8335, "test_auprc": 0.7096, "test_chroms": ["chr7", "chr16"]}, "fold_7": {"train_time_sec": 54.16, "test_macro_f1": 0.6566, "test_auroc": 0.8416, "test_auprc": 0.7008, "test_chroms": ["chrX", "chr17"]}, "fold_8": {"train_time_sec": 54.71, "test_macro_f1": 0.6651, "test_auroc": 0.8247, "test_auprc": 0.7111, "test_chroms": ["chr8", "chr18"]}, "fold_9": {"train_time_sec": 49.27, "test_macro_f1": 0.6619, "test_auroc": 0.8462, "test_auprc": 0.7082, "test_chroms": ["chr9", "chr19"]}}}, "ablation_fold0": {"with_rc_aug": {"train_time_sec": 45.16, "test_macro_f1": 0.6595, "test_auroc": 0.8271, "test_auprc": 0.7058, "test_chroms": ["chr1", "chr10", "chr20"]}, "without_rc_aug": {"train_time_sec": 22.87, "test_macro_f1": 0.6618, "test_auroc": 0.8275, "test_auprc": 0.709}}}, "xai": {"n_samples": 60, "device": "cuda", "pairwise_attribution_consistency": {"scgram_cnn_vs_lightweight_cnn": {"mean_pearson_r": 0.3796, "std_pearson_r": 0.3134}, "scgram_cnn_vs_hybrid_transformer": {"mean_pearson_r": 0.2299, "std_pearson_r": 0.2921}, "lightweight_cnn_vs_hybrid_transformer": {"mean_pearson_r": 0.2322, "std_pearson_r": 0.2349}}, "class_motif_counts": {"scgram_cnn": {"background": {"ETS1": 11, "AP-1 (FOS::JUN)": 10, "YY1": 7, "SP1 (GC-box)": 4, "TBP (TATA-box)": 4}, "promoter": {"AP-1 (FOS::JUN)": 8, "ETS1": 8, "TBP (TATA-box)": 7, "NRF1": 7, "SP1 (GC-box)": 6}, "enhancer": {"AP-1 (FOS::JUN)": 10, "SP1 (GC-box)": 9, "NRF1": 6, "ETS1": 6, "YY1": 5}}, "lightweight_cnn": {"background": {"AP-1 (FOS::JUN)": 12, "ETS1": 9, "SP1 (GC-box)": 6, "TBP (TATA-box)": 5, "YY1": 4}, "promoter": {"SP1 (GC-box)": 13, "ETS1": 7, "NRF1": 7, "YY1": 5, "CTCF": 4}, "enhancer": {"SP1 (GC-box)": 10, "ETS1": 10, "AP-1 (FOS::JUN)": 9, "NRF1": 4, "YY1": 3}}, "hybrid_transformer": {"background": {"AP-1 (FOS::JUN)": 12, "SP1 (GC-box)": 7, "ETS1": 7, "YY1": 6, "NRF1": 5}, "promoter": {"SP1 (GC-box)": 14, "ETS1": 8, "AP-1 (FOS::JUN)": 7, "NRF1": 7, "TBP (TATA-box)": 2}, "enhancer": {"ETS1": 13, "AP-1 (FOS::JUN)": 12, "SP1 (GC-box)": 5, "YY1": 5, "NRF1": 4}}}}, "design": {"design_spec": {"prompt": "Design an enhancer sequence with AP-1 and ETS1 motifs without promoter activity around 50% GC", "target_class": "enhancer", "target_class_id": 2, "suppress_class": "promoter", "suppress_class_id": 1, "target_gc": 0.5, "requested_motifs": ["MA0099.3_AP1", "MA0098.3_ETS1"], "avoid_motifs": []}, "n_oracle_models": 2, "initial_probs": {"background": 0.4185, "promoter": 0.0646, "enhancer": 0.5169}, "final_probs": {"background": 0.1669, "promoter": 0.0723, "enhancer": 0.7609}, "delta_target_prob": 0.2439, "initial_gc": 0.4633, "final_gc": 0.4667, "dinucleotide_jsd_from_seed": 0.00249, "n_edits": 10, "edits": [{"type": "motif_insertion", "motif_id": "MA0099.3_AP1", "tf_name": "AP-1 (FOS::JUN)", "pos": 85, "inserted": "TGACTCA", "target_prob": 0.6294, "objective": 0.5936}, {"type": "motif_insertion", "motif_id": "MA0098.3_ETS1", "tf_name": "ETS1", "pos": 220, "inserted": "CCGGAAT", "target_prob": 0.6523, "objective": 0.6162}, {"type": "ism_point_mutation", "step": 1, "pos": 263, "change": "T->C", "target_prob": 0.6738, "objective": 0.6338}, {"type": "ism_point_mutation", "step": 2, "pos": 228, "change": "G->A", "target_prob": 0.6832, "objective": 0.6476}, {"type": "ism_point_mutation", "step": 3, "pos": 266, "change": "A->T", "target_prob": 0.7024, "objective": 0.6636}, {"type": "ism_point_mutation", "step": 4, "pos": 46, "change": "G->T", "target_prob": 0.709, "objective": 0.6739}, {"type": "ism_point_mutation", "step": 5, "pos": 151, "change": "G->A", "target_prob": 0.7249, "objective": 0.6883}, {"type": "ism_point_mutation", "step": 6, "pos": 11, "change": "G->T", "target_prob": 0.7315, "objective": 0.6995}, {"type": "ism_point_mutation", "step": 7, "pos": 259, "change": "T->C", "target_prob": 0.7426, "objective": 0.71}, {"type": "ism_point_mutation", "step": 8, "pos": 272, "change": "G->A", "target_prob": 0.7609, "objective": 0.7241}], "ig_verification": {"inserted_motif_pos_attr_share": 0.1747, "fold_enrichment_over_uniform": 3.74}, "designed_sequence": "CAAGGGAGTTGTGAGATGTTTTAGCTTTCCAGCATCCGCAACATAGTAAGGCACATAGAATGGGGATGGGTGCTGTCTGTCAAAATGACTCATCCAGCACAAAAAATGTGACTGCAGTGCAGAGAAGAGGAGCTCGTGGGAGCATCTGGTAAGCCATGTTAAGAATGTGGGTCTAAGAACGATGTGCCATTGAAGGACTTGCAAGCAAGAGAGTAACATGCCGGAATTAGTTATGTTTTACAAGCATCATTCAGGATAGCTGGCGGTGACTGAGTCAGAGGAGAGCCCAAGGGGAAATAC", "scientific_note": "Designed sequences are in-silico oracle optimizations and require experimental validation (e.g., MPRA/STARR-seq) before biological claims."}, "mpra": {"dataset": "HuggingFaceBio/malinois-mpra-regression", "n_samples": 3000, "active_fraction": 0.458, "models": {"scgram_cnn": {"n_samples": 3000, "active_auroc": 0.6231, "active_auprc": 0.6063, "spearman_r_vs_max_log2fc": 0.2262, "spearman_p_value": 4.1146078605189346e-36}, "lightweight_cnn": {"n_samples": 3000, "active_auroc": 0.6061, "active_auprc": 0.6024, "spearman_r_vs_max_log2fc": 0.1942, "spearman_p_value": 7.031551999275138e-27}, "hybrid_transformer": {"n_samples": 3000, "active_auroc": 0.5968, "active_auprc": 0.5748, "spearman_r_vs_max_log2fc": 0.1747, "spearman_p_value": 5.360659669713059e-22}}}, "mpra_finetune": {"dataset": "HuggingFaceBio/malinois-mpra-regression", "model": "hybrid_transformer", "rc_augmented": true, "seq_length": 200, "cell_types": ["K562", "HepG2", "SKNSH"], "n_train": 400000, "n_val": 30000, "n_test": 30000, "best_val_mean_pearson_r": 0.7827, "test_metrics": {"mean_pearson_r": 0.659, "mean_spearman_r": 0.611, "per_cell": {"K562": {"pearson_r": 0.639, "pearson_p": 0.0, "spearman_r": 0.584, "spearman_p": 0.0, "rmse": 0.826}, "HepG2": {"pearson_r": 0.6621, "pearson_p": 0.0, "spearman_r": 0.5903, "spearman_p": 0.0, "rmse": 0.7015}, "SKNSH": {"pearson_r": 0.6758, "pearson_p": 0.0, "spearman_r": 0.6586, "spearman_p": 0.0, "rmse": 0.7216}}, "hepg2_vs_k562_specificity": {"diff_pearson_r": 0.4, "diff_spearman_r": 0.4026, "differential_n": 2853, "differential_auroc": 0.848}}, "history": [{"epoch": 1, "train_loss": 0.40076, "val_mean_pearson_r": 0.6918}, {"epoch": 2, "train_loss": 0.36127, "val_mean_pearson_r": 0.7197}, {"epoch": 3, "train_loss": 0.3458, "val_mean_pearson_r": 0.7328}, {"epoch": 4, "train_loss": 0.33572, "val_mean_pearson_r": 0.7462}, {"epoch": 5, "train_loss": 0.32883, "val_mean_pearson_r": 0.7453}, {"epoch": 6, "train_loss": 0.32219, "val_mean_pearson_r": 0.7456}, {"epoch": 7, "train_loss": 0.31585, "val_mean_pearson_r": 0.7624}, {"epoch": 8, "train_loss": 0.31042, "val_mean_pearson_r": 0.7654}, {"epoch": 9, "train_loss": 0.30607, "val_mean_pearson_r": 0.7674}, {"epoch": 10, "train_loss": 0.30136, "val_mean_pearson_r": 0.7638}, {"epoch": 11, "train_loss": 0.29736, "val_mean_pearson_r": 0.7754}, {"epoch": 12, "train_loss": 0.29379, "val_mean_pearson_r": 0.7734}, {"epoch": 13, "train_loss": 0.28982, "val_mean_pearson_r": 0.7765}, {"epoch": 14, "train_loss": 0.28672, "val_mean_pearson_r": 0.7777}, {"epoch": 15, "train_loss": 0.28377, "val_mean_pearson_r": 0.7764}, {"epoch": 16, "train_loss": 0.28126, "val_mean_pearson_r": 0.7822}, {"epoch": 17, "train_loss": 0.27905, "val_mean_pearson_r": 0.7811}, {"epoch": 18, "train_loss": 0.27717, "val_mean_pearson_r": 0.7817}, {"epoch": 19, "train_loss": 0.27626, "val_mean_pearson_r": 0.7824}, {"epoch": 20, "train_loss": 0.27556, "val_mean_pearson_r": 0.7827}]}, "deepstarr": {"dataset": "GenerTeam/DeepSTARR-enhancer-activity", "model": "hybrid_transformer", "seq_length": 249, "n_train": 402280, "n_val": 40570, "n_test": 41186, "best_val_mean_pearson_r": 0.7133, "test_metrics": {"mean_pearson_r": 0.7195, "mean_spearman_r": 0.618, "dev_vs_hk_diff_pearson_r": 0.6052, "per_task": {"Dev": {"pearson_r": 0.675, "spearman_r": 0.6494, "rmse": 1.137}, "Hk": {"pearson_r": 0.764, "spearman_r": 0.5865, "rmse": 1.1077}}}}, "celltype_design": {"design_spec": {"mode": "cell_type_mpra", "prompt": "Design a HepG2-specific enhancer with HNF4A and ETS1 motifs, low K562 activity, around 50% GC", "target_cell": "HepG2", "target_cell_id": 1, "suppress_cell": "K562", "suppress_cell_id": 0, "suppress_cells": ["K562", "SKNSH"], "suppress_cell_ids": [0, 2], "target_gc": 0.5, "requested_motifs": ["MA0098.3_ETS1", "MA0114.4_HNF4A"], "avoid_motifs": [], "parser_backend": "deterministic_rules"}, "initial_log2fc": {"K562": 0.0906, "HepG2": 0.1491, "SKNSH": 0.1206}, "final_log2fc": {"K562": 0.2546, "HepG2": 1.5349, "SKNSH": 0.2929}, "delta_target_log2fc": 1.3858, "specificity_margin": 1.242, "initial_gc": 0.375, "final_gc": 0.47, "dinucleotide_jsd_from_seed": 0.03982, "n_edits": 27, "edits": [{"type": "motif_insertion", "motif_id": "MA0098.3_ETS1", "tf_name": "ETS1", "pos": 20, "inserted": "CCGGAAT", "target_log2fc": 0.2224, "objective": -0.0537}, {"type": "motif_insertion", "motif_id": "MA0114.4_HNF4A", "tf_name": "HNF4A (Hepatocyte / HepG2)", "pos": 110, "inserted": "AGGTCAAGTCA", "target_log2fc": 0.2388, "objective": -0.0077}, {"type": "ism_point_mutation", "step": 1, "pos": 17, "change": "A->C", "target_log2fc": 0.327, "objective": 0.076}, {"type": "ism_point_mutation", "step": 2, "pos": 181, "change": "T->A", "target_log2fc": 0.4103, "objective": 0.1445}, {"type": "ism_point_mutation", "step": 3, "pos": 177, "change": "C->G", "target_log2fc": 0.5483, "objective": 0.2331}, {"type": "ism_point_mutation", "step": 4, "pos": 192, "change": "T->C", "target_log2fc": 0.6299, "objective": 0.3101}, {"type": "ism_point_mutation", "step": 5, "pos": 156, "change": "A->G", "target_log2fc": 0.7166, "objective": 0.3815}, {"type": "ism_point_mutation", "step": 6, "pos": 130, "change": "A->G", "target_log2fc": 0.7748, "objective": 0.4599}, {"type": "ism_point_mutation", "step": 7, "pos": 127, "change": "A->C", "target_log2fc": 0.8201, "objective": 0.5339}, {"type": "ism_point_mutation", "step": 8, "pos": 32, "change": "A->G", "target_log2fc": 0.9091, "objective": 0.6393}, {"type": "ism_point_mutation", "step": 9, "pos": 186, "change": "A->G", "target_log2fc": 0.9856, "objective": 0.722}, {"type": "ism_point_mutation", "step": 10, "pos": 139, "change": "A->G", "target_log2fc": 1.1236, "objective": 0.7869}, {"type": "ism_point_mutation", "step": 11, "pos": 106, "change": "A->G", "target_log2fc": 1.1526, "objective": 0.8429}, {"type": "ism_point_mutation", "step": 12, "pos": 166, "change": "G->C", "target_log2fc": 1.1963, "objective": 0.9045}, {"type": "ism_point_mutation", "step": 13, "pos": 14, "change": "A->G", "target_log2fc": 1.2018, "objective": 0.9287}, {"type": "ism_point_mutation", "step": 14, "pos": 66, "change": "T->C", "target_log2fc": 1.2377, "objective": 0.9514}, {"type": "ism_point_mutation", "step": 15, "pos": 167, "change": "C->A", "target_log2fc": 1.265, "objective": 0.9772}, {"type": "ism_point_mutation", "step": 16, "pos": 46, "change": "C->G", "target_log2fc": 1.3401, "objective": 1.029}, {"type": "ism_point_mutation", "step": 17, "pos": 33, "change": "A->C", "target_log2fc": 1.3356, "objective": 1.0703}, {"type": "ism_point_mutation", "step": 18, "pos": 161, "change": "A->T", "target_log2fc": 1.3992, "objective": 1.1295}, {"type": "ism_point_mutation", "step": 19, "pos": 56, "change": "A->G", "target_log2fc": 1.4068, "objective": 1.1388}, {"type": "ism_point_mutation", "step": 20, "pos": 152, "change": "G->C", "target_log2fc": 1.4468, "objective": 1.1586}, {"type": "ism_point_mutation", "step": 21, "pos": 63, "change": "A->C", "target_log2fc": 1.4615, "objective": 1.1896}, {"type": "ism_point_mutation", "step": 22, "pos": 88, "change": "C->G", "target_log2fc": 1.498, "objective": 1.2049}, {"type": "ism_point_mutation", "step": 23, "pos": 82, "change": "T->C", "target_log2fc": 1.4935, "objective": 1.2094}, {"type": "ism_point_mutation", "step": 24, "pos": 94, "change": "A->G", "target_log2fc": 1.5193, "objective": 1.2237}, {"type": "ism_point_mutation", "step": 25, "pos": 76, "change": "G->T", "target_log2fc": 1.5349, "objective": 1.2501}], "ig_verification": {"target_cell": "HepG2", "inserted_motif_pos_attr_share": 0.1384, "fold_enrichment_over_uniform": 1.54}, "designed_sequence": "CATAAACCTGGATGGAGCTCCCGGAATCACAAGCACAAATCAGCAAGTGGCCTATAGAGCTCTCACCCAGTGCCAGTACAATCCCAGCGTGTGAGATTTTAAGCATGTACAGGTCAAGTCACCACCACATGTCCACAGAGCAACATGTTACTCAGAGTGATTAAATCACTGAGTCTAGTCTACAGTGTGAACCGGTAATC", "scientific_note": "Designed sequences are in-silico MPRA oracle optimizations and require wet-lab validation (e.g., MPRA/STARR-seq) before biological claims."}, "celltype_batch": {"prompt": "Design a HepG2-specific enhancer with HNF4A and ETS1 motifs, low K562 activity, around 50% GC", "n_sequences": 20, "heldout_critic": "mpra_scgram_cnn", "modes": {"single_greedy_ism": {"oracle_mean_delta_hepg2": 1.472, "oracle_mean_specificity_margin": 1.1015, "heldout_critic_mean_delta_hepg2": 0.8479, "heldout_critic_std_delta_hepg2": 0.4261, "heldout_critic_mean_specificity_margin": 0.2306, "mean_final_gc": 0.4816, "mean_dinucleotide_jsd": 0.02235, "mean_ig_motif_enrichment": 2.36, "mean_top5_edit_diversity": 0.0}, "ensemble_evolutionary_soft_pfm": {"oracle_mean_delta_hepg2": 0.7133, "oracle_mean_specificity_margin": 0.3762, "heldout_critic_mean_delta_hepg2": 0.4067, "heldout_critic_std_delta_hepg2": 0.3055, "heldout_critic_mean_specificity_margin": 0.126, "mean_final_gc": 0.4734, "mean_dinucleotide_jsd": 0.02106, "mean_ig_motif_enrichment": 2.68, "mean_top5_edit_diversity": 0.0265}}, "heldout_critic_mean_delta_hepg2": 0.4067, "heldout_critic_mean_specificity_margin": 0.126}, "gen_baselines": {"prompt": "Design a HepG2-specific enhancer with HNF4A and ETS1 motifs, low K562 activity, around 50% GC", "n_sequences": 20, "heldout_critic": "mpra_scgram_cnn", "methods": {"Random-Mut": {"heldout_critic_delta_hepg2": 0.1325, "heldout_critic_std": 0.1661, "heldout_critic_specificity_margin": -0.0442, "mean_final_gc": 0.4324, "mean_dinucleotide_jsd": 0.00541, "mean_top5_diversity": 0.1037}, "AdaLead": {"heldout_critic_delta_hepg2": 0.3484, "heldout_critic_std": 0.2957, "heldout_critic_specificity_margin": 0.0171, "mean_final_gc": 0.4559, "mean_dinucleotide_jsd": 0.01654, "mean_top5_diversity": 0.0774}, "PEX": {"heldout_critic_delta_hepg2": 0.2078, "heldout_critic_std": 0.2006, "heldout_critic_specificity_margin": 0.0176, "mean_final_gc": 0.4446, "mean_dinucleotide_jsd": 0.00959, "mean_top5_diversity": 0.0438}, "ReguLens-Ensemble": {"heldout_critic_delta_hepg2": 0.4067, "heldout_critic_std": 0.3055, "heldout_critic_specificity_margin": 0.126, "mean_final_gc": 0.4734, "mean_dinucleotide_jsd": 0.02106, "mean_top5_diversity": 0.0265}}}, "batch_design": {"prompt": "Design an enhancer sequence with AP-1 and ETS1 motifs without promoter activity around 50% GC", "modes": {"single_lightweight_cnn": {"n_sequences": 20, "mean_oracle_delta_p": 0.2797, "mean_heldout_scgram_delta_p": 0.0782, "std_heldout_scgram_delta_p": 0.0307, "mean_dinucleotide_jsd": 0.0033, "mean_ig_motif_enrichment": 2.43}, "ensemble_hyb_plus_light": {"n_sequences": 20, "mean_oracle_delta_p": 0.2782, "mean_heldout_scgram_delta_p": 0.0751, "std_heldout_scgram_delta_p": 0.0367, "mean_dinucleotide_jsd": 0.00288, "mean_ig_motif_enrichment": 5.17}}}, "jaspar": {"model": "hybrid_transformer", "n_jaspar_motifs": 7, "n_windows_per_class": {"background": 60, "promoter": 60, "enhancer": 60}, "promoter_vs_background_top15": [{"tf_name": "SP1 (GC-box)", "fg_hits": 25, "bg_hits": 16, "odds_ratio": 1.9643, "p_value": 0.06155, "fdr_q": 0.430852, "significant_fdr_05": false}, {"tf_name": "NRF1", "fg_hits": 17, "bg_hits": 12, "odds_ratio": 1.5814, "p_value": 0.196979, "fdr_q": 0.689427, "significant_fdr_05": false}, {"tf_name": "ETS1", "fg_hits": 10, "bg_hits": 13, "odds_ratio": 0.7231, "p_value": 0.823086, "fdr_q": 1.0, "significant_fdr_05": false}, {"tf_name": "YY1", "fg_hits": 4, "bg_hits": 3, "odds_ratio": 1.3571, "p_value": 0.5, "fdr_q": 1.0, "significant_fdr_05": false}, {"tf_name": "AP-1 (FOS::JUN)", "fg_hits": 3, "bg_hits": 9, "odds_ratio": 0.2982, "p_value": 0.985259, "fdr_q": 1.0, "significant_fdr_05": false}, {"tf_name": "CTCF", "fg_hits": 1, "bg_hits": 1, "odds_ratio": 1.0, "p_value": 0.752101, "fdr_q": 1.0, "significant_fdr_05": false}, {"tf_name": "TBP (TATA-box)", "fg_hits": 0, "bg_hits": 6, "odds_ratio": 0.0, "p_value": 1.0, "fdr_q": 1.0, "significant_fdr_05": false}], "enhancer_vs_background_top15": [{"tf_name": "SP1 (GC-box)", "fg_hits": 20, "bg_hits": 16, "odds_ratio": 1.375, "p_value": 0.275222, "fdr_q": 0.88111, "significant_fdr_05": false}, {"tf_name": "AP-1 (FOS::JUN)", "fg_hits": 12, "bg_hits": 9, "odds_ratio": 1.4167, "p_value": 0.315836, "fdr_q": 0.88111, "significant_fdr_05": false}, {"tf_name": "NRF1", "fg_hits": 10, "bg_hits": 12, "odds_ratio": 0.8, "p_value": 0.760124, "fdr_q": 0.88111, "significant_fdr_05": false}, {"tf_name": "ETS1", "fg_hits": 9, "bg_hits": 13, "odds_ratio": 0.638, "p_value": 0.88111, "fdr_q": 0.88111, "significant_fdr_05": false}, {"tf_name": "TBP (TATA-box)", "fg_hits": 4, "bg_hits": 6, "odds_ratio": 0.6429, "p_value": 0.838826, "fdr_q": 0.88111, "significant_fdr_05": false}, {"tf_name": "YY1", "fg_hits": 4, "bg_hits": 3, "odds_ratio": 1.3571, "p_value": 0.5, "fdr_q": 0.88111, "significant_fdr_05": false}, {"tf_name": "CTCF", "fg_hits": 1, "bg_hits": 1, "odds_ratio": 1.0, "p_value": 0.752101, "fdr_q": 0.88111, "significant_fdr_05": false}]}, "nt_v2_50m": {"frozen": {"params": 53670000, "vram_mb": 466.46, "macro_f1": 0.6624, "auroc": 0.8452}, "finetuned": {"params": 53670000, "vram_mb": 551.84, "macro_f1": 0.666, "auroc": 0.8493}}};
     const models = ["scgram_cnn", "lightweight_cnn", "hybrid_transformer"];
     const colors = ["#3b82f6", "#22c55e", "#f97316"];
     const classes = ["background", "promoter", "enhancer"];
     const mpraCells = ["K562", "HepG2", "SKNSH"];
-    const activeModels = new Set(models);
-    let trajStep = DATA.design.edits.length;
-    let trajTimer = null;
-    let cellDesignMode = "grouped";
 
     function getChartTheme() {
       const isDark = document.documentElement.getAttribute("data-theme") === "dark";
@@ -413,160 +302,114 @@
       };
     }
 
-    function renderModelFilterBars() {
-      const html = `<span class="preset-label">Models:</span>` + models.map((m, i) =>
-        `<button class="filter-pill ${activeModels.has(m) ? "active" : ""}" data-model="${m}" type="button"><span class="swatch" style="background:${colors[i]};"></span>${m}</button>`
-      ).join("");
-      ["modelFilterBar3", "modelFilterBar4"].forEach(id => {
-        const el = document.getElementById(id);
-        el.innerHTML = html;
-        el.querySelectorAll(".filter-pill").forEach(btn => {
-          btn.addEventListener("click", () => {
-            const m = btn.getAttribute("data-model");
-            if (activeModels.has(m) && activeModels.size > 1) activeModels.delete(m);
-            else activeModels.add(m);
-            renderModelFilterBars();
-            renderChromAndEceCharts();
-          });
-        });
-      });
-    }
-
-    function renderChromAndEceCharts() {
-      const t = getChartTheme();
-      const baseAxis = { gridcolor: t.gridcolor, zerolinecolor: t.gridcolor };
-      const dashedYAxis = { ...baseAxis, griddash: "dash", gridwidth: 1 };
-      const visModels = models.filter(m => activeModels.has(m));
-
-      const chroms = ["chr20", "chr21", "chrX", "chrY"];
-      Plotly.newPlot("chromChart", visModels.map(m => {
-        const i = models.indexOf(m);
-        return {
-          x: chroms, y: chroms.map(c => DATA.phase6.models[m].per_chromosome[c].macro_f1),
-          name: m, type: "bar", marker: { color: colors[i] },
-          hovertemplate: `<b>${m}</b><br>%{x}: %{y:.4f}<extra></extra>`
-        };
-      }), {
-        paper_bgcolor: t.paper_bgcolor, plot_bgcolor: t.plot_bgcolor, font: t.font,
-        barmode: "group", xaxis: baseAxis, yaxis: { ...dashedYAxis, title: "Macro-F1", range: [0, 0.8] },
-        margin: { t: 16, r: 20, b: 40, l: 55 }
-      }, { responsive: true });
-
-      Plotly.newPlot("eceChart", [
-        { x: visModels, y: visModels.map(m => DATA.phase6.models[m].test_ece_before), name: "Before Temp Scaling", type: "bar", marker: { color: "#ef4444" }, hovertemplate: "<b>%{x}</b><br>ECE Before: %{y:.4f}<extra></extra>" },
-        { x: visModels, y: visModels.map(m => DATA.phase6.models[m].test_ece_after), name: "After Temp Scaling", type: "bar", marker: { color: "#3b82f6" }, hovertemplate: "<b>%{x}</b><br>ECE After: %{y:.4f}<extra></extra>" }
-      ], {
-        paper_bgcolor: t.paper_bgcolor, plot_bgcolor: t.plot_bgcolor, font: t.font,
-        barmode: "group", xaxis: baseAxis, yaxis: { ...dashedYAxis, title: "Expected Calibration Error" },
-        margin: { t: 16, r: 20, b: 40, l: 55 }
-      }, { responsive: true });
-    }
-
-    function renderDesignTrajectoryChart() {
-      const t = getChartTheme();
-      const baseAxis = { gridcolor: t.gridcolor, zerolinecolor: t.gridcolor };
-      const dashedYAxis = { ...baseAxis, griddash: "dash", gridwidth: 1 };
-      const trajX = ["Seed", ...DATA.design.edits.map(e => e.type === "motif_insertion" ? e.tf_name.split(" ")[0] : `ISM ${e.step}`)];
-      const trajY = [DATA.design.initial_probs.enhancer, ...DATA.design.edits.map(e => e.target_prob)];
-      Plotly.newPlot("designChart", [{
-        x: trajX, y: trajY, mode: "lines+markers", line: { width: 3, color: "#3b82f6" },
-        marker: {
-          size: trajX.map((_, i) => i === trajStep ? 14 : 8),
-          color: trajX.map((_, i) => i === trajStep ? "#f59e0b" : (i <= trajStep ? "#3b82f6" : "#94a3b8")),
-          line: { width: 1.5, color: "#ffffff" }
-        },
-        hovertemplate: "<b>%{x}</b><br>P(enhancer): %{y:.4f}<extra></extra>"
-      }], {
-        paper_bgcolor: t.paper_bgcolor, plot_bgcolor: t.plot_bgcolor, font: t.font,
-        xaxis: baseAxis, yaxis: { ...dashedYAxis, title: "P(enhancer)", range: [0.45, 0.85] },
-        margin: { t: 18, r: 20, b: 56, l: 55 }
-      }, { responsive: true });
-    }
-
-    function renderCellDesignChart() {
-      const t = getChartTheme();
-      const baseAxis = { gridcolor: t.gridcolor, zerolinecolor: t.gridcolor };
-      const dashedYAxis = { ...baseAxis, griddash: "dash", gridwidth: 1 };
-      const cd = DATA.celltype_design;
-      if (cellDesignMode === "grouped") {
-        Plotly.newPlot("cellDesignChart", [
-          { x: mpraCells, y: mpraCells.map(c => cd.initial_log2fc[c]), name: "Initial Seed", type: "bar", marker: { color: "#94a3b8" }, hovertemplate: "<b>%{x}</b><br>Seed: %{y:.4f} log2FC<extra></extra>" },
-          { x: mpraCells, y: mpraCells.map(c => cd.final_log2fc[c]), name: "Designed (HepG2-specific)", type: "bar", marker: { color: "#3b82f6" }, hovertemplate: "<b>%{x}</b><br>Designed: %{y:.4f} log2FC<extra></extra>" }
-        ], {
-          paper_bgcolor: t.paper_bgcolor, plot_bgcolor: t.plot_bgcolor, font: t.font,
-          barmode: "group", xaxis: baseAxis, yaxis: { ...dashedYAxis, title: "Predicted MPRA log2FC" },
-          margin: { t: 18, r: 20, b: 40, l: 55 }
-        }, { responsive: true });
-      } else {
-        const deltas = mpraCells.map(c => Number((cd.final_log2fc[c] - cd.initial_log2fc[c]).toFixed(4)));
-        Plotly.newPlot("cellDesignChart", [{
-          x: mpraCells, y: deltas, name: "Δlog2FC (Designed - Seed)", type: "bar",
-          marker: { color: mpraCells.map(c => c === "HepG2" ? "#0d9488" : "#64748b") },
-          text: deltas.map((d, i) => mpraCells[i] === "HepG2" ? `+${d.toFixed(4)} (margin +${cd.specificity_margin.toFixed(4)})` : `+${d.toFixed(4)}`),
-          textposition: "outside",
-          hovertemplate: "<b>%{x}</b><br>&Delta;log2FC: +%{y:.4f}<extra></extra>"
-        }], {
-          paper_bgcolor: t.paper_bgcolor, plot_bgcolor: t.plot_bgcolor, font: t.font,
-          xaxis: baseAxis, yaxis: { ...dashedYAxis, title: "&Delta;log2FC (Designed - Seed)", range: [0, 1.75] },
-          margin: { t: 24, r: 20, b: 40, l: 55 }
-        }, { responsive: true });
-      }
-    }
-
     function renderAllCharts() {
       const t = getChartTheme();
       const baseAxis = { gridcolor: t.gridcolor, zerolinecolor: t.gridcolor };
-      const dashedYAxis = { ...baseAxis, griddash: "dash", gridwidth: 1 };
 
-      // 1. Pareto (short non-overlapping names + rich hover tooltip)
-      const paretoNames = ["scgram_cnn", "lightweight_cnn", "hybrid_transformer", "NT-v2 (frozen)", "NT-v2 (fine-tuned)"];
-      const paretoFullNames = ["scgram_cnn", "lightweight_cnn", "hybrid_transformer", "NT-v2-50M (frozen)", "NT-v2-50M (fine-tuned)"];
+      // 1. Pareto (clean non-overlapping labels + rich hover)
+      const paretoNames = ["scgram_cnn", "lightweight_cnn", "hybrid_transformer", "NT-v2-50M (frozen)", "NT-v2-50M (fine-tuned)"];
       const paretoX = [...models.map(m => DATA.phase4.models[m].n_params), DATA.nt_v2_50m.frozen.params, DATA.nt_v2_50m.finetuned.params];
       const paretoY = [...models.map(m => DATA.phase4.models[m].test.macro_f1), DATA.nt_v2_50m.frozen.macro_f1, DATA.nt_v2_50m.finetuned.macro_f1];
       const paretoVram = [...models.map(m => DATA.phase4.models[m].peak_memory_mb), DATA.nt_v2_50m.frozen.vram_mb, DATA.nt_v2_50m.finetuned.vram_mb];
       const paretoColors = [...colors, "#a855f7", "#ec4899"];
-      const textPos = ["bottom center", "bottom right", "top center", "bottom left", "top left"];
+      const textPos = ["top center", "bottom center", "top center", "bottom left", "top left"];
 
       Plotly.newPlot("paretoChart", [{
-        x: paretoX, y: paretoY, text: paretoNames,
-        hovertext: paretoFullNames.map((m, i) => `<b>${m}</b><br>Params: ${paretoX[i].toLocaleString()}<br>VRAM: ${paretoVram[i]} MB<br>Macro-F1: ${paretoY[i].toFixed(4)}`),
-        mode: "markers+text", textposition: textPos, textfont: { size: 11.5, color: t.font.color },
-        cliponaxis: false, hoverinfo: "text",
+        x: paretoX,
+        y: paretoY,
+        text: paretoNames,
+        hovertext: paretoNames.map((m, i) => `<b>${m}</b><br>Params: ${paretoX[i].toLocaleString()}<br>VRAM: ${paretoVram[i]} MB<br>Macro-F1: ${paretoY[i].toFixed(4)}`),
+        mode: "markers+text",
+        textposition: textPos,
+        textfont: { size: 11, color: t.font.color },
+        hoverinfo: "text",
         marker: { size: paretoVram.map(v => Math.max(13, Math.min(34, v * 0.065))), color: paretoColors, line: { width: 1.5, color: "#ffffff" } }
       }], {
-        paper_bgcolor: t.paper_bgcolor, plot_bgcolor: t.plot_bgcolor, font: t.font, hovermode: "closest",
-        xaxis: { ...baseAxis, type: "log", title: "Parameters (log scale)", range: [4.2, 8.2] },
-        yaxis: { ...dashedYAxis, title: "Held-Out Test Macro-F1", range: [0.642, 0.676] },
-        margin: { t: 28, r: 36, b: 56, l: 64 }
+        paper_bgcolor: t.paper_bgcolor,
+        plot_bgcolor: t.plot_bgcolor,
+        font: t.font,
+        xaxis: { ...baseAxis, type: "log", title: "Parameters (log scale)", range: [4.3, 8.2] },
+        yaxis: { ...baseAxis, title: "Held-Out Test Macro-F1", range: [0.642, 0.678] },
+        margin: { t: 20, r: 24, b: 50, l: 58 }
       }, { responsive: true });
 
       // 2. Per-class F1
       Plotly.newPlot("perClassChart", models.map((m, i) => ({
-        x: classes.map(c => `<b>${c}</b>`),
+        x: classes,
         y: classes.map(c => DATA.phase4.models[m].test.per_class[c]["f1-score"]),
-        name: m, type: "bar", marker: { color: colors[i] },
-        hovertemplate: `<b>${m}</b><br>%{x}: %{y:.4f}<extra></extra>`
+        name: m,
+        type: "bar",
+        marker: { color: colors[i] }
       })), {
-        paper_bgcolor: t.paper_bgcolor, plot_bgcolor: t.plot_bgcolor, font: t.font, barmode: "group",
-        xaxis: { ...baseAxis, tickfont: { size: 12.5, color: t.font.color } },
-        yaxis: { ...dashedYAxis, title: "Test F1-Score", range: [0, 0.88], dtick: 0.2 },
-        margin: { t: 20, r: 20, b: 44, l: 58 }
+        paper_bgcolor: t.paper_bgcolor,
+        plot_bgcolor: t.plot_bgcolor,
+        font: t.font,
+        barmode: "group",
+        xaxis: baseAxis,
+        yaxis: { ...baseAxis, title: "Test F1-Score", range: [0, 0.88] },
+        margin: { t: 20, r: 20, b: 40, l: 55 }
       }, { responsive: true });
 
-      renderChromAndEceCharts();
+      // 3. Per-chromosome
+      const chroms = ["chr20", "chr21", "chrX", "chrY"];
+      Plotly.newPlot("chromChart", models.map((m, i) => ({
+        x: chroms,
+        y: chroms.map(c => DATA.phase6.models[m].per_chromosome[c].macro_f1),
+        name: m,
+        type: "bar",
+        marker: { color: colors[i] }
+      })), {
+        paper_bgcolor: t.paper_bgcolor,
+        plot_bgcolor: t.plot_bgcolor,
+        font: t.font,
+        barmode: "group",
+        xaxis: baseAxis,
+        yaxis: { ...baseAxis, title: "Macro-F1", range: [0, 0.8] },
+        margin: { t: 20, r: 20, b: 40, l: 55 }
+      }, { responsive: true });
+
+      // 4. ECE
+      Plotly.newPlot("eceChart", [
+        { x: models, y: models.map(m => DATA.phase6.models[m].test_ece_before), name: "Before Temp Scaling", type: "bar", marker: { color: "#ef4444" } },
+        { x: models, y: models.map(m => DATA.phase6.models[m].test_ece_after), name: "After Temp Scaling", type: "bar", marker: { color: "#3b82f6" } }
+      ], {
+        paper_bgcolor: t.paper_bgcolor,
+        plot_bgcolor: t.plot_bgcolor,
+        font: t.font,
+        barmode: "group",
+        xaxis: baseAxis,
+        yaxis: { ...baseAxis, title: "Expected Calibration Error" },
+        margin: { t: 20, r: 20, b: 40, l: 55 }
+      }, { responsive: true });
 
       // 5. Motif enrichment heatmap
       const motifNames = ["SP1 (GC-box)", "ETS1", "AP-1 (FOS::JUN)", "YY1", "TBP (TATA-box)", "NRF1"];
       Plotly.newPlot("motifChart", [{
         z: classes.map(c => motifNames.map(mt => DATA.xai.class_motif_counts.hybrid_transformer[c][mt] || 0)),
-        x: motifNames, y: classes, type: "heatmap", colorscale: "YlGnBu",
-        hovertemplate: "<b>%{y}</b> &bull; %{x}<br>Top-2 IG Hits: %{z}<extra></extra>"
+        x: motifNames,
+        y: classes,
+        type: "heatmap",
+        colorscale: "YlGnBu"
       }], {
-        paper_bgcolor: t.paper_bgcolor, plot_bgcolor: t.plot_bgcolor, font: t.font,
+        paper_bgcolor: t.paper_bgcolor,
+        plot_bgcolor: t.plot_bgcolor,
+        font: t.font,
         margin: { t: 20, r: 20, b: 70, l: 90 }
       }, { responsive: true });
 
-      renderDesignTrajectoryChart();
+      // 6. NL Design trajectory
+      const trajX = ["Seed", ...DATA.design.edits.map(e => e.type === "motif_insertion" ? e.tf_name.split(" ")[0] : `ISM ${e.step}`)];
+      const trajY = [DATA.design.initial_probs.enhancer, ...DATA.design.edits.map(e => e.target_prob)];
+      Plotly.newPlot("designChart", [{
+        x: trajX, y: trajY, mode: "lines+markers", line: { width: 3, color: "#3b82f6" }, marker: { size: 8 }
+      }], {
+        paper_bgcolor: t.paper_bgcolor,
+        plot_bgcolor: t.plot_bgcolor,
+        font: t.font,
+        xaxis: baseAxis,
+        yaxis: { ...baseAxis, title: "P(enhancer)", range: [0.45, 0.9] },
+        margin: { t: 20, r: 20, b: 60, l: 55 }
+      }, { responsive: true });
 
       // 7. MPRA + DeepSTARR Multi-Domain Performance
       const domainTasks = ["K562", "HepG2", "SKNSH", "DeepSTARR Dev", "DeepSTARR Hk"];
@@ -581,28 +424,68 @@
         DATA.deepstarr.test_metrics.per_task.Hk.spearman_r
       ];
       Plotly.newPlot("mpraChart", [
-        { x: domainTasks, y: domainPearson, name: "Test Pearson r", type: "bar", marker: { color: "#3b82f6" }, hovertemplate: "<b>%{x}</b><br>Pearson r: %{y:.4f}<extra></extra>" },
-        { x: domainTasks, y: domainSpearman, name: "Test Spearman rho", type: "bar", marker: { color: "#22c55e" }, hovertemplate: "<b>%{x}</b><br>Spearman &rho;: %{y:.4f}<extra></extra>" }
+        { x: domainTasks, y: domainPearson, name: "Test Pearson r", type: "bar", marker: { color: "#3b82f6" } },
+        { x: domainTasks, y: domainSpearman, name: "Test Spearman rho", type: "bar", marker: { color: "#22c55e" } }
       ], {
-        paper_bgcolor: t.paper_bgcolor, plot_bgcolor: t.plot_bgcolor, font: t.font,
-        barmode: "group", xaxis: baseAxis, yaxis: { ...dashedYAxis, title: "Held-Out Test Correlation", range: [0, 0.85] },
+        paper_bgcolor: t.paper_bgcolor,
+        plot_bgcolor: t.plot_bgcolor,
+        font: t.font,
+        barmode: "group",
+        xaxis: baseAxis,
+        yaxis: { ...baseAxis, title: "Held-Out Test Correlation", range: [0, 0.85] },
         margin: { t: 20, r: 20, b: 45, l: 55 }
       }, { responsive: true });
 
-      renderCellDesignChart();
-
-      // 10. Generative Baselines Comparison
-      const gbMethods = ["Random-Mut", "PEX", "AdaLead", "ReguLens-Ensemble"];
-      const gbDelta = gbMethods.map(m => DATA.gen_baselines.methods[m].heldout_critic_delta_hepg2);
-      const gbMargin = gbMethods.map(m => DATA.gen_baselines.methods[m].heldout_critic_specificity_margin);
-      Plotly.newPlot("genBaselinesChart", [
-        { x: gbMethods, y: gbDelta, name: "Held-Out Critic ΔHepG2", type: "bar", marker: { color: "#3b82f6" }, hovertemplate: "<b>%{x}</b><br>&Delta;HepG2: %{y:.4f}<extra></extra>" },
-        { x: gbMethods, y: gbMargin, name: "Held-Out Specificity Margin", type: "bar", marker: { color: "#22c55e" }, hovertemplate: "<b>%{x}</b><br>Specificity Margin: %{y:.4f}<extra></extra>" }
+      // 8. Cell-Type NL Design Before vs After
+      const cd = DATA.celltype_design;
+      Plotly.newPlot("cellDesignChart", [
+        { x: mpraCells, y: mpraCells.map(c => cd.initial_log2fc[c]), name: "Initial Seed", type: "bar", marker: { color: "#94a3b8" } },
+        { x: mpraCells, y: mpraCells.map(c => cd.final_log2fc[c]), name: "Designed (HepG2-specific)", type: "bar", marker: { color: "#3b82f6" } }
       ], {
-        paper_bgcolor: t.paper_bgcolor, plot_bgcolor: t.plot_bgcolor, font: t.font,
-        barmode: "group", xaxis: baseAxis, yaxis: { ...dashedYAxis, title: "Held-Out scgram_cnn log2FC (n=20)" },
-        margin: { t: 20, r: 20, b: 45, l: 55 }
+        paper_bgcolor: t.paper_bgcolor,
+        plot_bgcolor: t.plot_bgcolor,
+        font: t.font,
+        barmode: "group",
+        xaxis: baseAxis,
+        yaxis: { ...baseAxis, title: "Predicted MPRA log2FC" },
+        margin: { t: 20, r: 20, b: 40, l: 55 }
       }, { responsive: true });
+
+      // 10. Generative Baselines Comparison (Interactive Metric Switcher)
+      window.renderGenBaselines = function(metricMode) {
+        const t2 = getChartTheme();
+        const ax2 = { gridcolor: t2.gridcolor, zerolinecolor: t2.gridcolor };
+        const gbMethods = ["Random-Mut", "PEX", "AdaLead", "ReguLens-Ensemble"];
+        let traces = [];
+        let yTitle = "Held-Out scgram_cnn log2FC (n=20)";
+        if (metricMode === "realism") {
+          traces = [
+            { x: gbMethods, y: gbMethods.map(m => DATA.gen_baselines.methods[m].mean_dinucleotide_jsd), name: "Dinucleotide JSD (lower=natural)", type: "bar", marker: { color: "#f97316" } },
+            { x: gbMethods, y: gbMethods.map(m => DATA.gen_baselines.methods[m].mean_top5_diversity), name: "Top-5 Edit Diversity", type: "bar", marker: { color: "#a855f7" } }
+          ];
+          yTitle = "Divergence / Diversity";
+        } else if (metricMode === "gc") {
+          traces = [
+            { x: gbMethods, y: gbMethods.map(m => DATA.gen_baselines.methods[m].mean_final_gc * 100), name: "Final GC% (Target: 50%)", type: "bar", marker: { color: "#14b8a6" } }
+          ];
+          yTitle = "GC Content (%)";
+        } else {
+          traces = [
+            { x: gbMethods, y: gbMethods.map(m => DATA.gen_baselines.methods[m].heldout_critic_delta_hepg2), name: "Held-Out Critic ΔHepG2", type: "bar", marker: { color: "#3b82f6" } },
+            { x: gbMethods, y: gbMethods.map(m => DATA.gen_baselines.methods[m].heldout_critic_specificity_margin), name: "Held-Out Specificity Margin", type: "bar", marker: { color: "#22c55e" } }
+          ];
+        }
+        Plotly.newPlot("genBaselinesChart", traces, {
+          paper_bgcolor: t2.paper_bgcolor,
+          plot_bgcolor: t2.plot_bgcolor,
+          font: t2.font,
+          barmode: "group",
+          xaxis: ax2,
+          yaxis: { ...ax2, title: yTitle },
+          margin: { t: 20, r: 20, b: 45, l: 55 }
+        }, { responsive: true });
+      };
+      window.renderGenBaselines(window.__gbMetricMode || "activity");
     }
 
     // Theme initialization & toggle
@@ -619,123 +502,24 @@
       if (saved === "dark" || saved === "light") initTheme = saved;
       else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) initTheme = "dark";
     } catch (e) {}
-    renderModelFilterBars();
     setTheme(initTheme);
     themeBtn.addEventListener("click", () => {
       const curr = document.documentElement.getAttribute("data-theme");
       setTheme(curr === "dark" ? "light" : "dark");
     });
 
-    // Section 8 comparison toggle
-    const btnCellGrouped = document.getElementById("btnCellGrouped");
-    const btnCellDelta = document.getElementById("btnCellDelta");
-    btnCellGrouped.addEventListener("click", () => { cellDesignMode = "grouped"; btnCellGrouped.classList.add("active"); btnCellDelta.classList.remove("active"); renderCellDesignChart(); });
-    btnCellDelta.addEventListener("click", () => { cellDesignMode = "delta"; btnCellDelta.classList.add("active"); btnCellGrouped.classList.remove("active"); renderCellDesignChart(); });
-
-    // Section 6: Interactive Trajectory Scrubber + 60-bp Sequence & Motif Inspector
+    // Sequence highlights
     document.getElementById("nlPrompt").textContent = DATA.design.design_spec.prompt;
-    const seq6 = DATA.design.designed_sequence;
-    const edits6 = DATA.design.edits;
-    let activeFocus6 = null;
-
-    function buildSeqStateAtStep(step) {
-      const chars = seq6.split("");
-      const kind = new Array(chars.length).fill("wt");
-      const meta = new Array(chars.length).fill(null);
-      for (let i = step; i < edits6.length; i++) {
-        const e = edits6[i];
-        if (e.type === "ism_point_mutation") chars[e.pos] = e.change.split("->")[0];
+    const seq = DATA.design.designed_sequence;
+    const mutPos = new Set();
+    DATA.design.edits.forEach(e => {
+      if (e.type === "motif_insertion") {
+        for (let k = e.pos; k < e.pos + e.inserted.length; k++) mutPos.add(k);
+      } else {
+        mutPos.add(e.pos);
       }
-      for (let i = 0; i < step; i++) {
-        const e = edits6[i];
-        const isCurrent = (i === step - 1);
-        if (e.type === "motif_insertion") {
-          for (let k = e.pos; k < e.pos + e.inserted.length; k++) {
-            kind[k] = isCurrent ? "active" : "motif";
-            meta[k] = `${e.tf_name} (${e.motif_id}) @ ${e.pos + 1}–${e.pos + e.inserted.length} [${e.inserted}]`;
-          }
-        } else {
-          kind[e.pos] = isCurrent ? "active" : "ism";
-          meta[e.pos] = `ISM Step ${e.step}: ${e.change} at pos ${e.pos + 1}`;
-        }
-      }
-      return { chars, kind, meta };
-    }
-
-    function renderSeq6() {
-      const { chars, kind, meta } = buildSeqStateAtStep(trajStep);
-      const lineLen = 60;
-      let html = "";
-      for (let start = 0; start < chars.length; start += lineLen) {
-        const end = Math.min(start + lineLen, chars.length);
-        let bases = "";
-        for (let idx = start; idx < end; idx++) {
-          const isFocused = activeFocus6 && activeFocus6(idx, kind[idx]);
-          const cls = isFocused ? "mut-active" : (kind[idx] === "active" ? "mut-active" : (kind[idx] === "motif" ? "mut-motif" : (kind[idx] === "ism" ? "mut" : "")));
-          bases += `<span class="base-ch ${cls}" data-idx="${idx}">${chars[idx]}</span>`;
-        }
-        html += `<div class="seq-line"><span class="seq-num">${start + 1}–${end}</span><span class="seq-bases">${bases}</span></div>`;
-      }
-      const box = document.getElementById("seqDiff");
-      box.innerHTML = html;
-      box.querySelectorAll(".base-ch").forEach(el => {
-        el.addEventListener("click", () => {
-          const idx = parseInt(el.getAttribute("data-idx"), 10);
-          document.getElementById("seqInspector6").textContent = `Pos ${idx + 1} (1-based) • Base: ${chars[idx]} • ${meta[idx] || "Unedited reference base"}`;
-        });
-      });
-
-      const stepLabel = trajStep === 0 ? "Seed" : (edits6[trajStep - 1].type === "motif_insertion" ? edits6[trajStep - 1].tf_name.split(" ")[0] : `ISM ${edits6[trajStep - 1].step}`);
-      const pEnh = trajStep === 0 ? DATA.design.initial_probs.enhancer : edits6[trajStep - 1].target_prob;
-      document.getElementById("trajReadout").textContent = `Step ${trajStep}/${edits6.length} (${stepLabel}) • P(enhancer) = ${pEnh.toFixed(4)}`;
-      document.getElementById("trajSlider").value = String(trajStep);
-      renderDesignTrajectoryChart();
-    }
-
-    document.getElementById("motifChips6").innerHTML = [
-      `<span class="preset-label">Inspect:</span>`,
-      `<button class="motif-chip" data-chip="ap1" type="button">AP-1 @ 86–92</button>`,
-      `<button class="motif-chip" data-chip="ets1" type="button">ETS1 @ 221–227</button>`,
-      `<button class="motif-chip" data-chip="ism" type="button">ISM Edits (8)</button>`,
-      `<button class="motif-chip active" data-chip="clear" type="button">All Active</button>`
-    ].join("");
-    document.querySelectorAll("#motifChips6 .motif-chip").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll("#motifChips6 .motif-chip").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        const c = btn.getAttribute("data-chip");
-        const insp = document.getElementById("seqInspector6");
-        if (c === "ap1") { activeFocus6 = (idx) => idx >= 85 && idx < 92; insp.textContent = "AP-1 (FOS::JUN, MA0099.3) • Pos 86–92 (1-based) • Inserted TGACTCA (Motif Insertion)"; }
-        else if (c === "ets1") { activeFocus6 = (idx) => idx >= 220 && idx < 227; insp.textContent = "ETS1 (MA0098.3) • Pos 221–227 (1-based) • Inserted CCGGAAT (Motif Insertion)"; }
-        else if (c === "ism") { activeFocus6 = (_, k) => k === "ism"; insp.textContent = "8 ISM Point Mutations: " + edits6.filter(e => e.type === "ism_point_mutation").map(e => `${e.pos + 1}:${e.change}`).join(", "); }
-        else { activeFocus6 = null; insp.textContent = "Click any motif chip above or any nucleotide base to inspect exact 1-based coordinates & WT vs. Mutated status."; }
-        renderSeq6();
-      });
     });
-
-    const playBtn = document.getElementById("trajPlayBtn");
-    function stopAutoPlay() {
-      if (trajTimer) { clearInterval(trajTimer); trajTimer = null; }
-      playBtn.classList.remove("playing");
-      playBtn.innerHTML = "&#9654; Auto-Play";
-    }
-    playBtn.addEventListener("click", () => {
-      if (trajTimer) { stopAutoPlay(); return; }
-      if (trajStep >= edits6.length) trajStep = 0;
-      playBtn.classList.add("playing");
-      playBtn.textContent = "Pause";
-      renderSeq6();
-      trajTimer = setInterval(() => {
-        if (trajStep >= edits6.length) { stopAutoPlay(); return; }
-        trajStep++;
-        renderSeq6();
-      }, 650);
-    });
-    document.getElementById("trajPrevBtn").addEventListener("click", () => { stopAutoPlay(); if (trajStep > 0) { trajStep--; renderSeq6(); } });
-    document.getElementById("trajNextBtn").addEventListener("click", () => { stopAutoPlay(); if (trajStep < edits6.length) { trajStep++; renderSeq6(); } });
-    document.getElementById("trajResetBtn").addEventListener("click", () => { stopAutoPlay(); trajStep = 0; renderSeq6(); });
-    document.getElementById("trajSlider").addEventListener("input", (e) => { stopAutoPlay(); trajStep = parseInt(e.target.value, 10); renderSeq6(); });
-    renderSeq6();
+    document.getElementById("seqDiff").innerHTML = seq.split("").map((ch, idx) => mutPos.has(idx) ? `<span class="mut">${ch}</span>` : ch).join("");
 
     // 9. Live Client-Side NL Constraint Parser + Optional Browser Groq LLM
     const motifMap = {
@@ -769,108 +553,41 @@
       const filteredSuppress = suppress_cells.filter(c => c !== target_cell);
       const gcM = lower.match(/(\d{2})\s*%\s*gc|gc\s*(?:around|near|of|~)?\s*(\d{2})\s*%/);
       const target_gc = gcM ? Math.min(0.85, Math.max(0.15, parseInt(gcM[1] || gcM[2], 10) / 100.0)) : null;
-      const target_gc_range = target_gc !== null ? [Number(Math.max(0.15, target_gc - 0.05).toFixed(2)), Number(Math.min(0.85, target_gc + 0.05).toFixed(2))] : null;
       const requested_motifs = [];
       for (const [k, v] of Object.entries(motifMap)) {
         if (lower.includes(k) && !requested_motifs.includes(v)) requested_motifs.push(v);
       }
-      const knownUpper = new Set([...Object.keys(motifMap).map(k => k.toUpperCase()), "K562", "HEPG2", "SKNSH", "GC", "DNA", "MPRA", "RNA"]);
-      const unmapped_terms = [];
-      const upperTokens = prompt.match(/\b[A-Z][A-Z0-9-]{2,8}\b/g) || [];
-      for (const tok of upperTokens) {
-        if (!knownUpper.has(tok) && !unmapped_terms.includes(tok)) unmapped_terms.push(tok);
-      }
-      const confidence = unmapped_terms.length > 0 ? "low" : (requested_motifs.length > 0 ? "medium" : "low");
       return {
         mode: "cell_type_mpra",
         target_cell,
         suppress_cells: filteredSuppress,
-        target_gc_range,
+        target_gc,
         requested_motifs,
-        avoid_motifs: [],
-        unmapped_terms,
-        confidence,
         parser_backend: "browser_rules"
       };
-    }
-
-    function promptHash(str) {
-      let h = 2166136261;
-      for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
-      return (h >>> 0).toString(16).padStart(8, "0");
     }
 
     const cd = DATA.celltype_design;
     const liveIn = document.getElementById("livePromptInput");
     const liveOut = document.getElementById("liveSchemaOut");
-    const schemaWrap = document.getElementById("schemaWrap");
-    const statusPill = document.getElementById("parserStatusPill");
-    const reproBar = document.getElementById("reproBar");
-    const staleBanner = document.getElementById("staleBanner");
     const keyIn = document.getElementById("groqKeyInput");
     const llmBtn = document.getElementById("llmParseBtn");
-    const copyBtn = document.getElementById("copySchemaBtn");
-    const resetBtn = document.getElementById("resetSchemaBtn");
-    let latestSchemaJson = "";
     liveIn.value = cd.design_spec.prompt;
     try {
       const savedKey = localStorage.getItem("regulens_groq_key");
       if (savedKey) keyIn.value = savedKey;
     } catch (e) {}
 
-    function highlightJson(obj) {
-      const json = JSON.stringify(obj, null, 2);
-      latestSchemaJson = json;
-      const escaped = json.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-      return escaped.replace(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g, (match) => {
-        let cls = "json-num";
-        if (/^"/.test(match)) cls = /:$/.test(match) ? "json-key" : "json-str";
-        else if (/true|false/.test(match)) cls = "json-bool";
-        else if (/null/.test(match)) cls = "json-null";
-        return `<span class="${cls}">${match}</span>`;
-      });
-    }
-
-    function updateParserMeta(obj) {
-      const hasWarn = (obj.unmapped_terms && obj.unmapped_terms.length > 0) || Boolean(obj.llm_error);
-      schemaWrap.classList.toggle("has-warning", hasWarn);
-      statusPill.className = "status-pill " + (hasWarn ? "status-warn" : (obj.parser_backend.startsWith("llm_groq") ? "status-llm" : "status-fallback"));
-      if (hasWarn) statusPill.textContent = obj.llm_error ? "Schema Warning (Fallback)" : `Schema Warning (${obj.unmapped_terms.length} unmapped)`;
-      else if (obj.parser_backend.startsWith("llm_groq")) statusPill.textContent = "Verified Schema (Groq LLM)";
-      else statusPill.textContent = "Fallback Mode (Browser Rules)";
-      reproBar.innerHTML = [
-        `<span><strong>seed_id:</strong> malinois_bg_seed</span>`,
-        `<span><strong>oracle:</strong> mpra_hybrid_transformer (200bp)</span>`,
-        `<span><strong>parser:</strong> ${obj.parser_backend}</span>`,
-        `<span><strong>confidence:</strong> ${obj.confidence}</span>`,
-        `<span><strong>prompt_hash:</strong> 0x${promptHash(liveIn.value)}</span>`
-      ].join("");
-      staleBanner.style.display = liveIn.value.trim() !== cd.design_spec.prompt ? "block" : "none";
-    }
-
-    const renderSchema = () => {
-      const parsed = parsePromptClient(liveIn.value);
-      liveOut.innerHTML = highlightJson(parsed);
-      updateParserMeta(parsed);
-    };
+    const renderSchema = () => { liveOut.textContent = JSON.stringify(parsePromptClient(liveIn.value), null, 2); };
     liveIn.addEventListener("input", renderSchema);
     renderSchema();
 
-    document.querySelectorAll(".preset-chip").forEach(btn => {
-      btn.addEventListener("click", () => { liveIn.value = btn.getAttribute("data-prompt"); renderSchema(); });
-    });
-    resetBtn.addEventListener("click", () => { liveIn.value = cd.design_spec.prompt; renderSchema(); });
-    copyBtn.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(latestSchemaJson);
-        copyBtn.textContent = "Copied!";
-        setTimeout(() => { copyBtn.textContent = "Copy JSON"; }, 1500);
-      } catch (e) {}
-    });
-
     llmBtn.addEventListener("click", async () => {
       const apiKey = keyIn.value.trim();
-      if (!apiKey) { renderSchema(); return; }
+      if (!apiKey) {
+        renderSchema();
+        return;
+      }
       try { localStorage.setItem("regulens_groq_key", apiKey); } catch (e) {}
       llmBtn.disabled = true;
       llmBtn.textContent = "Parsing with Groq...";
@@ -889,33 +606,20 @@
         if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
         const data = await resp.json();
         const parsed = JSON.parse(data.choices[0].message.content);
-        const mappedMotifs = [];
-        const unmapped_terms = [];
-        for (const rawM of (parsed.requested_motifs || [])) {
-          const key = String(rawM).toLowerCase().trim();
-          if (motifMap[key]) mappedMotifs.push(motifMap[key]);
-          else unmapped_terms.push(String(rawM));
-        }
-        const tgc = typeof parsed.target_gc === "number" ? parsed.target_gc : null;
-        const resultObj = {
+        const mappedMotifs = (parsed.requested_motifs || []).map(m => motifMap[String(m).toLowerCase().trim()] || m);
+        liveOut.textContent = JSON.stringify({
           mode: "cell_type_mpra",
           target_cell: parsed.target_cell,
           suppress_cells: parsed.suppress_cells || [],
-          target_gc_range: tgc !== null ? [Number(Math.max(0.15, tgc - 0.05).toFixed(2)), Number(Math.min(0.85, tgc + 0.05).toFixed(2))] : null,
+          target_gc: parsed.target_gc ?? null,
           requested_motifs: mappedMotifs,
           avoid_motifs: parsed.avoid_motifs || [],
-          unmapped_terms,
-          confidence: unmapped_terms.length > 0 ? "medium" : "high",
           parser_backend: "llm_groq:openai/gpt-oss-20b"
-        };
-        liveOut.innerHTML = highlightJson(resultObj);
-        updateParserMeta(resultObj);
+        }, null, 2);
       } catch (err) {
         const fb = parsePromptClient(liveIn.value);
         fb.llm_error = String(err);
-        fb.confidence = "low";
-        liveOut.innerHTML = highlightJson(fb);
-        updateParserMeta(fb);
+        liveOut.textContent = JSON.stringify(fb, null, 2);
       } finally {
         llmBtn.disabled = false;
         llmBtn.textContent = "Parse with Groq LLM";
@@ -923,105 +627,94 @@
     });
 
     const cSeq = cd.designed_sequence;
-    const cIsmMap = new Map();
-    const cMotifPos = new Set();
-    const cMeta = new Array(cSeq.length).fill("Unedited reference base");
-    const motifSpans = [];
+    const cMeta = {};
     cd.edits.forEach(e => {
       if (e.type === "motif_insertion") {
-        motifSpans.push(`${e.motif_id} (${e.pos + 1}–${e.pos + e.inserted.length})`);
         for (let k = e.pos; k < e.pos + e.inserted.length; k++) {
-          cMotifPos.add(k);
-          cMeta[k] = `${e.tf_name} (${e.motif_id}) @ ${e.pos + 1}–${e.pos + e.inserted.length} [${e.inserted}]`;
+          cMeta[k] = `Motif Insertion: ${e.tf_name} (${e.motif_id}) | span=${e.pos}..${e.pos + e.inserted.length - 1} | seq=${e.inserted} | HepG2 log2FC=${e.target_log2fc.toFixed(4)}`;
         }
       } else {
-        const wtBase = e.change.split("->")[0];
-        cIsmMap.set(e.pos, wtBase);
-        cMeta[e.pos] = `ISM Step ${e.step}: ${e.change} (WT ${wtBase} -> Designed ${cSeq[e.pos]})`;
+        cMeta[e.pos] = `ISM Point Mutation (Step ${e.step}): ${e.change} @ pos ${e.pos} | HepG2 log2FC=${e.target_log2fc.toFixed(4)}`;
+      }
+    });
+    const cellDiffEl = document.getElementById("cellSeqDiff");
+    const cellLensEl = document.getElementById("cellSeqLens");
+    cellDiffEl.innerHTML = cSeq.split("").map((ch, idx) => {
+      if (cMeta[idx]) {
+        return `<span class="mut" data-pos="${idx}" style="cursor:pointer;">${ch}</span>`;
+      }
+      return `<span data-pos="${idx}">${ch}</span>`;
+    }).join("");
+
+    cellDiffEl.addEventListener("mouseover", (ev) => {
+      const pos = ev.target && ev.target.dataset && ev.target.dataset.pos;
+      if (pos === undefined) return;
+      const idx = parseInt(pos, 10);
+      if (cMeta[idx]) {
+        cellLensEl.textContent = `[pos ${idx} bp] ${cMeta[idx]} | Overall IG Motif Enrichment: ${cd.ig_verification.fold_enrichment_over_uniform}x`;
+      } else {
+        cellLensEl.textContent = `[pos ${idx} bp] Unmodified seed base '${cSeq[idx]}' | Target: ${cd.design_spec.target_cell} (+${cd.delta_target_log2fc.toFixed(4)} Δlog2FC)`;
       }
     });
 
-    const counts = { A: 0, C: 0, G: 0, T: 0 };
-    for (const ch of cSeq) { if (counts[ch] !== undefined) counts[ch]++; }
-    const actualGcPct = (((counts.G + counts.C) / cSeq.length) * 100).toFixed(1);
-    document.getElementById("compPills").innerHTML = [
-      `<span class="comp-pill">Length: ${cSeq.length} bp</span>`,
-      `<span class="comp-pill">Actual GC: ${actualGcPct}% (target: 50.0%)</span>`,
-      `<span class="comp-pill">A:${counts.A} C:${counts.C} G:${counts.G} T:${counts.T}</span>`,
-      `<span class="comp-pill">Edits: ${cIsmMap.size} ISM + ${motifSpans.length} motif spans</span>`
-    ].join("");
+    document.getElementById("downloadFastaBtn").addEventListener("click", () => {
+      const header = `>ReguLens_HepG2_Designed_Enhancer_200bp | target=${cd.design_spec.target_cell} | delta_log2FC=+${cd.delta_target_log2fc} | margin=+${cd.specificity_margin} | GC=${(cd.final_gc*100).toFixed(1)}% | IG_enrichment=${cd.ig_verification.fold_enrichment_over_uniform}x`;
+      const fasta = `${header}\n${cSeq}\n`;
+      const blob = new Blob([fasta], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "ReguLens_HepG2_Designed_Enhancer.fasta";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
 
-    document.getElementById("motifTrack").innerHTML = [
-      `<span><span class="mut-motif">Motif Insertions</span>: ${motifSpans.join(", ")}</span>`,
-      `<span><span class="mut">ISM Point Edits</span>: ${cIsmMap.size} positions</span>`,
-      `<span><strong>JASPAR PWM Scan:</strong> Not run in browser (pre-computed design spans; IG enrichment 1.54&times; single / 2.35&times; batch)</span>`
-    ].join(" &bull; ");
-
-    let diffMode = "diff";
-    let activeFocus9 = null;
-    function renderCellSequence() {
-      const box = document.getElementById("cellSeqDiff");
-      const lineLen = 60;
-      let html = "";
-      for (let start = 0; start < cSeq.length; start += lineLen) {
-        const end = Math.min(start + lineLen, cSeq.length);
-        let desHtml = "";
-        let wtHtml = "";
-        for (let idx = start; idx < end; idx++) {
-          const ch = cSeq[idx];
-          const isFocused = activeFocus9 && activeFocus9(idx);
-          if (cMotifPos.has(idx)) {
-            desHtml += `<span class="base-ch ${isFocused ? "mut-active" : "mut-motif"}" data-idx="${idx}">${ch}</span>`;
-            wtHtml += `<span class="wt-base">?</span>`;
-          } else if (cIsmMap.has(idx)) {
-            desHtml += `<span class="base-ch ${isFocused ? "mut-active" : "mut"}" data-idx="${idx}">${ch}</span>`;
-            wtHtml += `<span class="wt-base">${cIsmMap.get(idx)}</span>`;
-          } else {
-            desHtml += `<span class="base-ch ${isFocused ? "mut-active" : ""}" data-idx="${idx}">${ch}</span>`;
-            wtHtml += `<span class="wt-base">&middot;</span>`;
-          }
-        }
-        if (diffMode === "diff") {
-          html += `<div class="seq-block"><div class="seq-line"><span class="seq-num">${start + 1}–${end}</span><span class="seq-tag">WT</span><span class="seq-bases">${wtHtml}</span></div><div class="seq-line"><span class="seq-num"></span><span class="seq-tag">Des</span><span class="seq-bases">${desHtml}</span></div></div>`;
-        } else {
-          html += `<div class="seq-line"><span class="seq-num">${start + 1}–${end}</span><span class="seq-bases">${desHtml}</span></div>`;
-        }
+    // Searchable JASPAR Motif Explorer
+    const jSearch = document.getElementById("jasparSearchInput");
+    const jClass = document.getElementById("jasparClassSelect");
+    const jSort = document.getElementById("jasparSortSelect");
+    const jWrap = document.getElementById("jasparTableWrap");
+    function renderJasparTable() {
+      const rows = (DATA.jaspar && DATA.jaspar[jClass.value]) ? [...DATA.jaspar[jClass.value]] : [];
+      const q = (jSearch.value || "").toLowerCase().trim();
+      const filtered = rows.filter(r => !q || String(r.tf_name).toLowerCase().includes(q));
+      const sortKey = jSort.value;
+      filtered.sort((a, b) => sortKey === "odds_ratio" ? (b[sortKey] - a[sortKey]) : (a[sortKey] - b[sortKey]));
+      if (!filtered.length) {
+        jWrap.innerHTML = `<p style="color:var(--muted); font-size:0.85rem;">No matching JASPAR motifs found.</p>`;
+        return;
       }
-      box.innerHTML = html;
-      box.querySelectorAll(".base-ch").forEach(el => {
-        el.addEventListener("click", () => {
-          const idx = parseInt(el.getAttribute("data-idx"), 10);
-          document.getElementById("seqInspector9").textContent = `Pos ${idx + 1} (1-based) • Base: ${cSeq[idx]} • ${cMeta[idx]}`;
-        });
-      });
+      const bodyRows = filtered.map(r => `<tr>
+        <td style="padding:6px 8px; border-bottom:1px solid var(--border);"><strong>${r.tf_name}</strong></td>
+        <td style="padding:6px 8px; border-bottom:1px solid var(--border); text-align:right;">${r.fg_hits}</td>
+        <td style="padding:6px 8px; border-bottom:1px solid var(--border); text-align:right;">${r.bg_hits}</td>
+        <td style="padding:6px 8px; border-bottom:1px solid var(--border); text-align:right;">${Number(r.odds_ratio).toFixed(2)}x</td>
+        <td style="padding:6px 8px; border-bottom:1px solid var(--border); text-align:right;">${Number(r.p_value).toExponential(2)}</td>
+        <td style="padding:6px 8px; border-bottom:1px solid var(--border); text-align:right;">${Number(r.fdr_q).toFixed(3)}</td>
+      </tr>`).join("");
+      jWrap.innerHTML = `<table style="width:100%; border-collapse:collapse; font-size:0.84rem;">
+        <thead><tr style="background:var(--surface-alt); text-align:left;">
+          <th style="padding:6px 8px; border-bottom:1px solid var(--border);">TF Motif</th>
+          <th style="padding:6px 8px; border-bottom:1px solid var(--border); text-align:right;">FG Hits</th>
+          <th style="padding:6px 8px; border-bottom:1px solid var(--border); text-align:right;">BG Hits</th>
+          <th style="padding:6px 8px; border-bottom:1px solid var(--border); text-align:right;">Odds Ratio</th>
+          <th style="padding:6px 8px; border-bottom:1px solid var(--border); text-align:right;">p-value</th>
+          <th style="padding:6px 8px; border-bottom:1px solid var(--border); text-align:right;">FDR q</th>
+        </tr></thead><tbody>${bodyRows}</tbody></table>`;
     }
+    jSearch.addEventListener("input", renderJasparTable);
+    jClass.addEventListener("change", renderJasparTable);
+    jSort.addEventListener("change", renderJasparTable);
+    renderJasparTable();
 
-    document.getElementById("motifChips9").innerHTML = [
-      `<span class="preset-label">Inspect:</span>`,
-      `<button class="motif-chip" data-chip="ets1" type="button">ETS1 @ 21–27</button>`,
-      `<button class="motif-chip" data-chip="hnf4a" type="button">HNF4A @ 111–121</button>`,
-      `<button class="motif-chip" data-chip="ism" type="button">ISM Edits (25)</button>`,
-      `<button class="motif-chip active" data-chip="clear" type="button">Reset Highlight</button>`
-    ].join("");
-    document.querySelectorAll("#motifChips9 .motif-chip").forEach(btn => {
+    // Generative Baselines Metric Switcher
+    document.querySelectorAll(".gb-metric-btn").forEach(btn => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll("#motifChips9 .motif-chip").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        const c = btn.getAttribute("data-chip");
-        const insp = document.getElementById("seqInspector9");
-        if (c === "ets1") { activeFocus9 = (idx) => idx >= 20 && idx < 27; insp.textContent = "ETS1 (MA0098.3) • Pos 21–27 (1-based) • Inserted CCGGAAT (Motif Insertion)"; }
-        else if (c === "hnf4a") { activeFocus9 = (idx) => idx >= 110 && idx < 121; insp.textContent = "HNF4A (MA0114.4) • Pos 111–121 (1-based) • Inserted AGGTCAAGTCA (Motif Insertion)"; }
-        else if (c === "ism") { activeFocus9 = (idx) => cIsmMap.has(idx); insp.textContent = `25 ISM Point Mutations (${Array.from(cIsmMap.entries()).slice(0, 8).map(([p, wt]) => `${p + 1}:${wt}->${cSeq[p]}`).join(", ")} ...)`; }
-        else { activeFocus9 = null; insp.textContent = "Click any motif chip above or any nucleotide base to inspect exact 1-based coordinates & WT vs. Mutated status."; }
-        renderCellSequence();
+        window.__gbMetricMode = btn.dataset.metric;
+        document.querySelectorAll(".gb-metric-btn").forEach(b => b.style.opacity = b === btn ? "1" : "0.65");
+        window.renderGenBaselines(window.__gbMetricMode);
       });
     });
-
-    const btnDiff = document.getElementById("btnDiffView");
-    const btnHigh = document.getElementById("btnHighlightView");
-    btnDiff.addEventListener("click", () => { diffMode = "diff"; btnDiff.classList.add("active"); btnHigh.classList.remove("active"); renderCellSequence(); });
-    btnHigh.addEventListener("click", () => { diffMode = "highlight"; btnHigh.classList.add("active"); btnDiff.classList.remove("active"); renderCellSequence(); });
-    renderCellSequence();
   </script>
 </body>
 </html>
