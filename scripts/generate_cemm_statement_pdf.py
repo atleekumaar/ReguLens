@@ -112,12 +112,12 @@ def build_statement_pdf(out_path: Path) -> None:
             bullet_style,
         ),
         Paragraph(
-            "&bull; <b>Cell-Type-Specific NL Design &amp; Held-Out Critic Transfer:</b> Fine-tuning with reverse-complement "
+            "&bull; <b>Cell-Type-Specific NL Design &amp; Generative Baselines:</b> Fine-tuning with reverse-complement "
             "augmentation on 400K MPRA sequences yields r=0.6590 (n=30,000 test) and 0.8480 AUROC on HepG2-vs-K562 "
-            "differential elements. Coupled to an LLM/rule constraint schema and all-off-target hinge suppression, ReguLens "
-            "designs HepG2-specific enhancers (+1.4712 oracle &Delta;log2FC, +1.1003 specificity margin, 48.3% GC) that "
-            "transfer positively to an independent, architecturally distinct <i>scgram_cnn</i> MPRA critic "
-            "(+0.8009&plusmn;0.3902 &Delta;log2FC, n=20).",
+            "differential elements (plus r=0.7195 on DeepSTARR, n=41,186). Coupled to an LLM/rule constraint schema and "
+            "all-off-target hinge suppression, ReguLens-Ensemble designs HepG2-specific enhancers transferring positively to an "
+            "independent <i>mpra_scgram_cnn</i> critic (+0.4067&plusmn;0.3055 &Delta;log2FC, +0.1260 specificity margin, "
+            "2.68&times; IG motif enrichment), outperforming AdaLead (+0.3484 / +0.0171 margin) and PEX (+0.2078 / +0.0176).",
             bullet_style,
         ),
         Spacer(1, 4),
@@ -126,8 +126,8 @@ def build_statement_pdf(out_path: Path) -> None:
     tbl_data = [
         ["ReguLens Benchmark", "Key Metric", "Observed Result", "Verification"],
         ["GRCh38 Held-Out (chr20/21/X/Y)", "Test Macro-F1 (212K vs 53.7M)", "0.6685 vs 0.6660 (NT-v2)", "10-fold LOCO-CV + Temp Scaling"],
-        ["Wet-Lab MPRA (400K RC-Aug)", "Mean Pearson r / Diff AUROC", "0.6590 / 0.8480 (HepG2-K562)", "n=30,000 held-out test split"],
-        ["HepG2-Specific NL Design (n=20)", "Held-Out scgram_cnn Transfer", "+0.8009 +/- 0.3902 log2FC", "2.35x IG motif attribution"],
+        ["Wet-Lab MPRA (400K) / DeepSTARR", "Mean Pearson r / Diff AUROC", "0.6590 (0.8480) / 0.7195", "n=30,000 MPRA / n=41,186 DeepSTARR"],
+        ["HepG2 NL Design (n=20)", "Held-Out Critic & Margin", "+0.4067 / +0.1260 (2.68x IG)", "Beats AdaLead (+0.0171) & PEX (+0.0176)"],
     ]
     tbl = Table(tbl_data, colWidths=[1.95 * inch, 1.80 * inch, 1.75 * inch, 1.70 * inch])
     tbl.setStyle(

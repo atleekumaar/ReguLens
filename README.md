@@ -3,6 +3,7 @@
 [![Interactive Dashboard](https://img.shields.io/badge/Interactive_Report-GitHub_Pages-2ea44f)](https://atleekumaar.github.io/ReguLens/)
 [![Kaggle GPU Notebook](https://img.shields.io/badge/Kaggle-GPU_Training_Notebook-20BEFF?logo=kaggle)](https://www.kaggle.com/code/atulshukla2072/regulens-kaggle-gpu-training)
 [![1-Page Abstract](https://img.shields.io/badge/PDF-1--Page_Abstract-red)](reports/ReguLens_1Page_Abstract.pdf)
+[![VBC Research Statement](https://img.shields.io/badge/PDF-CeMM_VBC_Statement-blue)](reports/CeMM_VBC_Research_Statement.pdf)
 
 > **Research Context:** Developed as an independent research prototype  — *"Natural Language as an Interface for Regulatory DNA Sequence Design"*.
 
@@ -120,7 +121,26 @@ CAAGGGAGTTGTGAGATGTTTTAGCTTTCCAGCATCCGCAACATAGTAAGGCACATAGAATGGGGATGGGTGCTGTCTGT
 
 ---
 
-## 8. Hardware Policy, Quickstart & Attribution
+## 8. Cell-Type-Specific MPRA, DeepSTARR & Generative Baselines (VBC / CeMM Track)
+
+- **Multi-Domain Activity Oracles (`mpra_finetune_eval.json`, `deepstarr_eval.json`):**
+  - **Wet-Lab `malinois-mpra-regression` (400K train / 30K test, RC-aug):** `hybrid_transformer` achieves mean Pearson **`r = 0.6590`** (`K562 = 0.6390`, `HepG2 = 0.6621`, `SKNSH = 0.6758`) and **`0.8480` AUROC** on HepG2-vs-K562 differential elements (`n=2,853`).
+  - **Drosophila `DeepSTARR` (402K train / 41K test):** `hybrid_transformer` achieves mean Pearson **`r = 0.7195`** (`Dev = 0.6750`, `Hk = 0.7640`).
+- **Cell-Type-Specific NL Design & Generative Baselines (`n=20`, held-out `mpra_scgram_cnn` critic):**
+  - Prompt: *"Design a HepG2-specific enhancer with HNF4A and ETS1 motifs, low K562 activity, around 50% GC"*
+
+| Method | Held-Out `ΔHepG2` | Held-Out Specificity Margin | Final GC | Dinuc JSD | Top-5 Diversity |
+|---|---:|---:|---:|---:|---:|
+| `Random-Mut` | `+0.1325` | `-0.0442` | `43.2%` | `0.00541` | `0.1037` |
+| `PEX` | `+0.2078` | `+0.0176` | `44.5%` | `0.00959` | `0.0438` |
+| `AdaLead` | `+0.3484` | `+0.0171` | `45.6%` | `0.01654` | `0.0774` |
+| **`ReguLens-Ensemble` (soft-PFM)** | **`+0.4067`** | **`+0.1260`** | **`47.3%`** | `0.02106` | `0.0265` |
+
+- **Interactive Explorer & Research Statement:** Run `streamlit run scripts/app_nl_designer.py` for live NL-to-DNA editing with IG motif attribution, and see [reports/CeMM_VBC_Research_Statement.pdf](reports/CeMM_VBC_Research_Statement.pdf).
+
+---
+
+## 9. Hardware Policy, Quickstart & Attribution
 
 - **Local Machine:** Strictly CPU-only (`torch.device("cpu")`). Local CUDA / NVIDIA GPU is never initialized or used (`configs/local_cpu.yaml`).
 - **Kaggle GPU / CPU:** Deep learning training, `NT-v2-50M` fine-tuning, and large-scale XAI run remotely via [notebooks/regulens_kaggle_train.ipynb](notebooks/regulens_kaggle_train.ipynb) (`configs/kaggle_gpu.yaml`).
