@@ -27,6 +27,7 @@ from src.design.nl_designer import (
     dinucleotide_jsd,
     translate_nl_prompt_with_llm,
 )
+from src.design.diffusion_generator import design_cell_type_with_diffusion
 from src.design.rl_generator import design_cell_type_with_rl
 from src.explainability.attributions import integrated_gradients, nucleotide_importance_scores
 from src.models.registry import build_sequence_model
@@ -191,11 +192,13 @@ def main() -> None:
         if len(seeds) >= args.n_seqs:
             break
 
-    methods = ["Random-Mut", "AdaLead", "PEX", "ReguLens-Ensemble", "RL-Unreg", "ReguLens-RL-XAI"]
+    methods = ["Random-Mut", "AdaLead", "PEX", "ReguLens-Ensemble", "RL-Unreg", "ReguLens-RL-XAI", "ReguLens-Diffusion"]
     summary: Dict[str, Dict[str, float]] = {}
+    designed_seqs_by_method: Dict[str, List[str]] = {}
 
     for m_name in methods:
         d_hepg2_critic, m_critic, jsds, gcs, divs = [], [], [], [], []
+        method_best_seqs: List[str] = []
         for i, seed_seq in enumerate(seeds):
             if m_name == "Random-Mut":
                 out = _run_random_mut(hyb_model, seed_seq, spec, device, seq_len, seed=42 + i)
@@ -229,6 +232,17 @@ def main() -> None:
                     use_xai_reward=True,
                     seed=42 + i,
                 )
+            elif m_name == "ReguLens-Diffusion":
+                out = design_cell_type_with_diffusion(
+                    oracles=[hyb_model, lgt_model],
+                    seed_sequence=seed_seq,
+                    spec=spec,
+                    device=device,
+                    seq_length=seq_len,
+                    n_steps=18,
+                    batch_size=16,
+                    seed=42 + i,
+                )
             else:
                 res = design_cell_type_population_with_ensemble(
                     model=[hyb_model, lgt_model],
@@ -244,6 +258,7 @@ def main() -> None:
                 out = {"best_seq": res["designed_sequence"], "top_seqs": res["top_k_sequences"]}
 
             best_seq = out["best_seq"]
+            method_best_seqs.append(best_seq)
             p_init = eval_mpra_model(heldout_critic, seed_seq, device, seq_len)
             p_fin = eval_mpra_model(heldout_critic, best_seq, device, seq_len)
             d_hepg2_critic.append(float(p_fin[1] - p_init[1]))
@@ -252,6 +267,7 @@ def main() -> None:
             gcs.append(compute_gc_fraction(best_seq))
             divs.append(_pairwise_edit_diversity(out["top_seqs"]))
 
+        designed_seqs_by_method[m_name] = method_best_seqs
         summary[m_name] = {
             "heldout_critic_delta_hepg2": round(float(np.mean(d_hepg2_critic)), 4),
             "heldout_critic_std": round(float(np.std(d_hepg2_critic)), 4),
@@ -260,6 +276,11 @@ def main() -> None:
             "mean_dinucleotide_jsd": round(float(np.mean(jsds)), 5),
             "mean_top5_diversity": round(float(np.mean(divs)), 4),
         }
+
+    seq_out_path = ROOT / "results" / "metrics" / "generative_baselines_sequences.json"
+    seq_out_path.parent.mkdir(parents=True, exist_ok=True)
+    with open(seq_out_path, "w", encoding="utf-8") as f:
+        json.dump({"seeds": seeds, "methods": designed_seqs_by_method}, f, indent=2)
 
     out_path = ROOT / "results" / "metrics" / "generative_baselines_eval.json"
     out_path.parent.mkdir(parents=True, exist_ok=True)
