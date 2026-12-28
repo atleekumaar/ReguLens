@@ -4,36 +4,52 @@
   "heldout_critic": "mpra_scgram_cnn",
   "methods": {
     "Random-Mut": {
-      "heldout_critic_delta_hepg2": 0.1325,
-      "heldout_critic_std": 0.1661,
-      "heldout_critic_specificity_margin": -0.0442,
-      "mean_final_gc": 0.4324,
-      "mean_dinucleotide_jsd": 0.00541,
-      "mean_top5_diversity": 0.1037
+      "heldout_critic_delta_hepg2": 0.098,
+      "heldout_critic_std": 0.1674,
+      "heldout_critic_specificity_margin": -0.0759,
+      "mean_final_gc": 0.4364,
+      "mean_dinucleotide_jsd": 0.00665,
+      "mean_top5_diversity": 0.1033
     },
     "AdaLead": {
-      "heldout_critic_delta_hepg2": 0.3484,
-      "heldout_critic_std": 0.2957,
-      "heldout_critic_specificity_margin": 0.0171,
-      "mean_final_gc": 0.4559,
-      "mean_dinucleotide_jsd": 0.01654,
-      "mean_top5_diversity": 0.0774
+      "heldout_critic_delta_hepg2": 0.2125,
+      "heldout_critic_std": 0.2368,
+      "heldout_critic_specificity_margin": 0.0067,
+      "mean_final_gc": 0.4654,
+      "mean_dinucleotide_jsd": 0.01998,
+      "mean_top5_diversity": 0.0758
     },
     "PEX": {
-      "heldout_critic_delta_hepg2": 0.2078,
-      "heldout_critic_std": 0.2006,
-      "heldout_critic_specificity_margin": 0.0176,
-      "mean_final_gc": 0.4446,
-      "mean_dinucleotide_jsd": 0.00959,
-      "mean_top5_diversity": 0.0438
+      "heldout_critic_delta_hepg2": 0.2348,
+      "heldout_critic_std": 0.3354,
+      "heldout_critic_specificity_margin": -0.0384,
+      "mean_final_gc": 0.4576,
+      "mean_dinucleotide_jsd": 0.01253,
+      "mean_top5_diversity": 0.0682
     },
     "ReguLens-Ensemble": {
-      "heldout_critic_delta_hepg2": 0.4067,
-      "heldout_critic_std": 0.3055,
-      "heldout_critic_specificity_margin": 0.126,
-      "mean_final_gc": 0.4734,
-      "mean_dinucleotide_jsd": 0.02106,
-      "mean_top5_diversity": 0.0265
+      "heldout_critic_delta_hepg2": 0.4778,
+      "heldout_critic_std": 0.3375,
+      "heldout_critic_specificity_margin": 0.0068,
+      "mean_final_gc": 0.4814,
+      "mean_dinucleotide_jsd": 0.022,
+      "mean_top5_diversity": 0.0347
+    },
+    "RL-Unreg": {
+      "heldout_critic_delta_hepg2": 0.5097,
+      "heldout_critic_std": 0.4267,
+      "heldout_critic_specificity_margin": 0.0643,
+      "mean_final_gc": 0.5875,
+      "mean_dinucleotide_jsd": 0.12011,
+      "mean_top5_diversity": 0.2586
+    },
+    "ReguLens-RL-XAI": {
+      "heldout_critic_delta_hepg2": 0.3879,
+      "heldout_critic_std": 0.3365,
+      "heldout_critic_specificity_margin": 0.0381,
+      "mean_final_gc": 0.5463,
+      "mean_dinucleotide_jsd": 0.09945,
+      "mean_top5_diversity": 0.2758
     }
   }
 }
