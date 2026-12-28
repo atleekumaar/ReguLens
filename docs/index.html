@@ -356,14 +356,15 @@
       <h2><span>9. Live Natural-Language Constraint Parser &amp; Reference Sequence Diff</span><span class="prov-badge sim">Precomputed Trajectory</span></h2>
       <p>Enter any biological prompt below to parse constraints into a strict JSON schema using the deterministic browser parser, or expand <em>Advanced</em> to use your own Groq API key with <code>openai/gpt-oss-20b</code>:</p>
       <div class="preset-bar">
-        <span class="preset-label">Presets:</span>
-        <button class="preset-chip" type="button" data-prompt="Design a HepG2-specific enhancer with HNF4A and ETS1 motifs, low K562 activity, around 50% GC">HepG2-specific (HNF4A + ETS1)</button>
-        <button class="preset-chip" type="button" data-prompt="Design a neuronal SKNSH enhancer with REST and SP1 motifs, suppress K562, around 55% GC">Neuronal SKNSH (REST + SP1, suppress K562)</button>
-        <button class="preset-chip" type="button" data-prompt="Design an erythroid K562-only enhancer with GATA1 and AP-1 motifs around 45% GC">Erythroid K562-only (GATA1 + AP-1)</button>
+        <span class="preset-label">Click to Preview:</span>
+        <button class="preset-chip active" type="button" data-prompt="Design a HepG2-specific enhancer with HNF4A and ETS1 motifs, low K562 activity, around 50% GC">HepG2-specific (HNF4A + ETS1)</button>
+        <button class="preset-chip" type="button" data-prompt="Design a liver-only enhancer with FOXA1 and HNF4A grammar, silent in blood and neural cells, avoid REST, ~50% GC">Liver Synonym (FOXA1 + HNF4A, avoid REST)</button>
+        <button class="preset-chip" type="button" data-prompt="Design a neuronal SKNSH enhancer with REST and SP1 motifs, suppress K562, around 55% GC">Neuronal SKNSH (REST + SP1)</button>
+        <button class="preset-chip" type="button" data-prompt="Design an erythroid K562-only enhancer with GATA1 and AP-1 motifs, avoid hepatocyte activity and CTCF, around 45% GC">Erythroid K562 (GATA1 + AP-1, avoid CTCF)</button>
       </div>
       <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:10px;">
         <input id="livePromptInput" class="input-field" type="text" style="flex:1; min-width:260px;" />
-        <button id="llmParseBtn" class="btn-primary" type="button">Parse with Groq LLM</button>
+        <button id="llmParseBtn" class="btn-primary" type="button">Parse with LLM (or Demo)</button>
         <span id="parserStatusPill" class="status-pill status-fallback">Fallback Mode (Browser Rules)</span>
       </div>
       <details class="advanced-key">
@@ -877,6 +878,7 @@
       statusPill.className = "status-pill " + (hasWarn ? "status-warn" : (obj.parser_backend.startsWith("llm_groq") ? "status-llm" : "status-fallback"));
       if (hasWarn) statusPill.textContent = obj.llm_error ? "Schema Warning (Fallback)" : `Schema Warning (${obj.unmapped_terms.length} unmapped)`;
       else if (obj.parser_backend.startsWith("llm_groq")) statusPill.textContent = "Verified Schema (Groq LLM)";
+      else if (obj.parser_backend.startsWith("demo_llm")) statusPill.textContent = "Demo LLM Preview (No Key Needed)";
       else statusPill.textContent = "Fallback Mode (Browser Rules)";
       reproBar.innerHTML = [
         `<span><strong>seed_id:</strong> malinois_bg_seed</span>`,
@@ -888,8 +890,56 @@
       staleBanner.style.display = liveIn.value.trim() !== cd.design_spec.prompt ? "block" : "none";
     }
 
+    const DEMO_LLM_SCHEMAS = {
+      "Design a HepG2-specific enhancer with HNF4A and ETS1 motifs, low K562 activity, around 50% GC": {
+        mode: "cell_type_mpra",
+        target_cell: "HepG2",
+        suppress_cells: ["K562", "SKNSH"],
+        target_gc_range: [0.45, 0.55],
+        requested_motifs: ["MA0114.4_HNF4A", "MA0098.3_ETS1"],
+        avoid_motifs: [],
+        unmapped_terms: [],
+        confidence: "high",
+        parser_backend: "demo_llm_preview (openai/gpt-oss-20b)"
+      },
+      "Design a liver-only enhancer with FOXA1 and HNF4A grammar, silent in blood and neural cells, avoid REST, ~50% GC": {
+        mode: "cell_type_mpra",
+        target_cell: "HepG2",
+        suppress_cells: ["K562", "SKNSH"],
+        target_gc_range: [0.45, 0.55],
+        requested_motifs: ["MA0148.4_FOXA1", "MA0114.4_HNF4A"],
+        avoid_motifs: ["MA0138.2_REST"],
+        unmapped_terms: [],
+        confidence: "high",
+        parser_backend: "demo_llm_preview (openai/gpt-oss-20b)"
+      },
+      "Design a neuronal SKNSH enhancer with REST and SP1 motifs, suppress K562, around 55% GC": {
+        mode: "cell_type_mpra",
+        target_cell: "SKNSH",
+        suppress_cells: ["K562"],
+        target_gc_range: [0.50, 0.60],
+        requested_motifs: ["MA0138.2_REST", "MA0079.5_SP1"],
+        avoid_motifs: [],
+        unmapped_terms: [],
+        confidence: "high",
+        parser_backend: "demo_llm_preview (openai/gpt-oss-20b)"
+      },
+      "Design an erythroid K562-only enhancer with GATA1 and AP-1 motifs, avoid hepatocyte activity and CTCF, around 45% GC": {
+        mode: "cell_type_mpra",
+        target_cell: "K562",
+        suppress_cells: ["HepG2", "SKNSH"],
+        target_gc_range: [0.40, 0.50],
+        requested_motifs: ["MA0035.4_GATA1", "MA0099.3_AP1"],
+        avoid_motifs: ["MA0139.1_CTCF"],
+        unmapped_terms: [],
+        confidence: "high",
+        parser_backend: "demo_llm_preview (openai/gpt-oss-20b)"
+      }
+    };
+
     const renderSchema = () => {
-      const parsed = parsePromptClient(liveIn.value);
+      const promptText = liveIn.value.trim();
+      const parsed = DEMO_LLM_SCHEMAS[promptText] ? { ...DEMO_LLM_SCHEMAS[promptText] } : parsePromptClient(liveIn.value);
       liveOut.innerHTML = highlightJson(parsed);
       updateParserMeta(parsed);
     };
@@ -897,7 +947,12 @@
     renderSchema();
 
     document.querySelectorAll(".preset-chip").forEach(btn => {
-      btn.addEventListener("click", () => { liveIn.value = btn.getAttribute("data-prompt"); renderSchema(); });
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".preset-chip").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        liveIn.value = btn.getAttribute("data-prompt");
+        renderSchema();
+      });
     });
     resetBtn.addEventListener("click", () => { liveIn.value = cd.design_spec.prompt; renderSchema(); });
     copyBtn.addEventListener("click", async () => {
@@ -910,7 +965,15 @@
 
     llmBtn.addEventListener("click", async () => {
       const apiKey = keyIn.value.trim();
-      if (!apiKey) { renderSchema(); return; }
+      if (!apiKey) {
+        const promptText = liveIn.value.trim();
+        const demoObj = DEMO_LLM_SCHEMAS[promptText]
+          ? { ...DEMO_LLM_SCHEMAS[promptText] }
+          : { ...parsePromptClient(liveIn.value), parser_backend: "demo_llm_preview (browser_fallback)" };
+        liveOut.innerHTML = highlightJson(demoObj);
+        updateParserMeta(demoObj);
+        return;
+      }
       try { localStorage.setItem("regulens_groq_key", apiKey); } catch (e) {}
       llmBtn.disabled = true;
       llmBtn.textContent = "Parsing with Groq...";
