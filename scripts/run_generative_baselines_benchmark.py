@@ -27,6 +27,7 @@ from src.design.nl_designer import (
     dinucleotide_jsd,
     translate_nl_prompt_with_llm,
 )
+from src.design.rl_generator import design_cell_type_with_rl
 from src.explainability.attributions import integrated_gradients, nucleotide_importance_scores
 from src.models.registry import build_sequence_model
 from src.motifs.jaspar import get_motif_library
@@ -190,7 +191,7 @@ def main() -> None:
         if len(seeds) >= args.n_seqs:
             break
 
-    methods = ["Random-Mut", "AdaLead", "PEX", "ReguLens-Ensemble"]
+    methods = ["Random-Mut", "AdaLead", "PEX", "ReguLens-Ensemble", "RL-Unreg", "ReguLens-RL-XAI"]
     summary: Dict[str, Dict[str, float]] = {}
 
     for m_name in methods:
@@ -202,6 +203,32 @@ def main() -> None:
                 out = _run_adalead(hyb_model, seed_seq, spec, device, seq_len, seed=42 + i)
             elif m_name == "PEX":
                 out = _run_pex(hyb_model, seed_seq, spec, device, seq_len, seed=42 + i)
+            elif m_name == "RL-Unreg":
+                out = design_cell_type_with_rl(
+                    oracles=[hyb_model],
+                    seed_sequence=seed_seq,
+                    spec=spec,
+                    device=device,
+                    seq_length=seq_len,
+                    n_steps=18,
+                    batch_size=16,
+                    kl_beta=0.0,
+                    use_xai_reward=False,
+                    seed=42 + i,
+                )
+            elif m_name == "ReguLens-RL-XAI":
+                out = design_cell_type_with_rl(
+                    oracles=[hyb_model, lgt_model],
+                    seed_sequence=seed_seq,
+                    spec=spec,
+                    device=device,
+                    seq_length=seq_len,
+                    n_steps=18,
+                    batch_size=16,
+                    kl_beta=0.02,
+                    use_xai_reward=True,
+                    seed=42 + i,
+                )
             else:
                 res = design_cell_type_population_with_ensemble(
                     model=[hyb_model, lgt_model],
