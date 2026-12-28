@@ -44,7 +44,7 @@ def test_diffusion_generator_runs_and_preserves_length():
 
     prompt = "Design a HepG2-specific enhancer with HNF4A and ETS1 motifs, low K562 activity, around 50% GC"
     spec = translate_nl_prompt_with_llm(prompt)
-    seed_seq = ("ACGT" * 50)[:200]
+    seed_seq = ("ACGT" * 30)[:120]  # shorter than seq_length=200 to test padding safety
 
     res = design_cell_type_with_diffusion(
         oracles=[oracle],

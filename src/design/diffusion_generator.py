@@ -24,7 +24,7 @@ from src.design.nl_designer import (
 from src.design.rl_generator import _motif_consensus, _motif_presence_bonus
 from src.explainability.attributions import integrated_gradients, nucleotide_importance_scores
 from src.motifs.jaspar import get_motif_library
-from src.preprocessing.sequence import one_hot_encode
+from src.preprocessing.sequence import center_crop_or_pad, one_hot_encode
 
 _BASES = "ACGT"
 
@@ -77,7 +77,8 @@ def design_cell_type_with_diffusion(
     requested_motifs = list(spec.get("requested_motifs", []))
     avoid_motifs = list(spec.get("avoid_motifs", []))
 
-    current_best = seed_sequence[:seq_length]
+    current_best = center_crop_or_pad(seed_sequence, seq_length)
+    n_pos = len(current_best)
     all_candidates: Dict[str, Tuple[float, np.ndarray]] = {}
     history: List[Dict[str, float]] = []
 
@@ -100,7 +101,7 @@ def design_cell_type_with_diffusion(
         cand_seqs: List[str] = []
         for _ in range(batch_size):
             chars = list(current_best)
-            mask_positions = rng.choice(seq_length, size=n_mask, replace=False)
+            mask_positions = rng.choice(n_pos, size=min(n_mask, n_pos), replace=False)
             for pos in mask_positions:
                 p = int(pos)
                 chars[p] = _BASES[int(rng.choice(4, p=probs[p]))]
